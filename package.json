@@ -1,0 +1,10 @@
+{
+  "name": "tecgpt-prototype",
+  "private": true,
+  "version": "1.0.0",
+  "description": "TECgpt concept redesign: an interactive HTML prototype by Rich Mendoza",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "start": "node tools/build.mjs && python3 -m http.server 8080 --directory prototype"
+  }
+}

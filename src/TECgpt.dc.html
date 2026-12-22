@@ -1483,8 +1483,8 @@ body{margin:0}
   </div>
 
   <div style="flex: 1; display: flex; min-height: 0">
-    <div style="flex: 1; min-width: 0; overflow: auto; padding: 40px 8px 40px 16px">
-      <div style="position: relative; width: 1032px; height: 720px; margin: 0 auto; border-radius: 16px; background-image: radial-gradient(rgba(255,255,255,.07) 1px, transparent 1.3px); background-size: 24px 24px">
+    <div ref="{{cv.panRef}}" title="Drag the background to move around" style="flex: 1; min-width: 0; overflow: hidden; position: relative; cursor: grab; touch-action: none; background-image: radial-gradient(rgba(255,255,255,.07) 1px, transparent 1.3px); background-size: 24px 24px">
+      <div class="panStage" style="position: absolute; left: 50%; top: 50%; width: 1032px; height: 720px; margin: -340px 0 0 -516px; will-change: transform">
         <sc-if value="{{cv.docked}}" hint-placeholder-val="{{ true }}">
         <svg width="1032" height="720" viewBox="0 0 1032 720" aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none; overflow: visible">
           <sc-for list="{{cv.lines}}" as="ln" hint-placeholder-count="7">
@@ -2241,17 +2241,18 @@ class Component extends DCLogic {
     const icon = (field) => field === 'knows' ? D.file : field === 'can' ? D.skill : field === 'leads' ? P.agents : field === 'makes' ? D.out : field === 'sends' ? D.send : D.who;
     const it = (field, x, last) => ({ name: x[1], d: icon(field), tag: x[2], ifn: x[2] === 'If needed' ? 'ifn' : '', rv: last === field + ':' + x[0] ? 'rv' : '' });
     const C1 = 'minmax(0, 1fr)';
-    const REG = [['knows', 'Knows', '24px', '120px', '232px', C1, 'Add files', 1], ['can', 'Can do', '480px', '32px', '232px', C1, 'Add skills', 2], ['makes', 'Makes', '480px', '328px', '232px', C1, 'Add results', 4], ['sends', 'Sends to', '760px', '200px', '248px', C1, 'Add a place', 5], ['leads', 'Leads', '140px', '552px', '440px', C1 + ' ' + C1, 'Add agents', 3]];
+    const CY = -60, MY = CY + 60 + 52 * ((dr.can || []).length + 1) + 56, LY = Math.max(520, 120 + 60 + 52 * ((dr.knows || []).length + 1) + 56);
+    const REG = [['knows', 'Knows', '-56px', '120px', '232px', C1, 'Add files', 1], ['can', 'Can do', '560px', CY + 'px', '232px', C1, 'Add skills', 2], ['makes', 'Makes', '560px', MY + 'px', '232px', C1, 'Add results', 4], ['sends', 'Sends to', '880px', '200px', '248px', C1, 'Add a place', 5], ['leads', 'Leads', '60px', LY + 'px', '440px', C1 + ' ' + C1, 'Add agents', 3]];
     const FIELD = [null, 'knows', 'can', 'leads', 'makes', 'sends', 'who'];
     const regions = REG.map(([f, label, x, y, w, cols, add, sI]) => { const items = pick(f).map((q0) => it(f, q0, st.cvLast)); return { label, x, y, w, cols, add, items, count: String(items.length).padStart(2, '0'), addGo: () => { setD({ step: sI }); this.setState({ cvModal: f, cvSrc: 'cloud', cvQ: '', cvC: '' }); }, hot: stp === sI ? '0 0 0 1px ' + t.led + ', 0 0 18px rgba(242,194,48,.18)' : 'none' }; });
     const L0 = [];
     const lineK = (k, d, dash, two) => L0.push([d, dash, two, k]);
-    pick('knows').forEach((x, i) => { const yi = 190 + 52 * i, ay = Math.min(244 + 12 * i, 270); lineK('knows:' + x[0], `M256 ${yi} C 284 ${yi}, 284 ${ay}, 312 ${ay}`, 'none', false); });
-    pick('can').forEach((x, i) => { const yi = 102 + 52 * i, ay = 240 + 10 * i; lineK('can:' + x[0], `M408 ${ay} C 444 ${ay}, 444 ${yi}, 480 ${yi}`, x[2] === 'If needed' ? '4 4' : 'none', true); });
-    pick('makes').forEach((x, i) => { const yi = 398 + 52 * i, ay = 270 + 8 * i; lineK('makes:' + x[0], `M408 ${ay} C 444 ${ay}, 444 ${yi}, 480 ${yi}`, 'none', false); });
+    pick('knows').forEach((x, i) => { const yi = 190 + 52 * i, ay = Math.min(244 + 12 * i, 270); lineK('knows:' + x[0], `M176 ${yi} C 244 ${yi}, 244 ${ay}, 312 ${ay}`, 'none', false); });
+    pick('can').forEach((x, i) => { const yi = CY + 70 + 52 * i, ay = 240 + 10 * i; lineK('can:' + x[0], `M408 ${ay} C 484 ${ay}, 484 ${yi}, 560 ${yi}`, x[2] === 'If needed' ? '4 4' : 'none', true); });
+    pick('makes').forEach((x, i) => { const yi = MY + 70 + 52 * i, ay = 270 + 8 * i; lineK('makes:' + x[0], `M408 ${ay} C 484 ${ay}, 484 ${yi}, 560 ${yi}`, 'none', false); });
     const hasMk = pick('makes').length > 0;
-    pick('sends').forEach((x, i) => { const yi = 270 + 52 * i; lineK('sends:' + x[0], hasMk ? `M712 398 C 736 398, 736 ${yi}, 760 ${yi}` : `M408 290 C 600 290, 600 ${yi}, 760 ${yi}`, 'none', false); });
-    pick('leads').forEach((x, i) => { const X = 256 + 208 * (i % 2), sx = 352 + 16 * (i % 2); lineK('leads:' + x[0], `M${sx} 364 C ${sx} 470, ${X} 520, ${X} 600`, 'none', true); });
+    pick('sends').forEach((x, i) => { const yi = 270 + 52 * i; lineK('sends:' + x[0], hasMk ? `M792 ${MY + 70} C 836 ${MY + 70}, 836 ${yi}, 880 ${yi}` : `M408 290 C 640 290, 640 ${yi}, 880 ${yi}`, 'none', false); });
+    pick('leads').forEach((x, i) => { const X = 176 + 208 * (i % 2), sx = 352 + 16 * (i % 2); lineK('leads:' + x[0], `M${sx} 364 C ${sx} 470, ${X} ${LY - 32}, ${X} ${LY + 48}`, 'none', true); });
     const neg = (x) => '-' + ((x % 3.6) * spd).toFixed(2) + 's';
     const lines = L0.map(([d, dash, two], i) => ({ d, dash, two, dl: neg(i * 0.55), dl2: neg(i * 0.55 + 1.8) }));
     const freshL = L0.filter((l) => l[3] === st.cvLast);
@@ -2348,6 +2349,7 @@ class Component extends DCLogic {
         }));
       }, canStart: named && !!purp, cantStart: !(named && purp), startOp: named && purp ? '1' : '.5',
       modal: !!mF, mTitle, mNote, mOpts, mMulti: !!mF && !mIsWho && !mIsPurp, closeModal: () => this.setState({ cvModal: null }),
+      panRef: this._panR || (this._panR = (el) => { if (!el || el._pan) return; el._pan = 1; const P = this._pan || (this._pan = { x: 0, y: 0 }); const apply = () => { const g = el.querySelector('.panStage'); if (!P.s && el.clientWidth) { P.s = Math.max(0.88, Math.min(1, (el.clientWidth - 64) / 1220, (el.clientHeight - 48) / 800)); P.x = -20 * P.s; P.y = 20 * P.s; } const tf = `translate(${P.x}px, ${P.y}px) scale(${P.s || 1})`, bp = `${P.x}px ${P.y}px`; if (g && g.style.transform !== tf) g.style.transform = tf; if (el.style.backgroundPosition !== bp) el.style.backgroundPosition = bp; }; apply(); let d = null; el.addEventListener('pointerdown', (e) => { if (e.button !== 0 || e.target.closest('button, a, input, textarea, select, [role=button], section')) return; d = { x: e.clientX - P.x, y: e.clientY - P.y }; el.setPointerCapture(e.pointerId); el.style.cursor = 'grabbing'; }); el.addEventListener('pointermove', (e) => { if (!d) return; P.x = Math.max(-900, Math.min(900, e.clientX - d.x)); P.y = Math.max(-700, Math.min(700, e.clientY - d.y)); apply(); }); const end = () => { d = null; el.style.cursor = 'grab'; }; el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end); el.addEventListener('wheel', (e) => { e.preventDefault(); P.x -= e.deltaX; P.y -= e.deltaY; P.x = Math.max(-900, Math.min(900, P.x)); P.y = Math.max(-700, Math.min(700, P.y)); apply(); }, { passive: false }); new MutationObserver(apply).observe(el, { childList: true, subtree: true, attributes: true, attributeFilter: ['style'] }); }),
       mIsKnows, srcUp, showOpts: !srcUp, hasSearch, q: st.cvQ || '', onQ: (e) => this.setState({ cvQ: e.target.value }), noHits: hasSearch && !!qq0 && !CAT[mF].some(cvHit),
       qLabel: mF === 'can' ? 'Search skills' : mF === 'leads' ? 'Search agents' : 'Search your Tec cloud',
       hasCustom, cVal, onC: (e) => this.setState({ cvC: e.target.value }), addCustom, cOp: cVal.trim() ? '1' : '.5',

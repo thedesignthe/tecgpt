@@ -177,12 +177,7 @@ body{margin:0}
 @keyframes dockIn{from{opacity:0;transform:translateX(56px)}}
 .mo .cvStart .lgBody{animation:lgOpen calc(1s * var(--spd)) cubic-bezier(.7,0,.2,1) backwards}
 .mo .cvStart .lgSeam{animation:seamY calc(.46s * var(--spd)) cubic-bezier(.5,0,.2,1) both,var(--seamX) calc(.56s * var(--spd)) cubic-bezier(.7,0,.2,1) calc(.46s * var(--spd)) both}
-.hintDots{position:fixed;inset:12px;pointer-events:none;z-index:60;transition:opacity .4s ease}
-.hintDots.gone{opacity:0}
-.hDot{position:absolute;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border-radius:50%;background:var(--hdC);box-shadow:0 0 6px 1px var(--hdG),0 0 2px var(--hdG);animation:perim calc(16s * var(--spd)) linear infinite}
-.hDot.b{animation-delay:calc(-8s * var(--spd))}
-@keyframes perim{0%{left:0;top:0}30.9%{left:100%;top:0}50%{left:100%;top:100%}80.9%{left:0;top:100%}100%{left:0;top:0}}
-@media (prefers-reduced-motion: reduce){.hDot{animation:none!important;display:none}}
+
 .mscr{position:absolute;top:8px;bottom:8px;right:3px;width:10px;z-index:25;opacity:0;pointer-events:none;transition:opacity .5s ease .2s}
 .mscr.can{opacity:0;pointer-events:auto}.mscr.can:hover,.mscr.on,.mscr.drag{opacity:1;transition:opacity .12s ease}
 .mscrT{position:absolute;left:3px;top:0;width:4px;height:var(--th,60px);transform:translateY(var(--ty,0px));border-radius:4px;background-color:var(--sbT);box-shadow:0 0 0 1px var(--scrlG);transition:width .15s ease,left .15s ease,background-color .15s ease}

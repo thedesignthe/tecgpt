@@ -189,12 +189,7 @@ body{margin:0}
 @keyframes dockIn{from{opacity:0;transform:translateX(56px)}}
 .mo .cvStart .lgBody{animation:lgOpen calc(1s * var(--spd)) cubic-bezier(.7,0,.2,1) backwards}
 .mo .cvStart .lgSeam{animation:seamY calc(.46s * var(--spd)) cubic-bezier(.5,0,.2,1) both,var(--seamX) calc(.56s * var(--spd)) cubic-bezier(.7,0,.2,1) calc(.46s * var(--spd)) both}
-.hintDots{position:fixed;inset:12px;pointer-events:none;z-index:60;transition:opacity .4s ease}
-.hintDots.gone{opacity:0}
-.hDot{position:absolute;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border-radius:50%;background:var(--hdC);box-shadow:0 0 6px 1px var(--hdG),0 0 2px var(--hdG);animation:perim calc(16s * var(--spd)) linear infinite}
-.hDot.b{animation-delay:calc(-8s * var(--spd))}
-@keyframes perim{0%{left:0;top:0}30.9%{left:100%;top:0}50%{left:100%;top:100%}80.9%{left:0;top:100%}100%{left:0;top:0}}
-@media (prefers-reduced-motion: reduce){.hDot{animation:none!important;display:none}}
+
 .mscr{position:absolute;top:8px;bottom:8px;right:3px;width:10px;z-index:25;opacity:0;pointer-events:none;transition:opacity .5s ease .2s}
 .mscr.can{opacity:0;pointer-events:auto}.mscr.can:hover,.mscr.on,.mscr.drag{opacity:1;transition:opacity .12s ease}
 .mscrT{position:absolute;left:3px;top:0;width:4px;height:var(--th,60px);transform:translateY(var(--ty,0px));border-radius:4px;background-color:var(--sbT);box-shadow:0 0 0 1px var(--scrlG);transition:width .15s ease,left .15s ease,background-color .15s ease}
@@ -1336,8 +1331,7 @@ body{margin:0}
 
 <!-- LOGIN -->
 <sc-if value="{{isLogin}}" hint-placeholder-val="{{ false }}">
-<div class="{{lg.cls}}" onClick="{{lg.touch}}" style="flex: 1 1 100%; min-width: 0; min-height: {{scrH}}; display: flex; flex-direction: column">
-  <div aria-hidden="true" class="hintDots {{lg.hintCls}}" style="--hdC: {{lg.hdC}}; --hdG: {{lg.hdG}}"><span class="hDot"></span><span class="hDot b"></span></div>
+<div class="{{lg.cls}}" style="flex: 1 1 100%; min-width: 0; min-height: {{scrH}}; display: flex; flex-direction: column">
   <div class="lgTop lgTxt" style="position: relative; height: 80px; padding: 16px 32px; display: flex; align-items: center; justify-content: space-between">
     <span class="well" style="font-family: {{t.mono}}; font-size: 11px; line-height: 1; letter-spacing: .08em; text-transform: uppercase; padding: 6px 10px; border-radius: {{t.rSmall}}; background-color: {{t.well}}; color: {{t.wellInk}}">TECgpt · Prototype</span>
     <button type="button" class="flat" onClick="{{toggleTheme}}" aria-label="{{themeAria}}" title="{{themeAria}}" style="width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background-color: transparent; color: {{t.mute}}; display: grid; place-items: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{themeIcon}}"></path></svg></button>
@@ -2459,7 +2453,7 @@ class Component extends DCLogic {
       themeIcon: theme === 'aluminium' ? 'M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z' : 'M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4M12 8a4 4 0 1 0 0 8a4 4 0 0 0 0-8z',
       thMt: view === 'chats' ? 'auto' : '0', thPad: view === 'chats' ? '24px' : '12px', signOut: () => this.go('login', { signing: false, lgOut: false, profOpen: false, arrive: false }),
       lg: (() => { const greet = 'Welcome to TECgpt', end = 1000 + greet.length * 42, busy = !!st.signing, out = !!st.lgOut;
-        return { touch: () => { if (!(this.state || {}).touched) this.setState({ touched: true }); }, hintCls: st.touched ? 'gone' : '', hdC: theme === 'aluminium' ? 'rgba(28,28,31,.85)' : '#F4F4F0', hdG: theme === 'aluminium' ? 'rgba(255,255,255,.9)' : 'rgba(244,244,240,.6)', greet, chars: greet.split('').map((c, i) => ({ c: c === ' ' ? '\u00a0' : c, d: String(i) })), caretD: (end + 80) + 'ms', subD: (end + 260) + 'ms', busy, cls: out ? 'lgOut' : '', clock: 'Mon 21 Dec · 09:41',
+        return { greet, chars: greet.split('').map((c, i) => ({ c: c === ' ' ? '\u00a0' : c, d: String(i) })), caretD: (end + 80) + 'ms', subD: (end + 260) + 'ms', busy, cls: out ? 'lgOut' : '', clock: 'Mon 21 Dec · 09:41',
           label: busy ? 'Signing in…' : 'Continue with your Tec account', status: out ? 'Opening your chats' : busy ? 'Checking your Tec account' : 'Single sign-on · ready', ledCls: busy ? 'breathe' : '',
           frameCls: out ? 'closing' : '', edgeC: theme === 'aluminium' ? 'rgba(24,24,27,.9)' : 'rgba(255,255,255,.95)', edgeH: theme === 'aluminium' ? 'rgba(255,255,255,.95)' : 'rgba(0,0,0,.55)', edgeG: theme === 'aluminium' ? 'rgba(255,255,255,.7)' : 'rgba(255,255,255,.45)',
           signIn: () => { if ((this.state || {}).signing) return; const sp = this.motionOn() ? this.spd() : 0.2; this.setState({ signing: true });

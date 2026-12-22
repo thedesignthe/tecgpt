@@ -73,7 +73,7 @@ body{margin:0}
 .sb{width:100%;border:0;text-align:left;cursor:pointer;font-family:inherit;color:inherit}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 /* motion */
-.mo .rv{animation-name:var(--rise);animation-duration:calc(.6s * var(--spd));animation-timing-function:cubic-bezier(.2,.7,.2,1);animation-fill-mode:both;animation-delay:calc(var(--i,0) * 90ms * var(--spd))}
+.mo .rv{animation-name:var(--rise);animation-duration:calc(.6s * var(--spd));animation-timing-function:cubic-bezier(.2,.7,.2,1);animation-fill-mode:both;animation-delay:calc(var(--i,0) * 90ms * var(--spd) + var(--lateRv,0s))}
 @keyframes riseA{from{opacity:0;transform:translateY(8px)}}
 @keyframes riseB{from{opacity:0;transform:translateY(8px)}}
 .mo .pwr{animation-name:var(--pwr);animation-duration:calc(1.2s * var(--spd));animation-timing-function:linear;animation-fill-mode:both;animation-delay:calc((var(--i,0) * 90ms + 180ms) * var(--spd))}
@@ -121,27 +121,55 @@ body{margin:0}
 @keyframes hl{from{background-color:rgba(242,194,48,.3)}}
 .col{flex:1}
 .tvPic{transform-origin:50% 50%}
-.mo .tvPic{animation:tvOn calc(1s * var(--spd)) linear both;animation-delay:calc(.12s * var(--spd))}
+.mo .tvPic{animation:tvOn calc(1s * var(--spd)) linear both;animation-delay:calc(.12s * var(--spd) + var(--late,0s))}
 @keyframes tvOn{0%{opacity:0;transform:scale(.3,.008);filter:brightness(5)}6%{opacity:1}22%{transform:scale(1,.008);filter:brightness(4)}46%{transform:scale(1,1.02);filter:brightness(1.9)}58%{transform:scale(1,1);filter:brightness(1.2)}64%{filter:brightness(1.6)}70%{filter:brightness(1.05)}100%{opacity:1;transform:none;filter:none}}
-.mo .tch{animation:tch .08s linear both;animation-delay:calc((1000ms + var(--d) * 42ms) * var(--spd))}
+.mo .tch{animation:tch .08s linear both;animation-delay:calc((1000ms + var(--d) * 42ms) * var(--spd) + var(--late,0s))}
 @keyframes tch{from{opacity:0}}
-.mo .tfade{animation:tfade .6s ease both;animation-delay:calc(var(--d2) * var(--spd))}
+.mo .tfade{animation:tfade .6s ease both;animation-delay:calc(var(--d2) * var(--spd) + var(--late,0s))}
 @keyframes tfade{from{opacity:0;transform:translateY(4px)}}
 .tcaret{display:inline-block;width:3px;height:.86em;margin-left:6px;vertical-align:-1px;background-color:currentColor;opacity:0}
-.mo .tcaret{animation:tcar calc(2.6s * var(--spd)) steps(1) both;animation-delay:calc(var(--d2) * var(--spd))}
+.mo .tcaret{animation:tcar calc(2.6s * var(--spd)) steps(1) both;animation-delay:calc(var(--d2) * var(--spd) + var(--late,0s))}
 @keyframes tcar{0%{opacity:0}1%{opacity:.85}18%{opacity:0}35%{opacity:.85}52%{opacity:0}69%{opacity:.85}86%{opacity:0}100%{opacity:0}}
 .cmp.fly{position:relative;z-index:6;transition:transform calc(.6s * var(--spd)) cubic-bezier(.7,0,.2,1);transform:translateY(var(--fly))!important}
 .flying .col > *:not(.flyKeep):not(sc-if),.flying .col > sc-if > *:not(.flyKeep),.flying .fadeable,.flying .backWrap{opacity:0!important;transition:opacity calc(.24s * var(--spd)) ease!important}
 .chatDock{position:sticky;bottom:24px;z-index:4;margin-top:auto;padding-top:80px}
 .ck{stroke-dasharray:1;stroke-dashoffset:0}
 .mo .ck{animation:draw calc(.6s * var(--spd)) cubic-bezier(.4,0,.2,1) calc(.3s * var(--spd)) both}
+/* round 8: independent scrolling, arista scroll light, profile, sign-in */
+.noSb{scrollbar-width:none;-ms-overflow-style:none}.noSb::-webkit-scrollbar{display:none;width:0;height:0}
+.scrl{position:absolute;top:0;bottom:0;right:0;width:3px;pointer-events:none;z-index:6;opacity:0;transition:opacity .6s ease .1s}
+.scrl.on{opacity:1;transition:opacity .12s ease}
+.scrlT{position:absolute;right:0;top:0;width:1px;height:var(--th,64px);transform:translateY(var(--ty,0px))}
+.scrlT::before{content:"";position:absolute;inset:0;border-radius:1px;background:linear-gradient(180deg,transparent,var(--scrlC) 30%,var(--scrlC) 70%,transparent);box-shadow:0 0 6px var(--scrlG);transform:scaleY(var(--sy,1));transform-origin:var(--to,50%);transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+.scrlT::after{content:"";position:absolute;left:-1px;width:3px;height:3px;border-radius:50%;background:var(--scrlC);box-shadow:0 0 6px 1px var(--scrlG);top:0;opacity:0}
+.scrl.on .scrlT::after{animation:spark .9s linear infinite;animation-direction:var(--sdir,normal)}
+@keyframes spark{0%{top:8%;opacity:0}20%{opacity:1}80%{opacity:1}100%{top:88%;opacity:0}}
+.mainSc{scrollbar-width:thin;scrollbar-color:var(--sbT) transparent}
+.mainSc::-webkit-scrollbar{width:10px}.mainSc::-webkit-scrollbar-track{background:transparent}
+.mainSc::-webkit-scrollbar-thumb{background-color:var(--sbT);border-radius:10px;border:3px solid transparent;background-clip:padding-box}
+.mainSc::-webkit-scrollbar-thumb:hover{background-color:var(--sbTh)}
+.arrive .sideWrap{animation:sideIn calc(.75s * var(--spd)) cubic-bezier(.2,.7,.1,1) both;animation-delay:calc(.15s * var(--spd))}
+@keyframes sideIn{from{transform:translateX(-48px);opacity:0}}
+.arrive .topR{animation:tfade calc(.6s * var(--spd)) ease both;animation-delay:calc(.7s * var(--spd))}
+.profMenu{animation:tfade calc(.22s * var(--spd)) ease both}
+.lgBody,.lgStrip,.lgNote,.lgTxt{transition:opacity calc(.4s * var(--spd)) ease,transform calc(.45s * var(--spd)) cubic-bezier(.4,0,.2,1),background-color calc(.45s * var(--spd)) ease,box-shadow calc(.45s * var(--spd)) ease}
+.lgOut .lgStrip{opacity:0;transform:translateY(14px)}
+.lgOut .lgNote,.lgOut .lgTxt,.lgOut .lgTop{opacity:0}
+.lgOut .lgBody{background-color:transparent!important;box-shadow:none!important}
+.lgOut .lgDisp{box-shadow:0 0 0 1px rgba(255,255,255,.04),0 0 60px rgba(255,255,255,.08)}
+.travel{position:absolute;z-index:40;pointer-events:none;overflow:hidden}
+.mscr{position:absolute;top:8px;bottom:8px;right:3px;width:10px;z-index:25;opacity:0;pointer-events:none;transition:opacity .5s ease .2s}
+.mscr.can{opacity:.6;pointer-events:auto}.mscr.can:hover,.mscr.on,.mscr.drag{opacity:1;transition:opacity .12s ease}
+.mscrT{position:absolute;left:3px;top:0;width:4px;height:var(--th,60px);transform:translateY(var(--ty,0px));border-radius:4px;background-color:var(--sbT);box-shadow:0 0 0 1px var(--scrlG);transition:width .15s ease,left .15s ease,background-color .15s ease}
+.mscr:hover .mscrT,.mscr.drag .mscrT{left:2px;width:6px;background-color:var(--sbTh)}
 @media (prefers-reduced-motion: reduce){.sr *,.sr *::before,.sr *::after{animation:none!important;transition:none!important}}
 </style>
 </helmet>
-<div class="sr {{texCls}}" style="--fly: {{flyY}}; position: relative; width: 100%; min-height: {{scrH}}; display: flex; flex-wrap: wrap; background-color: {{t.bg}}; color: {{t.ink}}; font-family: {{t.font}}; font-weight: {{t.bodyW}}; font-size: 15px; line-height: 1.5; --hi: {{t.hi}}; --lo: {{t.lo}}; --drop: {{t.drop}}; --cast: {{t.cast}}; --dim: {{t.dim}}; --sideLit: {{t.sideLit}}; --seamHi: {{t.seamHi}}; --rowHover: {{t.rowHover}}; --focus: {{t.focus}}; --sz: {{v.sz}}; --op: {{v.op}}; --esz: {{v.esz}}; --eop: {{v.eop}}; --la: {{v.la}}; --sla: {{v.sla}}; --lx: {{v.lx}}; --lw: {{v.lw}}; --shine: {{v.shine}}; --acc: {{t.accent}}; --glow: {{v.glow}}; --flatHover: {{t.flatHover}}; --lcdEdgeLo: {{t.lcdEdgeLo}}; --lcdEdgeHi: {{t.lcdEdgeHi}}; --spd: {{v.spd}}; --rise: {{v.rise}}; --pwr: {{v.pwr}}; --pwg: {{v.pwg}}; --glare: {{v.glare}}; --pd: {{v.pd}}; --lift: {{t.lift}}; --liftHi: {{t.liftHi}}; --wLift: {{t.wLift}}; --wLiftHi: {{t.wLiftHi}}">
+<div class="sr {{texCls}} {{arriveCls}}" style="--fly: {{flyY}}; --late: {{lateS}}; --lateRv: {{lateRv}}; --scrlC: {{sb.c}}; --scrlG: {{sb.g}}; --sbT: {{sb.t}}; --sbTh: {{sb.th}}; position: relative; width: 100%; min-height: {{rootMin}}; height: {{rootH}}; overflow: {{rootOv}}; display: flex; flex-wrap: {{rootWrap}}; background-color: {{t.bg}}; color: {{t.ink}}; font-family: {{t.font}}; font-weight: {{t.bodyW}}; font-size: 15px; line-height: 1.5; --hi: {{t.hi}}; --lo: {{t.lo}}; --drop: {{t.drop}}; --cast: {{t.cast}}; --dim: {{t.dim}}; --sideLit: {{t.sideLit}}; --seamHi: {{t.seamHi}}; --rowHover: {{t.rowHover}}; --focus: {{t.focus}}; --sz: {{v.sz}}; --op: {{v.op}}; --esz: {{v.esz}}; --eop: {{v.eop}}; --la: {{v.la}}; --sla: {{v.sla}}; --lx: {{v.lx}}; --lw: {{v.lw}}; --shine: {{v.shine}}; --acc: {{t.accent}}; --glow: {{v.glow}}; --flatHover: {{t.flatHover}}; --lcdEdgeLo: {{t.lcdEdgeLo}}; --lcdEdgeHi: {{t.lcdEdgeHi}}; --spd: {{v.spd}}; --rise: {{v.rise}}; --pwr: {{v.pwr}}; --pwg: {{v.pwg}}; --glare: {{v.glare}}; --pd: {{v.pd}}; --lift: {{t.lift}}; --liftHi: {{t.liftHi}}; --wLift: {{t.wLift}}; --wLiftHi: {{t.wLiftHi}}">
 
 <sc-if value="{{inApp}}" hint-placeholder-val="{{ true }}">
-<nav class="side" aria-label="Main" style="flex: 1 1 280px; max-width: 288px; min-height: {{scrH}}; background-color: {{t.side}}; color: {{t.sideInk}}; font-family: {{t.font}}; padding: 16px 16px 22px; display: flex; flex-direction: column; box-shadow: inset -1px 0 0 {{t.seamHi}}; --hi: {{t.sideHi}}; --lo: {{t.sideLo}}; --drop: {{t.sideDrop}}; --rowHover: {{t.sideHover}}; --lift: {{t.sideLift}}; --liftHi: {{t.sideLiftHi}}">
+<div class="sideWrap" style="position: relative; flex: 1 1 280px; max-width: 288px; height: 100%; min-width: 0">
+<nav class="side noSb" ref="{{sideRef}}" aria-label="Main" style="height: 100%; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; box-sizing: border-box; background-color: {{t.side}}; color: {{t.sideInk}}; font-family: {{t.font}}; padding: 16px 16px 22px; display: flex; flex-direction: column; box-shadow: inset -1px 0 0 {{t.seamHi}}; --hi: {{t.sideHi}}; --lo: {{t.sideLo}}; --drop: {{t.sideDrop}}; --rowHover: {{t.sideHover}}; --lift: {{t.sideLift}}; --liftHi: {{t.sideLiftHi}}">
   <div style="display: flex; gap: 10px; align-items: center; min-height: 48px">
     <button type="button" class="k" onClick="{{goHome}}" aria-current="{{homeCur}}" style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; height: 48px; border: 0; border-radius: {{t.r}}; background-color: {{t.sideKey}}; font-size: {{t.sideSize}}; font-weight: {{t.keyW}}">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>New chat</button>
@@ -220,13 +248,11 @@ body{margin:0}
     </div>
   </div>
   </sc-if>
-  <div style="margin-top: {{thMt}}; padding: {{thPad}} 6px 0; display: flex; gap: 8px">
-    <button type="button" class="flat" onClick="{{toggleTheme}}" aria-label="{{themeAria}}" style="height: 36px; padding: 0 12px; border: 0; border-radius: {{t.rSmall}}; background-color: {{t.sideKey}}; color: {{t.sideInk}}; display: flex; align-items: center; gap: 8px; font-size: 13px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{themeIcon}}"></path></svg>{{themeLabel}}</button>
-    <button type="button" class="flat" onClick="{{signOut}}" style="height: 36px; padding: 0 12px; border: 0; border-radius: {{t.rSmall}}; background-color: {{t.sideKey}}; color: {{t.sideMute}}; font-size: 13px">Sign out</button>
-  </div>
 </nav>
+<span class="scrl" aria-hidden="true"><span class="scrlT"></span></span>
+</div>
 
-<main class="main" style="position: relative; flex: 999 1 560px; min-width: 0; padding: 16px 96px 112px; display: flex; flex-direction: column; align-items: center; box-shadow: inset 1px 0 0 {{t.seamLo}}">
+<main class="main mainSc noSb" ref="{{mainRef}}" style="position: relative; flex: 999 1 560px; min-width: 0; height: 100%; overflow-y: auto; overflow-x: hidden; box-sizing: border-box; padding: 16px 112px 112px; display: flex; flex-direction: column; align-items: center; box-shadow: inset 1px 0 0 {{t.seamLo}}">
   <span aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 80px; height: 1px; background-color: {{t.seamLo}}; box-shadow: 0 1px 0 {{t.seamHi}}"></span>
   <div class="col" style="width: 100%; max-width: 880px; display: flex; flex-direction: column">
 
@@ -243,7 +269,7 @@ body{margin:0}
     </div>
     <div class="flyKeep" style="position: relative; z-index: 1; height: calc(100vh - 160px); min-height: 520px; display: flex; flex-direction: column; justify-content: center">
     <div class="fadeable" style="position: relative">
-      <section aria-label="Welcome" class="lcd glare" style="position: relative; height: 216px; border-radius: 14px; background-color: {{t.lcdBg}}; color: {{t.lcdInk}}; overflow: hidden">
+      <section ref="{{arriveRef}}" aria-label="Welcome" class="lcd glare" style="position: relative; height: 216px; border-radius: 14px; background-color: {{t.lcdBg}}; color: {{t.lcdInk}}; overflow: hidden">
         <div class="tvPic" style="position: absolute; inset: 0; border-radius: inherit">
           <sc-if value="{{hm.aiInScreen}}" hint-placeholder-val="{{ true }}"><canvas ref="{{aiRef}}" data-k="{{hm.aiK}}" aria-hidden="true" style="position: absolute; top: 0; right: 0; width: {{hm.aiW}}; height: 100%; display: block"></canvas></sc-if>
           <div style="position: absolute; inset: 0; padding: 22px 32px 28px; display: flex; flex-direction: column; justify-content: space-between">
@@ -1192,10 +1218,15 @@ body{margin:0}
         <p style="margin: 0; color: {{t.mute}}">{{fo.meta}}</p>
       </div>
     </header>
-    <form data-fly="1" class="rv well cmp flyKeep {{flyCls}}" onSubmit="{{submit}}" style="--i: 1; margin-top: 136px; background-color: {{t.composer}}; border-radius: {{t.rBig}}; padding: 20px 16px 16px 24px; display: flex; align-items: center; gap: 16px">
+    <form data-fly="1" class="rv well cmp flyKeep {{flyCls}}" onSubmit="{{submit}}" style="--i: 1; margin-top: 136px; background-color: {{t.composer}}; border-radius: {{t.rBig}}; padding: 20px 16px 16px 24px; display: grid; gap: 16px">
       <label for="msgF" class="vh">Message</label>
-      <input id="msgF" value="{{msg}}" onChange="{{onMsg}}" placeholder="Start a chat in {{fo.name}}" autocomplete="off" style="flex: 1; font-family: inherit; font-weight: {{t.bodyW}}; border: 0; outline: 0; background: transparent; font-size: 18px; padding: 6px 0; color: inherit">
-      <button type="submit" class="k acc {{sendCls}}" aria-label="Send" style="width: 56px; height: 46px; border: 0; border-radius: {{t.rSmall}}; background-color: {{t.accent}}; color: {{t.accentInk}}; display: grid; place-items: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>
+      <input id="msgF" value="{{msg}}" onChange="{{onMsg}}" placeholder="Start a chat in {{fo.name}}" autocomplete="off" style="font-family: inherit; font-weight: {{t.bodyW}}; border: 0; outline: 0; background: transparent; font-size: 18px; padding: 6px 0; color: inherit">
+      <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
+        <button type="button" class="flat" style="height: 40px; padding: 0 14px; border: 0; border-radius: {{t.rSmall}}; background-color: {{t.compKey}}; display: flex; align-items: center; gap: 8px; font-size: 14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M21 12l-8.5 8.5a5 5 0 0 1-7-7L14 5a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L15 8"></path></svg>Files</button>
+        <button type="button" class="flat" style="height: 40px; padding: 0 14px; border: 0; border-radius: {{t.rSmall}}; background-color: {{t.compKey}}; display: flex; align-items: center; gap: 8px; font-size: 14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M13 3L5 14h6l-1 7 8-11h-6z"></path></svg>Skills</button>
+        <span style="flex: 1"></span>
+        <button type="submit" class="k acc {{sendCls}}" aria-label="Send" style="width: 56px; height: 46px; border: 0; border-radius: {{t.rSmall}}; background-color: {{t.accent}}; color: {{t.accentInk}}; display: grid; place-items: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>
+      </div>
     </form>
     <section aria-labelledby="foH" class="rv" style="--i: 2; margin-top: 136px; display: grid; gap: 24px">
       <div style="display: flex; align-items: baseline; justify-content: space-between">
@@ -1212,39 +1243,56 @@ body{margin:0}
 </sc-if>
   </div>
 </main>
+<div class="mscr" aria-hidden="true"><span class="mscrT"></span></div>
+<div class="topR" style="position: absolute; top: 20px; right: 24px; z-index: 30; display: flex; align-items: center; gap: 8px">
+  <button type="button" class="flat" onClick="{{toggleTheme}}" aria-label="{{themeAria}}" title="{{themeAria}}" style="width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background-color: transparent; color: {{t.mute}}; display: grid; place-items: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{themeIcon}}"></path></svg></button>
+  <button type="button" class="k" onClick="{{pf.toggle}}" aria-label="Your profile" aria-expanded="{{pf.open}}" aria-haspopup="menu" style="width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background-color: {{t.key}}; display: grid; place-items: center; font-family: {{t.head}}; font-weight: 400; font-size: 15px">L</button>
+  <sc-if value="{{pf.open}}" hint-placeholder-val="{{ false }}">
+    <div aria-hidden="true" onClick="{{pf.close}}" style="position: fixed; inset: 0; z-index: -1"></div>
+    <div role="menu" class="profMenu" style="position: absolute; top: 52px; right: 0; width: 264px; padding: 18px 12px 12px; border-radius: {{t.r}}; background-color: {{t.slab}}; box-shadow: inset 0 0 0 1px {{t.lo}}, inset 0 1px 0 {{t.hi}}, 0 18px 40px -16px rgba(0,0,0,.45); display: grid; gap: 14px">
+      <div style="display: flex; align-items: center; gap: 12px; padding: 0 6px">
+        <span aria-hidden="true" class="well" style="width: 40px; height: 40px; flex: none; border-radius: 50%; background-color: {{t.well}}; display: grid; place-items: center; font-family: {{t.head}}; font-size: 15px">L</span>
+        <span style="display: grid; gap: 2px; min-width: 0"><span style="font-weight: {{t.titleW}}">Laura</span><span style="font-size: 13px; color: {{t.mute}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Teacher · sample account</span></span>
+      </div>
+      <span style="height: 1px; background-color: {{t.lo}}; box-shadow: 0 1px 0 {{t.hi}}"></span>
+      <button type="button" role="menuitem" class="flat" onClick="{{signOut}}" style="height: 40px; padding: 0 12px; border: 0; border-radius: {{t.rSmall}}; background-color: transparent; display: flex; align-items: center; gap: 10px; font-size: 14px; text-align: left"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11"></path></svg>Sign out</button>
+    </div>
+  </sc-if>
+</div>
 </sc-if>
 
 <!-- LOGIN -->
 <sc-if value="{{isLogin}}" hint-placeholder-val="{{ false }}">
-<div style="flex: 1 1 100%; min-width: 0; min-height: {{scrH}}; display: flex; flex-direction: column">
-  <div style="position: relative; height: 80px; padding: 16px 32px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 1px 0 {{t.seamHi}}, inset 0 -1px 0 {{t.seamLo}}">
+<div class="{{lg.cls}}" style="flex: 1 1 100%; min-width: 0; min-height: {{scrH}}; display: flex; flex-direction: column">
+  <div class="lgTop lgTxt" style="position: relative; height: 80px; padding: 16px 32px; display: flex; align-items: center; justify-content: space-between">
     <span class="well" style="font-family: {{t.mono}}; font-size: 11px; line-height: 1; letter-spacing: .08em; text-transform: uppercase; padding: 6px 10px; border-radius: {{t.rSmall}}; background-color: {{t.well}}; color: {{t.wellInk}}">TECgpt · Prototype</span>
-    <button type="button" class="flat" onClick="{{toggleTheme}}" aria-label="{{themeAria}}" style="height: 40px; padding: 0 14px; border: 0; border-radius: {{t.rSmall}}; background-color: {{t.compKey}}; display: flex; align-items: center; gap: 8px; font-size: 13.5px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{themeIcon}}"></path></svg>{{themeLabel}}</button>
+    <button type="button" class="flat" onClick="{{toggleTheme}}" aria-label="{{themeAria}}" title="{{themeAria}}" style="width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background-color: transparent; color: {{t.mute}}; display: grid; place-items: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{themeIcon}}"></path></svg></button>
   </div>
-  <main style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 48px 96px 96px">
-    <div style="width: 100%; max-width: 880px; display: grid; gap: 24px">
-      <section aria-label="Welcome" class="lcd glare" style="position: relative; height: 248px; border-radius: 14px; background-color: {{t.lcdBg}}; color: {{t.lcdInk}}; overflow: hidden">
-        <div class="tvPic" style="position: absolute; inset: 0; border-radius: inherit">
-          <canvas ref="{{aiRef}}" data-k="horizon" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; display: block"></canvas>
-          <div style="position: absolute; inset: 0; padding: 22px 32px 30px; display: flex; flex-direction: column; justify-content: space-between">
-            <div aria-hidden="true" class="tfade" style="--d2: 760ms; display: flex; gap: 16px; font-family: {{t.mono}}; font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: {{t.lcdMute}}"><span>TECgpt</span><span style="opacity: .7">Tec de Monterrey</span></div>
-            <div style="display: grid; gap: 14px">
-              <h1 aria-label="{{lg.greet}}" style="margin: 0; font-family: {{t.head}}; font-weight: 300; font-size: 44px; line-height: 1.1; letter-spacing: -0.02em; text-shadow: 0 0 16px rgba(255,255,255,.28)"><span aria-hidden="true"><sc-for list="{{lg.chars}}" as="gc" hint-placeholder-count="17"><span class="tch" style="--d: {{gc.d}}">{{gc.c}}</span></sc-for><span class="tcaret" style="--d2: {{lg.caretD}}"></span></span></h1>
-              <p class="tfade" style="--d2: {{lg.subD}}; margin: 0; font-size: 15px; color: {{t.lcdMute}}">Agents and skills for teaching, learning and work.</p>
+  <main style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 8px 48px 72px">
+    <div style="width: 600px; max-width: 100%">
+      <div class="lgBody" style="border-radius: 26px; background-color: {{t.slab}}; padding: 14px 14px 0; box-shadow: inset 0 0 0 1px {{t.lo}}, inset 0 1px 0 {{t.hi}}, 0 1px 0 {{t.hi}}, 0 40px 70px -40px rgba(0,0,0,.5)">
+        <section data-login-disp="1" aria-label="Welcome" class="lcd glare lgDisp" style="position: relative; height: 460px; border-radius: 14px; background-color: {{t.lcdBg}}; color: {{t.lcdInk}}; overflow: hidden">
+          <div class="tvPic" style="position: absolute; inset: 0; border-radius: inherit">
+            <canvas ref="{{aiRef}}" data-k="horizon" aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 62%; display: block"></canvas>
+            <div class="lgTxt" style="position: absolute; inset: 0; padding: 24px 30px 26px; display: flex; flex-direction: column">
+              <div aria-hidden="true" class="tfade" style="--d2: 760ms; display: flex; justify-content: space-between; font-family: {{t.mono}}; font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: {{t.lcdMute}}"><span>TECgpt · Tec de Monterrey</span><span style="opacity: .7">{{lg.clock}}</span></div>
+              <div style="margin-top: 72px; display: grid; gap: 16px">
+                <h1 aria-label="{{lg.greet}}" style="margin: 0; font-family: {{t.head}}; font-weight: 300; font-size: 50px; line-height: 1.05; letter-spacing: -0.025em; text-shadow: 0 0 18px rgba(255,255,255,.28)"><span aria-hidden="true"><sc-for list="{{lg.chars}}" as="gc" hint-placeholder-count="17"><span class="tch" style="--d: {{gc.d}}">{{gc.c}}</span></sc-for><span class="tcaret" style="--d2: {{lg.caretD}}"></span></span></h1>
+                <p class="tfade" style="--d2: {{lg.subD}}; margin: 0; max-width: 360px; font-size: 15.5px; line-height: 1.5; color: {{t.lcdMute}}">Agents and skills for teaching, learning and work.</p>
+              </div>
+              <div role="status" class="tfade" style="--d2: {{lg.subD}}; margin-top: auto; display: flex; align-items: center; gap: 10px; font-family: {{t.mono}}; font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: {{t.lcdMute}}"><span aria-hidden="true" class="{{lg.ledCls}}" style="width: 7px; height: 7px; border-radius: 2px; background-color: {{t.led}}; box-shadow: 0 0 8px {{t.led}}"></span>{{lg.status}}</div>
             </div>
           </div>
+        </section>
+        <div class="lgStrip rv" style="--i: 1; padding: 22px 8px 22px 18px; display: flex; align-items: center; justify-content: space-between; gap: 20px">
+          <div style="display: grid; gap: 2px">
+            <h2 id="signH" style="margin: 0; font-family: {{t.head}}; font-weight: {{t.headW}}; font-size: 22px; letter-spacing: -0.01em">Sign in</h2>
+            <p style="margin: 0; color: {{t.mute}}; font-size: 14px">Use your Tec account.</p>
+          </div>
+          <button type="button" class="k acc ready" onClick="{{lg.signIn}}" aria-busy="{{lg.busy}}" aria-describedby="signH" style="height: 52px; padding: 0 22px 1px; border: 0; border-radius: {{t.rSmall}}; background-color: {{t.accent}}; color: {{t.accentInk}}; font-weight: 500; font-size: 15px; display: flex; align-items: center; justify-content: center; gap: 10px">{{lg.label}}</button>
         </div>
-      </section>
-      <section aria-labelledby="signH" class="rv" style="--i: 1; border-radius: 14px; background-color: {{t.slab}}; padding: 32px; display: flex; align-items: center; justify-content: space-between; gap: 32px; box-shadow: inset 0 0 0 1px {{t.lo}}, inset 0 1px 0 {{t.hi}}, 0 1px 0 {{t.hi}}">
-        <div style="display: grid; gap: 8px; max-width: 420px">
-          <h2 id="signH" style="margin: 0; font-family: {{t.head}}; font-weight: {{t.headW}}; font-size: 28px; letter-spacing: -0.01em">Sign in</h2>
-          <p style="margin: 0; color: {{t.mute}}; line-height: 1.55">Use your Tec account. This is a prototype: nothing is checked and nothing you type is kept.</p>
-        </div>
-        <div style="display: grid; gap: 12px; flex: none; width: 300px">
-          <button type="button" class="k acc ready" onClick="{{lg.signIn}}" aria-busy="{{lg.busy}}" style="height: 52px; padding: 0 20px 1px; border: 0; border-radius: {{t.rSmall}}; background-color: {{t.accent}}; color: {{t.accentInk}}; font-weight: 500; font-size: 15px; display: flex; align-items: center; justify-content: center; gap: 10px">{{lg.label}}</button>
-          <span role="status" style="height: 18px; display: flex; align-items: center; gap: 10px; font-family: {{t.mono}}; font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: {{t.mute}}"><sc-if value="{{lg.busy}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" class="breathe" style="width: 6px; height: 6px; border-radius: 1.5px; background-color: {{t.led}}; box-shadow: 0 0 6px {{t.led}}"></span></sc-if>{{lg.status}}</span>
-        </div>
-      </section>
+      </div>
+      <p class="lgNote" style="margin: 20px 0 0; text-align: center; font-family: {{t.mono}}; font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: {{t.mute}}">Prototype · nothing is checked and nothing you type is kept</p>
     </div>
   </main>
 </div>
@@ -1477,7 +1525,7 @@ body{margin:0}
 </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["graphite","aluminium"],"default":"graphite","section":"Look"},"start":{"editor":"enum","options":["login","home","agent","chat","canvas","library","skill","skillNew","results","workflows","files","groups","search","folder"],"default":"login"},"libTab":{"editor":"enum","options":["agents","skills"],"default":"agents"},"agentsTab":{"editor":"enum","options":["web","auto","personal"],"default":"web"},"aiLook":{"editor":"enum","options":["core","horizon","backlit","grill","off"],"default":"horizon","section":"Home"},"openShare":{"editor":"boolean","default":false},"portrait":{"editor":"enum","options":["image","wire"],"default":"wire","section":"Concept"},"cards":{"editor":"enum","options":["tile","display","compact","split"],"default":"split","section":"Concept"},"glare":{"editor":"range","min":0,"max":0.2,"step":0.01,"default":0.09,"section":"Screen"},"pressDepth":{"editor":"range","min":1,"max":3,"step":0.5,"default":2,"section":"Buttons and cards"},"headFont":{"editor":"enum","options":["redHat","onest","inter","figtree","instrument","atkinson"],"default":"onest","section":"Type"},"bodyFont":{"editor":"enum","options":["redHat","onest","inter","figtree","instrument","atkinson"],"default":"redHat","section":"Type"},"headWeight":{"editor":"range","min":200,"max":600,"step":50,"default":300,"section":"Type"},"bodyWeight":{"editor":"range","min":300,"max":500,"step":50,"default":350,"section":"Type"},"titleSize":{"editor":"range","min":32,"max":64,"step":2,"default":42,"section":"Type"},"texture":{"editor":"enum","options":["bead","stipple","cast"],"default":"stipple","section":"Surface texture"},"texAmount":{"editor":"range","min":0,"max":1,"step":0.05,"default":0.4,"section":"Surface texture"},"texScale":{"editor":"range","min":96,"max":640,"step":16,"default":128,"section":"Surface texture"},"partsTexture":{"editor":"boolean","default":true,"section":"Button and card texture"},"partsAmount":{"editor":"range","min":0,"max":1,"step":0.05,"default":0.15,"section":"Button and card texture"},"partsScale":{"editor":"range","min":40,"max":160,"step":5,"default":160,"section":"Button and card texture"},"light":{"editor":"boolean","default":true,"section":"Light"},"lightAmount":{"editor":"range","min":0,"max":3,"step":0.1,"default":1,"section":"Light"},"lightX":{"editor":"range","min":0,"max":100,"step":1,"default":34,"section":"Light"},"lightSpread":{"editor":"range","min":30,"max":160,"step":5,"default":135,"section":"Light"},"glassShine":{"editor":"range","min":0,"max":1,"step":0.05,"default":0.4,"section":"Screen"},"tileGlow":{"editor":"range","min":0,"max":0.5,"step":0.01,"default":0.12,"section":"Screen"},"todayFx":{"editor":"enum","options":["shimmer","blink","off"],"default":"shimmer","section":"Screen"},"motion":{"editor":"boolean","default":true,"section":"Motion"},"motionScale":{"editor":"range","min":0.5,"max":2,"step":0.1,"default":1,"section":"Motion"},"lab":{"editor":"boolean","default":true,"section":"Style lab"},"$preview":{"width":1440,"height":1100}}'>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["graphite","aluminium"],"default":"aluminium","section":"Look"},"start":{"editor":"enum","options":["login","home","agent","chat","canvas","library","skill","skillNew","results","workflows","files","groups","search","folder"],"default":"login"},"libTab":{"editor":"enum","options":["agents","skills"],"default":"agents"},"agentsTab":{"editor":"enum","options":["web","auto","personal"],"default":"web"},"aiLook":{"editor":"enum","options":["core","horizon","backlit","grill","off"],"default":"horizon","section":"Home"},"openShare":{"editor":"boolean","default":false},"portrait":{"editor":"enum","options":["image","wire"],"default":"wire","section":"Concept"},"cards":{"editor":"enum","options":["tile","display","compact","split"],"default":"split","section":"Concept"},"glare":{"editor":"range","min":0,"max":0.2,"step":0.01,"default":0.09,"section":"Screen"},"pressDepth":{"editor":"range","min":1,"max":3,"step":0.5,"default":2,"section":"Buttons and cards"},"headFont":{"editor":"enum","options":["redHat","onest","inter","figtree","instrument","atkinson"],"default":"onest","section":"Type"},"bodyFont":{"editor":"enum","options":["redHat","onest","inter","figtree","instrument","atkinson"],"default":"redHat","section":"Type"},"headWeight":{"editor":"range","min":200,"max":600,"step":50,"default":300,"section":"Type"},"bodyWeight":{"editor":"range","min":300,"max":500,"step":50,"default":350,"section":"Type"},"titleSize":{"editor":"range","min":32,"max":64,"step":2,"default":42,"section":"Type"},"texture":{"editor":"enum","options":["bead","stipple","cast"],"default":"stipple","section":"Surface texture"},"texAmount":{"editor":"range","min":0,"max":1,"step":0.05,"default":0.4,"section":"Surface texture"},"texScale":{"editor":"range","min":96,"max":640,"step":16,"default":128,"section":"Surface texture"},"partsTexture":{"editor":"boolean","default":true,"section":"Button and card texture"},"partsAmount":{"editor":"range","min":0,"max":1,"step":0.05,"default":0.15,"section":"Button and card texture"},"partsScale":{"editor":"range","min":40,"max":160,"step":5,"default":160,"section":"Button and card texture"},"light":{"editor":"boolean","default":true,"section":"Light"},"lightAmount":{"editor":"range","min":0,"max":3,"step":0.1,"default":1,"section":"Light"},"lightX":{"editor":"range","min":0,"max":100,"step":1,"default":34,"section":"Light"},"lightSpread":{"editor":"range","min":30,"max":160,"step":5,"default":135,"section":"Light"},"glassShine":{"editor":"range","min":0,"max":1,"step":0.05,"default":0.4,"section":"Screen"},"tileGlow":{"editor":"range","min":0,"max":0.5,"step":0.01,"default":0.12,"section":"Screen"},"todayFx":{"editor":"enum","options":["shimmer","blink","off"],"default":"shimmer","section":"Screen"},"motion":{"editor":"boolean","default":true,"section":"Motion"},"motionScale":{"editor":"range","min":0.5,"max":2,"step":0.1,"default":1,"section":"Motion"},"lab":{"editor":"boolean","default":true,"section":"Style lab"},"$preview":{"width":1440,"height":1100}}'>
 class Component extends DCLogic {
   componentWillUnmount() { this._dead = true; this.stopAll(); if (this._io) this._io.disconnect(); if (this._lraf) cancelAnimationFrame(this._lraf); if (this._wl) cancelAnimationFrame(this._wl); }
   cfgP() { return Object.assign({}, this.props, (this.state || {}).cfg || {}); }
@@ -1499,12 +1547,51 @@ class Component extends DCLogic {
       this._io.observe(this._lcdEl);
     } catch (e) { this.setState({ lcdT: 1e9 }); }
   }
+  bindSide(el) {
+    if (!el || el._sb) return; el._sb = 1;
+    const ind = el.parentElement && el.parentElement.querySelector('.scrl'); if (!ind) return;
+    const th = ind.firstElementChild; let last = el.scrollTop, lastT = performance.now(), tm = 0;
+    const place = () => { const h = el.clientHeight, sh = el.scrollHeight; if (sh <= h + 1) return false; const len = Math.max(36, h * h / sh); th.style.setProperty('--th', len + 'px'); th.style.setProperty('--ty', ((el.scrollTop / (sh - h)) * (h - len)) + 'px'); return true; };
+    el.addEventListener('scroll', () => {
+      if (!place()) return;
+      const now = performance.now(), dy = el.scrollTop - last, v = Math.abs(dy) / Math.max(16, now - lastT); last = el.scrollTop; lastT = now;
+      th.style.setProperty('--sy', String(1 + Math.min(0.7, v * 0.35))); th.style.setProperty('--to', dy > 0 ? '50% 0%' : '50% 100%'); ind.style.setProperty('--sdir', dy >= 0 ? 'normal' : 'reverse');
+      ind.classList.add('on'); clearTimeout(tm); tm = setTimeout(() => { ind.classList.remove('on'); th.style.setProperty('--sy', '1'); }, 700);
+    }, { passive: true });
+  }
+  bindMain(el) {
+    if (!el || el._sb) return; el._sb = 1;
+    const root = el.closest('.sr'); const bar = root && root.querySelector('.mscr'); if (!bar) return;
+    const th = bar.firstElementChild; let tm = 0, len = 60;
+    const place = () => { const h = el.clientHeight, sh = el.scrollHeight, H = bar.clientHeight; if (sh <= h + 1) { bar.classList.remove('can'); return false; } bar.classList.add('can'); len = Math.max(40, H * h / sh); th.style.setProperty('--th', len + 'px'); th.style.setProperty('--ty', ((el.scrollTop / (sh - h)) * (H - len)) + 'px'); return true; };
+    el.addEventListener('scroll', () => { if (!place()) return; bar.classList.add('on'); clearTimeout(tm); tm = setTimeout(() => bar.classList.remove('on'), 800); }, { passive: true });
+    th.addEventListener('pointerdown', (e) => { e.preventDefault(); const y0 = e.clientY, s0 = el.scrollTop; bar.classList.add('drag'); try { th.setPointerCapture(e.pointerId); } catch (x) {}
+      const mv = (ev) => { const H = bar.clientHeight, k = (el.scrollHeight - el.clientHeight) / Math.max(1, H - len); el.scrollTop = s0 + (ev.clientY - y0) * k; };
+      const up = () => { bar.classList.remove('drag'); th.removeEventListener('pointermove', mv); th.removeEventListener('pointerup', up); th.removeEventListener('pointercancel', up); };
+      th.addEventListener('pointermove', mv); th.addEventListener('pointerup', up); th.addEventListener('pointercancel', up); });
+    bar.addEventListener('pointerdown', (e) => { if (e.target !== bar) return; const r = bar.getBoundingClientRect(); el.scrollTop = ((e.clientY - r.top) / r.height) * (el.scrollHeight - el.clientHeight); });
+    try { const ro = new ResizeObserver(() => place()); ro.observe(el); const c = el.querySelector('.col'); if (c) ro.observe(c); } catch (x) {}
+    setTimeout(place, 50);
+  }
+  arrive(el) {
+    if (!el) return; const r0 = window.__tgFrom; window.__tgFrom = null; if (!r0) return;
+    const root = el.closest('.sr'); if (!root || !this.motionOn()) return;
+    const rr = root.getBoundingClientRect(), r1 = el.getBoundingClientRect(), sp = this.spd();
+    const box = document.createElement('div'); box.className = 'travel lcd glare'; box.setAttribute('aria-hidden', 'true');
+    const bg = getComputedStyle(el).backgroundColor;
+    Object.assign(box.style, { left: (r0.left - rr.left) + 'px', top: (r0.top - rr.top) + 'px', width: r0.width + 'px', height: r0.height + 'px', borderRadius: '14px', backgroundColor: bg, transition: 'none' });
+    root.appendChild(box); box.getBoundingClientRect(); el.style.opacity = '0';
+    setTimeout(() => { el.style.transition = 'opacity ' + (0.25 * sp) + 's ease'; el.style.opacity = ''; setTimeout(() => { el.style.transition = ''; }, 400 * sp); }, 780 * sp);
+    const ease = 'cubic-bezier(.65,0,.2,1)', d = (0.8 * sp) + 's';
+    requestAnimationFrame(() => { Object.assign(box.style, { transition: ['left', 'top', 'width', 'height'].map((k) => k + ' ' + d + ' ' + ease).join(',') + ', opacity ' + (0.3 * sp) + 's ease ' + (0.85 * sp) + 's', left: (r1.left - rr.left) + 'px', top: (r1.top - rr.top) + 'px', width: r1.width + 'px', height: r1.height + 'px', opacity: '0' }); });
+    setTimeout(() => { if (box.parentNode) box.parentNode.removeChild(box); }, 1400 * sp);
+  }
   go(scr, extra) {
     this.stopAll();
     const st = this.state || {};
     const wasLive = scr === 'agent' && (st.scr || this.props.start) === 'agent' && (st.lcdT || 0) >= 2120;
-    this.setState(Object.assign({ scr, k: (st.k || 0) + 1, lcdT: wasLive ? st.lcdT : null, sk: 'idle', prog: 0, thread: [], typing: null, think: null, added: false, msg: '', fresh: false, rc: -1, sec: '', shareOn: false, spS: 'idle', spP: 0, vplay: true, flyY: null, cf: null, ctitle: '', cmeta: '', agTab: 'web' }, extra || {}));
-    if (!wasLive) { try { window.scrollTo(0, 0); } catch (e) {} }
+    this.setState(Object.assign({ scr, k: (st.k || 0) + 1, lcdT: wasLive ? st.lcdT : null, sk: 'idle', prog: 0, thread: [], typing: null, think: null, added: false, msg: '', fresh: false, rc: -1, sec: '', shareOn: false, spS: 'idle', spP: 0, vplay: true, flyY: null, cf: null, ctitle: '', cmeta: '', agTab: 'web', arrive: false, profOpen: false }, extra || {}));
+    if (!wasLive) { try { window.scrollTo(0, 0); document.querySelectorAll('.mainSc').forEach((m) => { m.scrollTop = 0; }); } catch (e) {} }
     if (scr === 'agent') this.later(() => this.armLcd(wasLive), 40);
   }
   wireLoop() {
@@ -2164,12 +2251,20 @@ class Component extends DCLogic {
                  { name:'Genetics', agents:[ag('gen-problem',3)] } ],
       recentG: ((items) => ['Today', 'Yesterday', 'Previous 7 days', 'Earlier'].map((label, gi) => ({ label, pt: gi ? '20px' : '24px', items: items.filter((x) => x.when === label) })).filter((g) => g.items.length))(recentD.map((title, n) => Object.assign(on(rc === n && scr !== 'agent'), { title, when: (CHATS[title] || ['Earlier'])[0], op: st.drag === n ? '.45' : '1', pick: chatOpen(title, n),
         dragStart: (e) => { try { e.dataTransfer.setData('text/plain', title); e.dataTransfer.effectAllowed = 'move'; } catch (x) {} this.setState({ drag: n }); }, dragEnd: () => this.setState({ drag: null, dropOn: null }) }))),
+      sideRef: this._sideRef || (this._sideRef = (el) => this.bindSide(el)), mainRef: this._mainRef || (this._mainRef = (el) => this.bindMain(el)), arriveRef: this._arrRef || (this._arrRef = (el) => this.arrive(el)),
+      arriveCls: st.arrive ? 'arrive' : '', lateS: st.arrive ? (0.75 * this.spd()) + 's' : '0s', lateRv: st.arrive ? (0.35 * this.spd()) + 's' : '0s',
+      rootMin: (scr !== 'canvas' && scr !== 'login') ? '0' : H[scr] + 'px', rootH: (scr !== 'canvas' && scr !== 'login') ? '100vh' : 'auto', rootOv: (scr !== 'canvas' && scr !== 'login') ? 'hidden' : 'visible', rootWrap: (scr !== 'canvas' && scr !== 'login') ? 'nowrap' : 'wrap',
+      sb: theme === 'aluminium' ? { c: 'rgba(28,28,31,.55)', g: 'rgba(255,255,255,.9)', t: 'rgba(0,0,0,.16)', th: 'rgba(0,0,0,.28)' } : { c: 'rgba(255,255,255,.7)', g: 'rgba(255,255,255,.35)', t: 'rgba(255,255,255,.12)', th: 'rgba(255,255,255,.22)' },
+      pf: { open: !!st.profOpen, toggle: () => this.setState({ profOpen: !(this.state || {}).profOpen }), close: () => this.setState({ profOpen: false }) },
       theme, toggleTheme: () => this.setState({ theme: theme === 'aluminium' ? 'graphite' : 'aluminium' }), themeLabel: theme === 'aluminium' ? 'Dark' : 'Light', themeAria: theme === 'aluminium' ? 'Switch to the dark graphite theme' : 'Switch to the light aluminium theme',
       themeIcon: theme === 'aluminium' ? 'M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z' : 'M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4M12 8a4 4 0 1 0 0 8a4 4 0 0 0 0-8z',
-      thMt: view === 'chats' ? 'auto' : '0', thPad: view === 'chats' ? '24px' : '12px', signOut: () => this.go('login', { signing: false }),
-      lg: (() => { const greet = 'Welcome to TECgpt', end = 1000 + greet.length * 42, busy = !!st.signing;
-        return { greet, chars: greet.split('').map((c, i) => ({ c: c === ' ' ? '\u00a0' : c, d: String(i) })), caretD: (end + 80) + 'ms', subD: (end + 260) + 'ms', busy, label: busy ? 'Signing in…' : 'Continue with your Tec account', status: busy ? 'Opening your chats' : 'Single sign-on',
-          signIn: () => { if ((this.state || {}).signing) return; this.setState({ signing: true }); this.later(() => this.go('home', { view: 'chats', signing: false }), 1100 * this.spd()); } }; })(),
+      thMt: view === 'chats' ? 'auto' : '0', thPad: view === 'chats' ? '24px' : '12px', signOut: () => this.go('login', { signing: false, lgOut: false, profOpen: false, arrive: false }),
+      lg: (() => { const greet = 'Welcome to TECgpt', end = 1000 + greet.length * 42, busy = !!st.signing, out = !!st.lgOut;
+        return { greet, chars: greet.split('').map((c, i) => ({ c: c === ' ' ? '\u00a0' : c, d: String(i) })), caretD: (end + 80) + 'ms', subD: (end + 260) + 'ms', busy, cls: out ? 'lgOut' : '', clock: 'Mon 21 Dec · 09:41',
+          label: busy ? 'Signing in…' : 'Continue with your Tec account', status: out ? 'Opening your chats' : busy ? 'Checking your Tec account' : 'Single sign-on · ready', ledCls: busy ? 'breathe' : '',
+          signIn: () => { if ((this.state || {}).signing) return; const sp = this.spd(); this.setState({ signing: true });
+            this.later(() => this.setState({ lgOut: true }), 900 * sp);
+            this.later(() => { try { const d = document.querySelector('[data-login-disp]'); window.__tgFrom = d ? d.getBoundingClientRect() : null; } catch (e) {} this.go('home', { view: 'chats', signing: false, lgOut: false, arrive: true }); this.later(() => this.setState({ arrive: false }), 2800 * sp); }, 1400 * sp); } }; })(),
       cur, lcd, lcdRef: this._lcdRef, msg, onMsg, submit, sendCls: msg.trim() ? 'ready' : '', aiRef: this._aiRef, hm, homeMicro, know, cf, flyY: (st.flyY || 0) + 'px', flyCls: st.flyY != null ? 'fly' : '', cvSave: () => this.go('agent', { sel: 'g2-tutor', view: 'classes', cf: { kind: 'saved' } }),
       starters: ['Explain this week\u2019s topic','Quiz me on chapter 6','Check my lab report'].map((text) => ({ text, pick: () => this.send(text) })),
       history: [['Lab 4 doubts','What should the method section of the lab report include?','TODAY'],['Week 6 questions','Can you explain the stages of cellular respiration more simply?','TUE'],['Exam prep','Make me five practice questions on glycolysis.','LAST WK'],['Reading for Monday','Summarise chapter 6 in plain language.','NOV 28']].map(([title, snippet, when]) => ({ title, snippet, when, pick: title === 'Week 6 questions' ? goChat : () => {} })),

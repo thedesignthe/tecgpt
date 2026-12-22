@@ -21,12 +21,51 @@ class Component extends DCLogic {
       this._io.observe(this._lcdEl);
     } catch (e) { this.setState({ lcdT: 1e9 }); }
   }
+  bindSide(el) {
+    if (!el || el._sb) return; el._sb = 1;
+    const ind = el.parentElement && el.parentElement.querySelector('.scrl'); if (!ind) return;
+    const th = ind.firstElementChild; let last = el.scrollTop, lastT = performance.now(), tm = 0;
+    const place = () => { const h = el.clientHeight, sh = el.scrollHeight; if (sh <= h + 1) return false; const len = Math.max(36, h * h / sh); th.style.setProperty('--th', len + 'px'); th.style.setProperty('--ty', ((el.scrollTop / (sh - h)) * (h - len)) + 'px'); return true; };
+    el.addEventListener('scroll', () => {
+      if (!place()) return;
+      const now = performance.now(), dy = el.scrollTop - last, v = Math.abs(dy) / Math.max(16, now - lastT); last = el.scrollTop; lastT = now;
+      th.style.setProperty('--sy', String(1 + Math.min(0.7, v * 0.35))); th.style.setProperty('--to', dy > 0 ? '50% 0%' : '50% 100%'); ind.style.setProperty('--sdir', dy >= 0 ? 'normal' : 'reverse');
+      ind.classList.add('on'); clearTimeout(tm); tm = setTimeout(() => { ind.classList.remove('on'); th.style.setProperty('--sy', '1'); }, 700);
+    }, { passive: true });
+  }
+  bindMain(el) {
+    if (!el || el._sb) return; el._sb = 1;
+    const root = el.closest('.sr'); const bar = root && root.querySelector('.mscr'); if (!bar) return;
+    const th = bar.firstElementChild; let tm = 0, len = 60;
+    const place = () => { const h = el.clientHeight, sh = el.scrollHeight, H = bar.clientHeight; if (sh <= h + 1) { bar.classList.remove('can'); return false; } bar.classList.add('can'); len = Math.max(40, H * h / sh); th.style.setProperty('--th', len + 'px'); th.style.setProperty('--ty', ((el.scrollTop / (sh - h)) * (H - len)) + 'px'); return true; };
+    el.addEventListener('scroll', () => { if (!place()) return; bar.classList.add('on'); clearTimeout(tm); tm = setTimeout(() => bar.classList.remove('on'), 800); }, { passive: true });
+    th.addEventListener('pointerdown', (e) => { e.preventDefault(); const y0 = e.clientY, s0 = el.scrollTop; bar.classList.add('drag'); try { th.setPointerCapture(e.pointerId); } catch (x) {}
+      const mv = (ev) => { const H = bar.clientHeight, k = (el.scrollHeight - el.clientHeight) / Math.max(1, H - len); el.scrollTop = s0 + (ev.clientY - y0) * k; };
+      const up = () => { bar.classList.remove('drag'); th.removeEventListener('pointermove', mv); th.removeEventListener('pointerup', up); th.removeEventListener('pointercancel', up); };
+      th.addEventListener('pointermove', mv); th.addEventListener('pointerup', up); th.addEventListener('pointercancel', up); });
+    bar.addEventListener('pointerdown', (e) => { if (e.target !== bar) return; const r = bar.getBoundingClientRect(); el.scrollTop = ((e.clientY - r.top) / r.height) * (el.scrollHeight - el.clientHeight); });
+    try { const ro = new ResizeObserver(() => place()); ro.observe(el); const c = el.querySelector('.col'); if (c) ro.observe(c); } catch (x) {}
+    setTimeout(place, 50);
+  }
+  arrive(el) {
+    if (!el) return; const r0 = window.__tgFrom; window.__tgFrom = null; if (!r0) return;
+    const root = el.closest('.sr'); if (!root || !this.motionOn()) return;
+    const rr = root.getBoundingClientRect(), r1 = el.getBoundingClientRect(), sp = this.spd();
+    const box = document.createElement('div'); box.className = 'travel lcd glare'; box.setAttribute('aria-hidden', 'true');
+    const bg = getComputedStyle(el).backgroundColor;
+    Object.assign(box.style, { left: (r0.left - rr.left) + 'px', top: (r0.top - rr.top) + 'px', width: r0.width + 'px', height: r0.height + 'px', borderRadius: '14px', backgroundColor: bg, transition: 'none' });
+    root.appendChild(box); box.getBoundingClientRect(); el.style.opacity = '0';
+    setTimeout(() => { el.style.transition = 'opacity ' + (0.25 * sp) + 's ease'; el.style.opacity = ''; setTimeout(() => { el.style.transition = ''; }, 400 * sp); }, 780 * sp);
+    const ease = 'cubic-bezier(.65,0,.2,1)', d = (0.8 * sp) + 's';
+    requestAnimationFrame(() => { Object.assign(box.style, { transition: ['left', 'top', 'width', 'height'].map((k) => k + ' ' + d + ' ' + ease).join(',') + ', opacity ' + (0.3 * sp) + 's ease ' + (0.85 * sp) + 's', left: (r1.left - rr.left) + 'px', top: (r1.top - rr.top) + 'px', width: r1.width + 'px', height: r1.height + 'px', opacity: '0' }); });
+    setTimeout(() => { if (box.parentNode) box.parentNode.removeChild(box); }, 1400 * sp);
+  }
   go(scr, extra) {
     this.stopAll();
     const st = this.state || {};
     const wasLive = scr === 'agent' && (st.scr || this.props.start) === 'agent' && (st.lcdT || 0) >= 2120;
-    this.setState(Object.assign({ scr, k: (st.k || 0) + 1, lcdT: wasLive ? st.lcdT : null, sk: 'idle', prog: 0, thread: [], typing: null, think: null, added: false, msg: '', fresh: false, rc: -1, sec: '', shareOn: false, spS: 'idle', spP: 0, vplay: true, flyY: null, cf: null, ctitle: '', cmeta: '', agTab: 'web' }, extra || {}));
-    if (!wasLive) { try { window.scrollTo(0, 0); } catch (e) {} }
+    this.setState(Object.assign({ scr, k: (st.k || 0) + 1, lcdT: wasLive ? st.lcdT : null, sk: 'idle', prog: 0, thread: [], typing: null, think: null, added: false, msg: '', fresh: false, rc: -1, sec: '', shareOn: false, spS: 'idle', spP: 0, vplay: true, flyY: null, cf: null, ctitle: '', cmeta: '', agTab: 'web', arrive: false, profOpen: false }, extra || {}));
+    if (!wasLive) { try { window.scrollTo(0, 0); document.querySelectorAll('.mainSc').forEach((m) => { m.scrollTop = 0; }); } catch (e) {} }
     if (scr === 'agent') this.later(() => this.armLcd(wasLive), 40);
   }
   wireLoop() {
@@ -686,12 +725,20 @@ class Component extends DCLogic {
                  { name:'Genetics', agents:[ag('gen-problem',3)] } ],
       recentG: ((items) => ['Today', 'Yesterday', 'Previous 7 days', 'Earlier'].map((label, gi) => ({ label, pt: gi ? '20px' : '24px', items: items.filter((x) => x.when === label) })).filter((g) => g.items.length))(recentD.map((title, n) => Object.assign(on(rc === n && scr !== 'agent'), { title, when: (CHATS[title] || ['Earlier'])[0], op: st.drag === n ? '.45' : '1', pick: chatOpen(title, n),
         dragStart: (e) => { try { e.dataTransfer.setData('text/plain', title); e.dataTransfer.effectAllowed = 'move'; } catch (x) {} this.setState({ drag: n }); }, dragEnd: () => this.setState({ drag: null, dropOn: null }) }))),
+      sideRef: this._sideRef || (this._sideRef = (el) => this.bindSide(el)), mainRef: this._mainRef || (this._mainRef = (el) => this.bindMain(el)), arriveRef: this._arrRef || (this._arrRef = (el) => this.arrive(el)),
+      arriveCls: st.arrive ? 'arrive' : '', lateS: st.arrive ? (0.75 * this.spd()) + 's' : '0s', lateRv: st.arrive ? (0.35 * this.spd()) + 's' : '0s',
+      rootMin: (scr !== 'canvas' && scr !== 'login') ? '0' : H[scr] + 'px', rootH: (scr !== 'canvas' && scr !== 'login') ? '100vh' : 'auto', rootOv: (scr !== 'canvas' && scr !== 'login') ? 'hidden' : 'visible', rootWrap: (scr !== 'canvas' && scr !== 'login') ? 'nowrap' : 'wrap',
+      sb: theme === 'aluminium' ? { c: 'rgba(28,28,31,.55)', g: 'rgba(255,255,255,.9)', t: 'rgba(0,0,0,.16)', th: 'rgba(0,0,0,.28)' } : { c: 'rgba(255,255,255,.7)', g: 'rgba(255,255,255,.35)', t: 'rgba(255,255,255,.12)', th: 'rgba(255,255,255,.22)' },
+      pf: { open: !!st.profOpen, toggle: () => this.setState({ profOpen: !(this.state || {}).profOpen }), close: () => this.setState({ profOpen: false }) },
       theme, toggleTheme: () => this.setState({ theme: theme === 'aluminium' ? 'graphite' : 'aluminium' }), themeLabel: theme === 'aluminium' ? 'Dark' : 'Light', themeAria: theme === 'aluminium' ? 'Switch to the dark graphite theme' : 'Switch to the light aluminium theme',
       themeIcon: theme === 'aluminium' ? 'M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z' : 'M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4M12 8a4 4 0 1 0 0 8a4 4 0 0 0 0-8z',
-      thMt: view === 'chats' ? 'auto' : '0', thPad: view === 'chats' ? '24px' : '12px', signOut: () => this.go('login', { signing: false }),
-      lg: (() => { const greet = 'Welcome to TECgpt', end = 1000 + greet.length * 42, busy = !!st.signing;
-        return { greet, chars: greet.split('').map((c, i) => ({ c: c === ' ' ? '\u00a0' : c, d: String(i) })), caretD: (end + 80) + 'ms', subD: (end + 260) + 'ms', busy, label: busy ? 'Signing in…' : 'Continue with your Tec account', status: busy ? 'Opening your chats' : 'Single sign-on',
-          signIn: () => { if ((this.state || {}).signing) return; this.setState({ signing: true }); this.later(() => this.go('home', { view: 'chats', signing: false }), 1100 * this.spd()); } }; })(),
+      thMt: view === 'chats' ? 'auto' : '0', thPad: view === 'chats' ? '24px' : '12px', signOut: () => this.go('login', { signing: false, lgOut: false, profOpen: false, arrive: false }),
+      lg: (() => { const greet = 'Welcome to TECgpt', end = 1000 + greet.length * 42, busy = !!st.signing, out = !!st.lgOut;
+        return { greet, chars: greet.split('').map((c, i) => ({ c: c === ' ' ? '\u00a0' : c, d: String(i) })), caretD: (end + 80) + 'ms', subD: (end + 260) + 'ms', busy, cls: out ? 'lgOut' : '', clock: 'Mon 21 Dec · 09:41',
+          label: busy ? 'Signing in…' : 'Continue with your Tec account', status: out ? 'Opening your chats' : busy ? 'Checking your Tec account' : 'Single sign-on · ready', ledCls: busy ? 'breathe' : '',
+          signIn: () => { if ((this.state || {}).signing) return; const sp = this.spd(); this.setState({ signing: true });
+            this.later(() => this.setState({ lgOut: true }), 900 * sp);
+            this.later(() => { try { const d = document.querySelector('[data-login-disp]'); window.__tgFrom = d ? d.getBoundingClientRect() : null; } catch (e) {} this.go('home', { view: 'chats', signing: false, lgOut: false, arrive: true }); this.later(() => this.setState({ arrive: false }), 2800 * sp); }, 1400 * sp); } }; })(),
       cur, lcd, lcdRef: this._lcdRef, msg, onMsg, submit, sendCls: msg.trim() ? 'ready' : '', aiRef: this._aiRef, hm, homeMicro, know, cf, flyY: (st.flyY || 0) + 'px', flyCls: st.flyY != null ? 'fly' : '', cvSave: () => this.go('agent', { sel: 'g2-tutor', view: 'classes', cf: { kind: 'saved' } }),
       starters: ['Explain this week\u2019s topic','Quiz me on chapter 6','Check my lab report'].map((text) => ({ text, pick: () => this.send(text) })),
       history: [['Lab 4 doubts','What should the method section of the lab report include?','TODAY'],['Week 6 questions','Can you explain the stages of cellular respiration more simply?','TUE'],['Exam prep','Make me five practice questions on glycolysis.','LAST WK'],['Reading for Monday','Summarise chapter 6 in plain language.','NOV 28']].map(([title, snippet, when]) => ({ title, snippet, when, pick: title === 'Week 6 questions' ? goChat : () => {} })),
@@ -700,7 +747,7 @@ class Component extends DCLogic {
   }
 }
   var defaults = {
-  "theme": "graphite",
+  "theme": "aluminium",
   "start": "login",
   "libTab": "agents",
   "agentsTab": "web",

@@ -61,7 +61,7 @@ body{margin:0}
 .sb{width:100%;border:0;text-align:left;cursor:pointer;font-family:inherit;color:inherit}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 /* motion */
-.mo .rv{animation-name:var(--rise);animation-duration:calc(.6s * var(--spd));animation-timing-function:cubic-bezier(.2,.7,.2,1);animation-fill-mode:both;animation-delay:calc(var(--i,0) * 90ms * var(--spd))}
+.mo .rv{animation-name:var(--rise);animation-duration:calc(.6s * var(--spd));animation-timing-function:cubic-bezier(.2,.7,.2,1);animation-fill-mode:both;animation-delay:calc(var(--i,0) * 90ms * var(--spd) + var(--lateRv,0s))}
 @keyframes riseA{from{opacity:0;transform:translateY(8px)}}
 @keyframes riseB{from{opacity:0;transform:translateY(8px)}}
 .mo .pwr{animation-name:var(--pwr);animation-duration:calc(1.2s * var(--spd));animation-timing-function:linear;animation-fill-mode:both;animation-delay:calc((var(--i,0) * 90ms + 180ms) * var(--spd))}
@@ -109,18 +109,45 @@ body{margin:0}
 @keyframes hl{from{background-color:rgba(242,194,48,.3)}}
 .col{flex:1}
 .tvPic{transform-origin:50% 50%}
-.mo .tvPic{animation:tvOn calc(1s * var(--spd)) linear both;animation-delay:calc(.12s * var(--spd))}
+.mo .tvPic{animation:tvOn calc(1s * var(--spd)) linear both;animation-delay:calc(.12s * var(--spd) + var(--late,0s))}
 @keyframes tvOn{0%{opacity:0;transform:scale(.3,.008);filter:brightness(5)}6%{opacity:1}22%{transform:scale(1,.008);filter:brightness(4)}46%{transform:scale(1,1.02);filter:brightness(1.9)}58%{transform:scale(1,1);filter:brightness(1.2)}64%{filter:brightness(1.6)}70%{filter:brightness(1.05)}100%{opacity:1;transform:none;filter:none}}
-.mo .tch{animation:tch .08s linear both;animation-delay:calc((1000ms + var(--d) * 42ms) * var(--spd))}
+.mo .tch{animation:tch .08s linear both;animation-delay:calc((1000ms + var(--d) * 42ms) * var(--spd) + var(--late,0s))}
 @keyframes tch{from{opacity:0}}
-.mo .tfade{animation:tfade .6s ease both;animation-delay:calc(var(--d2) * var(--spd))}
+.mo .tfade{animation:tfade .6s ease both;animation-delay:calc(var(--d2) * var(--spd) + var(--late,0s))}
 @keyframes tfade{from{opacity:0;transform:translateY(4px)}}
 .tcaret{display:inline-block;width:3px;height:.86em;margin-left:6px;vertical-align:-1px;background-color:currentColor;opacity:0}
-.mo .tcaret{animation:tcar calc(2.6s * var(--spd)) steps(1) both;animation-delay:calc(var(--d2) * var(--spd))}
+.mo .tcaret{animation:tcar calc(2.6s * var(--spd)) steps(1) both;animation-delay:calc(var(--d2) * var(--spd) + var(--late,0s))}
 @keyframes tcar{0%{opacity:0}1%{opacity:.85}18%{opacity:0}35%{opacity:.85}52%{opacity:0}69%{opacity:.85}86%{opacity:0}100%{opacity:0}}
 .cmp.fly{position:relative;z-index:6;transition:transform calc(.6s * var(--spd)) cubic-bezier(.7,0,.2,1);transform:translateY(var(--fly))!important}
 .flying .col > *:not(.flyKeep):not(sc-if),.flying .col > sc-if > *:not(.flyKeep),.flying .fadeable,.flying .backWrap{opacity:0!important;transition:opacity calc(.24s * var(--spd)) ease!important}
 .chatDock{position:sticky;bottom:24px;z-index:4;margin-top:auto;padding-top:80px}
 .ck{stroke-dasharray:1;stroke-dashoffset:0}
 .mo .ck{animation:draw calc(.6s * var(--spd)) cubic-bezier(.4,0,.2,1) calc(.3s * var(--spd)) both}
+/* round 8: independent scrolling, arista scroll light, profile, sign-in */
+.noSb{scrollbar-width:none;-ms-overflow-style:none}.noSb::-webkit-scrollbar{display:none;width:0;height:0}
+.scrl{position:absolute;top:0;bottom:0;right:0;width:3px;pointer-events:none;z-index:6;opacity:0;transition:opacity .6s ease .1s}
+.scrl.on{opacity:1;transition:opacity .12s ease}
+.scrlT{position:absolute;right:0;top:0;width:1px;height:var(--th,64px);transform:translateY(var(--ty,0px))}
+.scrlT::before{content:"";position:absolute;inset:0;border-radius:1px;background:linear-gradient(180deg,transparent,var(--scrlC) 30%,var(--scrlC) 70%,transparent);box-shadow:0 0 6px var(--scrlG);transform:scaleY(var(--sy,1));transform-origin:var(--to,50%);transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+.scrlT::after{content:"";position:absolute;left:-1px;width:3px;height:3px;border-radius:50%;background:var(--scrlC);box-shadow:0 0 6px 1px var(--scrlG);top:0;opacity:0}
+.scrl.on .scrlT::after{animation:spark .9s linear infinite;animation-direction:var(--sdir,normal)}
+@keyframes spark{0%{top:8%;opacity:0}20%{opacity:1}80%{opacity:1}100%{top:88%;opacity:0}}
+.mainSc{scrollbar-width:thin;scrollbar-color:var(--sbT) transparent}
+.mainSc::-webkit-scrollbar{width:10px}.mainSc::-webkit-scrollbar-track{background:transparent}
+.mainSc::-webkit-scrollbar-thumb{background-color:var(--sbT);border-radius:10px;border:3px solid transparent;background-clip:padding-box}
+.mainSc::-webkit-scrollbar-thumb:hover{background-color:var(--sbTh)}
+.arrive .sideWrap{animation:sideIn calc(.75s * var(--spd)) cubic-bezier(.2,.7,.1,1) both;animation-delay:calc(.15s * var(--spd))}
+@keyframes sideIn{from{transform:translateX(-48px);opacity:0}}
+.arrive .topR{animation:tfade calc(.6s * var(--spd)) ease both;animation-delay:calc(.7s * var(--spd))}
+.profMenu{animation:tfade calc(.22s * var(--spd)) ease both}
+.lgBody,.lgStrip,.lgNote,.lgTxt{transition:opacity calc(.4s * var(--spd)) ease,transform calc(.45s * var(--spd)) cubic-bezier(.4,0,.2,1),background-color calc(.45s * var(--spd)) ease,box-shadow calc(.45s * var(--spd)) ease}
+.lgOut .lgStrip{opacity:0;transform:translateY(14px)}
+.lgOut .lgNote,.lgOut .lgTxt,.lgOut .lgTop{opacity:0}
+.lgOut .lgBody{background-color:transparent!important;box-shadow:none!important}
+.lgOut .lgDisp{box-shadow:0 0 0 1px rgba(255,255,255,.04),0 0 60px rgba(255,255,255,.08)}
+.travel{position:absolute;z-index:40;pointer-events:none;overflow:hidden}
+.mscr{position:absolute;top:8px;bottom:8px;right:3px;width:10px;z-index:25;opacity:0;pointer-events:none;transition:opacity .5s ease .2s}
+.mscr.can{opacity:.6;pointer-events:auto}.mscr.can:hover,.mscr.on,.mscr.drag{opacity:1;transition:opacity .12s ease}
+.mscrT{position:absolute;left:3px;top:0;width:4px;height:var(--th,60px);transform:translateY(var(--ty,0px));border-radius:4px;background-color:var(--sbT);box-shadow:0 0 0 1px var(--scrlG);transition:width .15s ease,left .15s ease,background-color .15s ease}
+.mscr:hover .mscrT,.mscr.drag .mscrT{left:2px;width:6px;background-color:var(--sbTh)}
 @media (prefers-reduced-motion: reduce){.sr *,.sr *::before,.sr *::after{animation:none!important;transition:none!important}}

@@ -37,8 +37,9 @@ body{margin:0}
 .sr .well{position:relative}
 .texAll .k,.texAll .card,.texAll .flat{position:relative;isolation:isolate}
 .texAll .k::before,.texAll .card::before,.texAll .flat::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;background-image:var(--tex);background-size:var(--esz) var(--esz);opacity:var(--eop)}
-.lit .main,.lit .cvTop{background-image:radial-gradient(ellipse var(--lw) 560px at var(--lx) 0%,rgba(255,255,255,var(--la)),transparent 72%)}
-.lit .side::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background-image:radial-gradient(ellipse 140% 380px at 50% 0%,rgba(255,255,255,var(--sla)),transparent 75%)}
+@property --lk{syntax:'<number>';inherits:true;initial-value:1}
+.lit .main,.lit .cvTop{background-image:radial-gradient(ellipse var(--lw) 560px at var(--lx) 0%,rgba(255,255,255,calc(var(--la) * var(--lk))),transparent 72%)}
+.lit .side::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background-image:radial-gradient(ellipse 140% 380px at 50% 0%,rgba(255,255,255,calc(var(--sla) * var(--lk))),transparent 75%)}
 .flushBtns .k:not(.cap):not(.acc),.flushBtns .flat{background-color:var(--lift)!important;box-shadow:inset 0 0 0 1px var(--lo),inset 0 1px 0 var(--hi),0 1px 0 var(--hi)!important;transform:none}
 .flushBtns .k.acc{background-color:var(--acc)!important;box-shadow:inset 0 0 0 1px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.35),0 1px 0 var(--hi)!important}
 .flushBtns .k.acc.ready{box-shadow:inset 0 0 0 1px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.35),0 1px 0 var(--hi),0 0 18px -3px rgba(242,194,48,.55)!important}
@@ -136,10 +137,14 @@ body{margin:0}
 .mainSc::-webkit-scrollbar{width:10px}.mainSc::-webkit-scrollbar-track{background:transparent}
 .mainSc::-webkit-scrollbar-thumb{background-color:var(--sbT);border-radius:10px;border:3px solid transparent;background-clip:padding-box}
 .mainSc::-webkit-scrollbar-thumb:hover{background-color:var(--sbTh)}
-.arrive .sideWrap{animation:sideIn calc(.75s * var(--spd)) cubic-bezier(.2,.7,.1,1) both;animation-delay:calc(.15s * var(--spd))}
-@keyframes sideIn{from{transform:translateX(-48px);opacity:0}}
-.arrive .topR{animation:tfade calc(.6s * var(--spd)) ease both;animation-delay:calc(.6s * var(--spd))}
-.mo.arrive .main{animation:tfade calc(.5s * var(--spd)) ease both}
+@keyframes panelOpen{0%,46%{clip-path:inset(0 50% 0 50%)}100%{clip-path:inset(0 0 0 0)}}
+.mo.arrive .side{animation:panelOpen calc(1s * var(--spd)) cubic-bezier(.7,0,.2,1) backwards}
+.mo.arrive .mainWrap > .main{animation:panelOpen calc(1s * var(--spd)) cubic-bezier(.7,0,.2,1) calc(.14s * var(--spd)) backwards}
+.mo.arrive .pS{animation:seamY calc(.46s * var(--spd)) cubic-bezier(.5,0,.2,1) both,var(--seamX) calc(.56s * var(--spd)) cubic-bezier(.7,0,.2,1) calc(.46s * var(--spd)) both}
+.mo.arrive .mainWrap .pS{animation-delay:calc(.14s * var(--spd)),calc(.6s * var(--spd))}
+.mo.arrive{animation:lightOn calc(.9s * var(--spd)) linear calc(1.2s * var(--spd)) both}
+@keyframes lightOn{0%,6%{--lk:0}7%,10%{--lk:.8}11%,18%{--lk:.05}19%,22%{--lk:.6}23%,33%{--lk:.12}36%,100%{--lk:1}}
+.arrive .topR{animation:tfade calc(.6s * var(--spd)) ease both;animation-delay:calc(1.15s * var(--spd))}
 .profMenu{animation:tfade calc(.22s * var(--spd)) ease both}
 /* sign-in: the object opens from a point, to a vertical edge line, to full width; signing in plays it backwards */
 .lgFrame{position:relative}

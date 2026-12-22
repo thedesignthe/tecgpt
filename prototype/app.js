@@ -726,7 +726,7 @@ class Component extends DCLogic {
       recentG: ((items) => ['Today', 'Yesterday', 'Previous 7 days', 'Earlier'].map((label, gi) => ({ label, pt: gi ? '20px' : '24px', items: items.filter((x) => x.when === label) })).filter((g) => g.items.length))(recentD.map((title, n) => Object.assign(on(rc === n && scr !== 'agent'), { title, when: (CHATS[title] || ['Earlier'])[0], op: st.drag === n ? '.45' : '1', pick: chatOpen(title, n),
         dragStart: (e) => { try { e.dataTransfer.setData('text/plain', title); e.dataTransfer.effectAllowed = 'move'; } catch (x) {} this.setState({ drag: n }); }, dragEnd: () => this.setState({ drag: null, dropOn: null }) }))),
       sideRef: this._sideRef || (this._sideRef = (el) => this.bindSide(el)), mainRef: this._mainRef || (this._mainRef = (el) => this.bindMain(el)), arriveRef: this._arrRef || (this._arrRef = (el) => this.arrive(el)),
-      arriveCls: st.arrive ? 'arrive' : '', lateS: st.arrive ? (0.45 * this.spd()) + 's' : '0s', lateRv: st.arrive ? (0.25 * this.spd()) + 's' : '0s',
+      arriveCls: st.arrive ? 'arrive' : '', lateS: st.arrive ? (1.55 * this.spd()) + 's' : '0s', lateRv: st.arrive ? (1.0 * this.spd()) + 's' : '0s', ed: theme === 'aluminium' ? { c: 'rgba(24,24,27,.9)', h: 'rgba(255,255,255,.95)', g: 'rgba(255,255,255,.7)' } : { c: 'rgba(255,255,255,.95)', h: 'rgba(0,0,0,.55)', g: 'rgba(255,255,255,.45)' },
       rootMin: (scr !== 'canvas' && scr !== 'login') ? '0' : H[scr] + 'px', rootH: (scr !== 'canvas' && scr !== 'login') ? '100vh' : 'auto', rootOv: (scr !== 'canvas' && scr !== 'login') ? 'hidden' : 'visible', rootWrap: (scr !== 'canvas' && scr !== 'login') ? 'nowrap' : 'wrap',
       sb: theme === 'aluminium' ? { c: 'rgba(28,28,31,.55)', g: 'rgba(255,255,255,.9)', t: 'rgba(0,0,0,.16)', th: 'rgba(0,0,0,.28)' } : { c: 'rgba(255,255,255,.7)', g: 'rgba(255,255,255,.35)', t: 'rgba(255,255,255,.12)', th: 'rgba(255,255,255,.22)' },
       pf: { open: !!st.profOpen, toggle: () => this.setState({ profOpen: !(this.state || {}).profOpen }), close: () => this.setState({ profOpen: false }) },
@@ -739,7 +739,7 @@ class Component extends DCLogic {
           frameCls: out ? 'closing' : '', edgeC: theme === 'aluminium' ? 'rgba(24,24,27,.9)' : 'rgba(255,255,255,.95)', edgeH: theme === 'aluminium' ? 'rgba(255,255,255,.95)' : 'rgba(0,0,0,.55)', edgeG: theme === 'aluminium' ? 'rgba(255,255,255,.7)' : 'rgba(255,255,255,.45)',
           signIn: () => { if ((this.state || {}).signing) return; const sp = this.motionOn() ? this.spd() : 0.2; this.setState({ signing: true });
             this.later(() => this.setState({ lgOut: true }), 900 * sp);
-            this.later(() => { this.go('home', { view: 'chats', signing: false, lgOut: false, arrive: true }); this.later(() => this.setState({ arrive: false }), 2400 * sp); }, 2000 * sp); } }; })(),
+            this.later(() => { this.go('home', { view: 'chats', signing: false, lgOut: false, arrive: true }); this.later(() => this.setState({ arrive: false }), 5200 * sp); }, 2000 * sp); } }; })(),
       cur, lcd, lcdRef: this._lcdRef, msg, onMsg, submit, sendCls: msg.trim() ? 'ready' : '', aiRef: this._aiRef, hm, homeMicro, know, cf, flyY: (st.flyY || 0) + 'px', flyCls: st.flyY != null ? 'fly' : '', cvSave: () => this.go('agent', { sel: 'g2-tutor', view: 'classes', cf: { kind: 'saved' } }),
       starters: ['Explain this week\u2019s topic','Quiz me on chapter 6','Check my lab report'].map((text) => ({ text, pick: () => this.send(text) })),
       history: [['Lab 4 doubts','What should the method section of the lab report include?','TODAY'],['Week 6 questions','Can you explain the stages of cellular respiration more simply?','TUE'],['Exam prep','Make me five practice questions on glycolysis.','LAST WK'],['Reading for Monday','Summarise chapter 6 in plain language.','NOV 28']].map(([title, snippet, when]) => ({ title, snippet, when, pick: title === 'Week 6 questions' ? goChat : () => {} })),
@@ -748,7 +748,7 @@ class Component extends DCLogic {
   }
 }
   var defaults = {
-  "theme": "aluminium",
+  "theme": "graphite",
   "start": "login",
   "libTab": "agents",
   "agentsTab": "web",

@@ -64,7 +64,7 @@ class Component extends DCLogic {
     this.stopAll();
     const st = this.state || {};
     const wasLive = scr === 'agent' && (st.scr || this.props.start) === 'agent' && (st.lcdT || 0) >= 2120;
-    this.setState(Object.assign({ scr, k: (st.k || 0) + 1, lcdT: wasLive ? st.lcdT : null, sk: 'idle', prog: 0, thread: [], typing: null, think: null, added: false, msg: '', fresh: false, rc: -1, sec: '', shareOn: false, spS: 'idle', spP: 0, vplay: true, flyY: null, cf: null, ctitle: '', cmeta: '', agTab: 'web', arrive: false, profOpen: false, sOpen: false }, extra || {}));
+    this.setState(Object.assign({ scr, k: (st.k || 0) + 1, lcdT: wasLive ? st.lcdT : null, sk: 'idle', prog: 0, thread: [], typing: null, think: null, added: false, msg: '', fresh: false, rc: -1, sec: '', shareOn: false, spS: 'idle', spP: 0, vplay: true, flyY: null, cf: null, ctitle: '', cmeta: '', agTab: 'web', arrive: false, profOpen: false, sOpen: false, cvModal: null }, extra || {}));
     if (!wasLive) { try { window.scrollTo(0, 0); document.querySelectorAll('.mainSc').forEach((m) => { m.scrollTop = 0; }); } catch (e) {} }
     if (scr === 'agent') this.later(() => this.armLcd(wasLive), 40);
   }
@@ -392,7 +392,7 @@ class Component extends DCLogic {
       { name: 'Weekly review helper', kind: 'Agent · Biology 101', photo: false, wire: wireP, wk: 'rings', wf: '1', glyph: !wireP, glow: 'glowW', d: 'M4 6h16v14H4zM4 10h16M9 3v5M15 3v5', pick: () => this.go('agent', { sel: 'g2-weekly', view: 'classes' }) },
       { name: 'Rubric builder', kind: 'Skill · shared with you', photo: false, wire: false, glyph: true, glow: 'glowW', d: 'M5 5h14v14H5zM5 10h14M5 15h14M10 5v14', pick: () => {} } ].map((s, i) => Object.assign(s, { i: i + 2 }));
 
-    // canvas: one draft, seven steps; new agents start blank
+    // canvas: one draft, seven steps; a new agent starts with one question in the middle of an empty canvas
     const flowOn = st.flow !== false;
     const D = { file: 'M6 3h9l4 4v14H6zM14 3v5h5', skill: 'M13 3L5 14h6l-1 7 8-11h-6z', out: 'M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h6', send: 'M4 6h16v12H4zM4 7l8 6 8-6', who: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21v-1a6 6 0 0 1 12 0v1M16 3.5a4 4 0 0 1 0 7.5M22 21v-1a6 6 0 0 0-4-5.6', tag: 'M4 4h8l8 8-8 8-8-8z' };
     const CAT = {
@@ -403,17 +403,18 @@ class Component extends DCLogic {
       sends: [['group', 'Group 2 class', '', 'Posts to the class space in TECgpt.'], ['me', 'Only me', '', 'Keeps results in your Results.'], ['email', 'Weekly email to me', '', 'A Monday digest of what it made.']] };
     const PURP = [['tutor', 'Tutor for a class', 'Answers questions about the course'], ['grade', 'Grading helper', 'Checks student work against a rubric'], ['weekly', 'Weekly summaries', 'Builds a weekly review of the class']];
     const WHO = [['me', 'Only me', 'Nobody else sees it.'], ['class', 'My class', 'Biology 101 · group 2 can use it.'], ['people', 'People I choose', 'Share it with people or groups.'], ['tec', 'Everyone at Tec', 'After a review by the TECgpt team.']];
-    const EDIT_D = { mode: 'edit', step: 2, name: 'Biology 101 tutor', purpose: 'tutor', knows: ['guide', 'slides', 'manual'], can: ['sum', 'explain'], leads: ['lab', 'coach'], makes: ['sums'], sends: ['group'], who: 'class' };
-    const dr = st.cvd || EDIT_D, isNewA = dr.mode === 'new', stp = dr.step || 0;
+    const EDIT_D = { mode: 'edit', docked: true, step: 2, name: 'Biology 101 tutor', purpose: 'Answers questions about the course', knows: ['guide', 'slides', 'manual'], can: ['sum', 'explain'], leads: ['lab', 'coach'], makes: ['sums'], sends: ['group'], who: 'class' };
+    const dr = st.cvd || EDIT_D, isNewA = dr.mode === 'new', stp = dr.step || 0, docked = dr.docked !== false;
     const setD = (patch) => { const cur0 = (this.state || {}).cvd || EDIT_D; this.setState({ cvd: Object.assign({}, cur0, patch) }); };
     const flash = (key) => { this.setState({ cvLast: null }); this.later(() => this.setState({ cvLast: key }), 30); };
     const toggle = (field, id) => () => { const cur0 = (this.state || {}).cvd || EDIT_D; const has = (cur0[field] || []).includes(id); setD({ [field]: has ? cur0[field].filter((x) => x !== id) : (cur0[field] || []).concat(id) }); if (!has) flash(field + ':' + id); };
     const pick = (field) => CAT[field].filter((x) => (dr[field] || []).includes(x[0]));
-    const icon = (field) => field === 'knows' ? D.file : field === 'can' ? D.skill : field === 'leads' ? P.agents : field === 'makes' ? D.out : D.send;
+    const icon = (field) => field === 'knows' ? D.file : field === 'can' ? D.skill : field === 'leads' ? P.agents : field === 'makes' ? D.out : field === 'sends' ? D.send : D.who;
     const it = (field, x, last) => ({ name: x[1], d: icon(field), tag: x[2], ifn: x[2] === 'If needed' ? 'ifn' : '', rv: last === field + ':' + x[0] ? 'rv' : '' });
     const C1 = 'minmax(0, 1fr)';
-    const REG = [['knows', 'Knows', '24px', '120px', '232px', C1, 'Add files', 1], ['can', 'Can do', '480px', '32px', '232px', C1, 'Add a skill', 2], ['makes', 'Makes', '480px', '328px', '232px', C1, 'Add a result', 4], ['sends', 'Sends to', '760px', '200px', '248px', C1, 'Add', 5], ['leads', 'Leads', '140px', '552px', '440px', C1 + ' ' + C1, 'Add an agent', 3]];
-    const regions = REG.map(([f, label, x, y, w, cols, add, sI]) => { const items = pick(f).map((q0) => it(f, q0, st.cvLast)); return { label, x, y, w, cols, add, items, count: String(items.length).padStart(2, '0'), addGo: () => setD({ step: sI }), hot: stp === sI ? '0 0 0 1px ' + t.led + ', 0 0 18px rgba(242,194,48,.18)' : 'none' }; });
+    const REG = [['knows', 'Knows', '24px', '120px', '232px', C1, 'Add files', 1], ['can', 'Can do', '480px', '32px', '232px', C1, 'Add skills', 2], ['makes', 'Makes', '480px', '328px', '232px', C1, 'Add results', 4], ['sends', 'Sends to', '760px', '200px', '248px', C1, 'Add a place', 5], ['leads', 'Leads', '140px', '552px', '440px', C1 + ' ' + C1, 'Add agents', 3]];
+    const FIELD = [null, 'knows', 'can', 'leads', 'makes', 'sends', 'who'];
+    const regions = REG.map(([f, label, x, y, w, cols, add, sI]) => { const items = pick(f).map((q0) => it(f, q0, st.cvLast)); return { label, x, y, w, cols, add, items, count: String(items.length).padStart(2, '0'), addGo: () => { setD({ step: sI }); this.setState({ cvModal: f }); }, hot: stp === sI ? '0 0 0 1px ' + t.led + ', 0 0 18px rgba(242,194,48,.18)' : 'none' }; });
     const L0 = [];
     const lineK = (k, d, dash, two) => L0.push([d, dash, two, k]);
     pick('knows').forEach((x, i) => { const yi = 190 + 52 * i, ay = Math.min(244 + 12 * i, 270); lineK('knows:' + x[0], `M256 ${yi} C 284 ${yi}, 284 ${ay}, 312 ${ay}`, 'none', false); });
@@ -427,41 +428,51 @@ class Component extends DCLogic {
     const freshL = L0.filter((l) => l[3] === st.cvLast);
     const newLines = freshL.map((l) => ({ d: l[0], delay: '0s, ' + (2.6 * spd).toFixed(2) + 's' }));
     const cnt = (f) => String((dr[f] || []).length).padStart(2, '0');
-    const purpO = PURP.find((x) => x[0] === dr.purpose), whoO = WHO.find((x) => x[0] === dr.who);
-    const stepL = [['Name and purpose', (dr.name || '').trim() && dr.purpose ? 'Done' : '—'], ['Knows', cnt('knows')], ['Can do', cnt('can')], ['Leads', cnt('leads')], ['Makes', cnt('makes')], ['Sends to', cnt('sends')], ['Who can use it', whoO ? whoO[1].replace('Everyone at Tec', 'Tec') : '—']];
+    const whoO = WHO.find((x) => x[0] === dr.who);
+    const named = !!(dr.name || '').trim(), purp = (dr.purpose || '').trim();
+    const stepL = [['Name and purpose', named && purp ? 'Done' : '—'], ['Knows', cnt('knows')], ['Can do', cnt('can')], ['Leads', cnt('leads')], ['Makes', cnt('makes')], ['Sends to', cnt('sends')], ['Who can use it', whoO ? whoO[1].replace('Everyone at Tec', 'Tec') : '—']];
     const list = (a) => a.length < 2 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
     const lc = (x) => x.charAt(0).toLowerCase() + x.slice(1);
-    const nm = (dr.name || '').trim() || 'This agent';
+    const nm = named ? dr.name.trim() : 'This agent';
     const sum = [];
     const S = (text, step) => sum.push({ text, isLink: step != null, isText: step == null, go: step != null ? () => setD({ step }) : () => {} });
-    S(nm, 0); S(' ' + (purpO ? lc(purpO[2]) : 'helps your class'));
+    S(nm, 0); S(' '); S(purp ? lc(purp.replace(/\.$/, '')) : 'helps your class', 0);
     if ((dr.knows || []).length) { S(', using the '); S(list(pick('knows').map((x) => lc(x[1]))), 1); }
     S('. ');
     if ((dr.can || []).length) { S('It can '); S(list(pick('can').map((x) => lc(x[1]))), 2); S('. '); }
     if ((dr.leads || []).length) { S('It hands work to the '); S(list(pick('leads').map((x) => lc(x[1]))), 3); S('. '); }
     if ((dr.makes || []).length) { S('It makes '); S(list(pick('makes').map((x) => lc(x[1]))), 4); if ((dr.sends || []).length) { S(' and sends them to '); S(list(pick('sends').map((x) => x[1].replace('Only me', 'you').replace('Weekly email to me', 'your inbox every week'))), 5); } S('. '); }
     S(whoO ? (whoO[0] === 'me' ? 'Only you can use it.' : whoO[0] === 'class' ? 'Your class can use it.' : whoO[0] === 'people' ? 'People you choose can use it.' : 'Everyone at Tec can use it, after review.') : 'Choose who can use it.', 6);
-    const opt = (field, x) => { const onX = (dr[field] || []).includes(x[0]); return { name: x[1], desc: x[3], d: icon(field), btn: onX ? 'Added' : 'Add', aria: (onX ? 'Remove ' : 'Add ') + x[1], ink: onX ? t.mute : t.ink, mark: onX, add: toggle(field, x[0]) }; };
-    const one = (field, arr, d) => arr.map((x) => { const onX = dr[field] === x[0]; return { name: x[1], desc: x[2], d, btn: onX ? 'Chosen' : 'Choose', aria: 'Choose ' + x[1], ink: onX ? t.mute : t.ink, mark: onX, add: () => setD({ [field]: x[0] }) }; });
-    const Q = [
-      ['Name and purpose', 'What is it for?', 'Give it a name people will recognise, then pick what it mostly does.', one('purpose', PURP, D.tag)],
-      ['Knows', 'What should it know?', 'Files it reads before answering. Only you can open them, even when others use the agent.', CAT.knows.map((x) => opt('knows', x))],
-      ['Can do', 'What should it be able to do?', 'Skills it can use. Dashed lines mean it uses them only when they help.', CAT.can.map((x) => opt('can', x))],
-      ['Leads', 'Should it hand work to other agents?', 'Optional. Skip this if it works alone.', CAT.leads.map((x) => opt('leads', x))],
-      ['Makes', 'What does it make?', 'Results it produces. You find them in Results.', CAT.makes.map((x) => opt('makes', x))],
-      ['Sends to', 'Where should results go?', 'Pick one or more places.', CAT.sends.map((x) => opt('sends', x))],
-      ['Who can use it', 'Who can use it?', 'Sharing gives access to results only, never to its files or connections.', one('who', WHO, D.who)] ];
-    const qq = Q[stp];
-    const createAgent = () => { const d0 = (this.state || {}).cvd || EDIT_D; if (d0.mode !== 'new') return this.go('agent', { sel: 'g2-tutor', view: 'classes', cf: { kind: 'saved' } }); const nm0 = (d0.name || '').trim() || 'New agent'; const p0 = PURP.find((x) => x[0] === d0.purpose); this.go('agent', { sel: 'new-1', view: 'classes', newAg: { name: nm0, desc: (p0 ? p0[2] : 'Helps your class') + '.' }, cf: { kind: 'created', name: nm0 } }); };
-    const named = !!(dr.name || '').trim();
+    // each step: a question, the things added so far, one button that opens the choices
+    const STEP = [
+      ['Name and purpose', 'What is it for?', 'Give it a name people will recognise, and say in a line what it does.', '', '', ''],
+      ['Knows', 'What should it know?', 'Files it reads before answering. Only you can open them, even when others use the agent.', 'Add files', 'No files yet.', 'Files'],
+      ['Can do', 'What should it be able to do?', 'Skills it can use. It only uses a skill when it helps with what someone asks.', 'Add skills', 'No skills yet.', 'Skills'],
+      ['Leads', 'Should it hand work to other agents?', 'Optional. Skip this if it works alone.', 'Add agents', 'It works alone for now.', 'Agents'],
+      ['Makes', 'What should it make?', 'Results it produces. They show up in Results.', 'Add results to produce', 'No results yet.', 'Results to produce'],
+      ['Sends to', 'Where should results go?', 'Pick one place or more.', 'Add a place', 'Results stay in the chat for now.', 'Places'],
+      ['Who can use it', 'Who can use it?', 'Sharing gives access to results only, never to its files or connections.', 'Choose who can use it', 'Only you, until you choose.', 'Who can use it'] ];
+    const stq = STEP[stp], fld = FIELD[stp];
+    const added = fld === 'who' ? (whoO ? [{ name: whoO[1], desc: whoO[2], d: D.who, rm: () => setD({ who: '' }) }] : []) : fld ? pick(fld).map((x) => ({ name: x[1], desc: x[3], d: icon(fld), rm: toggle(fld, x[0]) })) : [];
+    const mF = st.cvModal || '', mIsWho = mF === 'who', mIsPurp = mF === 'purpose';
+    const mOpts = mIsPurp ? PURP.map((x) => ({ name: x[1], desc: x[2], d: D.tag, mark: purp === x[2], add: () => { setD({ purpose: x[2] }); this.setState({ cvModal: null }); } }))
+      : mIsWho ? WHO.map((x) => ({ name: x[1], desc: x[2], d: D.who, mark: dr.who === x[0], add: () => { setD({ who: x[0] }); this.setState({ cvModal: null }); } }))
+      : mF ? CAT[mF].map((x) => ({ name: x[1], desc: x[3] + (x[2] && x[2] !== 'If needed' ? ' · ' + x[2] : ''), d: icon(mF), mark: (dr[mF] || []).includes(x[0]), add: toggle(mF, x[0]) })) : [];
+    const mTitle = mIsPurp ? 'Common uses' : mIsWho ? 'Who can use it' : mF ? STEP[FIELD.indexOf(mF)][3] : '';
+    const mNote = mIsPurp ? 'Pick one to start from. You can change the words after.' : mIsWho ? 'You can change this later.' : mF === 'knows' ? 'From your university cloud. You can also upload from your computer.' : mF === 'can' ? 'Skills you made, shared with you, or published by Tec.' : mF === 'leads' ? 'Agents you can use.' : 'Pick any that apply.';
+    const createAgent = () => { const d0 = (this.state || {}).cvd || EDIT_D; if (d0.mode !== 'new') return this.go('agent', { sel: 'g2-tutor', view: 'classes', cf: { kind: 'saved' } }); const nm0 = (d0.name || '').trim() || 'New agent'; this.go('agent', { sel: 'new-1', view: 'classes', newAg: { name: nm0, desc: ((d0.purpose || '').trim() || 'Helps your class').replace(/\.?$/, '.') }, cf: { kind: 'created', name: nm0 } }); };
     const cv = { drawNew: newLines.length > 0 && motion, img: !wireP && !isNewA, wire: wireP && !(isNewA && !named), blank: isNewA && !named, tileCls: wireP ? 'glowW' : 'glow', cls: flowOn ? '' : 'paused', regions, lines, newLines, ring: freshL.length && motion ? 'ring' : 'none',
+      docked, centered: !docked,
       flowP: flowOn ? 'true' : 'false', capLeft: flowOn ? '5px' : '43px', playInk: flowOn ? t.ink : t.mute, pauseInk: flowOn ? t.mute : t.ink,
       toggleFlow: () => this.setState({ flow: !flowOn }), title: named ? dr.name.trim() : 'New agent', tagTop: isNewA ? 'New agent · draft' : 'Editing · draft saved',
       backLabel: isNewA ? 'Agents' : 'Biology 101 tutor', back: isNewA ? () => this.go('library', { sec: 'agents', libTab: 'agents' }) : () => this.go('agent', { sel: 'g2-tutor', view: 'classes' }),
       saveLabel: isNewA ? 'Create agent' : 'Save', save: createAgent,
       steps: stepL.map(([label, state], i) => { const c = i === stp; return { label, state, cls: c ? 'pressed' : '', bg: c ? t.sideSel : 'transparent', current: c ? 'step' : 'false', led: c ? t.led : i < stp ? (theme === 'aluminium' ? 'rgba(29,29,31,.55)' : 'rgba(237,237,234,.55)') : (theme === 'aluminium' ? 'rgba(29,29,31,.18)' : 'rgba(237,237,234,.15)'), glow: c ? '0 0 6px ' + t.led : 'none', ink: c ? t.ink : t.mute, go: () => setD({ step: i }) }; }),
-      stepTag: 'Step ' + (stp + 1) + ' of 7 · ' + qq[0], qH: qq[1], qP: qq[2], sugg: qq[3], isName: stp === 0, isLast: stp === 6,
-      name: dr.name || '', onName: (e) => setD({ name: e.target.value }), nameSugg: 'Biology 101 tutor', useSugg: () => setD({ name: 'Biology 101 tutor' }), showSugg: isNewA && !named,
+      stepTag: 'Step ' + (stp + 1) + ' of 7 · ' + stq[0], qH: stq[1], qP: stq[2], isName: stp === 0, notName: stp !== 0, isLast: stp === 6,
+      added, hasAdded: added.length > 0, noneAdded: !added.length && stp !== 0, emptyText: stq[4], addLabel: stq[3], openAdd: () => this.setState({ cvModal: fld }),
+      name: dr.name || '', onName: (e) => setD({ name: e.target.value }), purpose: dr.purpose || '', onPurpose: (e) => setD({ purpose: e.target.value }), openUses: () => this.setState({ cvModal: 'purpose' }),
+      dock: () => { setD({ docked: true, step: 1 }); }, canStart: named && !!purp, cantStart: !(named && purp), startOp: named && purp ? '1' : '.5',
+      modal: !!mF, mTitle, mNote, mOpts, mMulti: !!mF && !mIsWho && !mIsPurp, closeModal: () => this.setState({ cvModal: null }),
       sum, noBack: stp === 0, backStep: () => setD({ step: Math.max(0, stp - 1) }), next: () => (stp === 6 ? createAgent() : setD({ step: stp + 1 })), nextLabel: stp === 6 ? (isNewA ? 'Create agent' : 'Save changes') : 'Next', nextCls: stp === 6 ? 'acc' : '', nextBg: stp === 6 ? t.accent : t.key, nextInk: stp === 6 ? t.accentInk : t.ink, backOp: stp > 0 ? '1' : '.4' };
 
     const TCD = { text: '#8FB4DC', image: '#86C8A4', video: '#E0A07E', mixed: '#C3A8DE' };
@@ -525,7 +536,7 @@ class Component extends DCLogic {
       showA: !isSk, showS: isSk, title: isSk ? 'Skills' : 'Agents',
       desc: isSk ? 'Skills do one task each: you can run them alone or give them to an agent.' : 'Agents hold a conversation and can use skills and other agents.',
       ph: isSk ? 'Search skills by name or who made them' : 'Search agents by name, class or who made them',
-      newLabel: isSk ? 'New skill' : 'New agent', newGo: isSk ? () => this.go('skillNew', { sec: 'skills' }) : () => this.go('canvas', { cvd: { mode: 'new', step: 0, name: '', purpose: '', knows: [], can: [], leads: [], makes: [], sends: [], who: '' }, cvLast: null }),
+      newLabel: isSk ? 'New skill' : 'New agent', newGo: isSk ? () => this.go('skillNew', { sec: 'skills' }) : () => this.go('canvas', { cvd: { mode: 'new', docked: false, step: 0, name: '', purpose: '', knows: [], can: [], leads: [], makes: [], sends: [], who: '' }, cvLast: null }),
       types: [['all', 'All'], ['text', 'Text'], ['image', 'Image'], ['video', 'Video'], ['mixed', 'Mixed']].map(chip(tyF, (v) => this.setState({ ty: v }))),
       status: (isSk ? libSkills.length + ' skills' : libAgents.length + ' agents') + (q ? ' match' : '') };
     Object.assign(lib, { showTabs: !isSk, showSearch: isSk || agTab !== 'personal', searchTop: isSk ? '136px' : '40px', showA: !isSk && agTab !== 'personal', showPersonal: !isSk && agTab === 'personal',
@@ -711,6 +722,7 @@ class Component extends DCLogic {
         leave: () => this.setState({ dropOn: null }),
         drop: (e) => { try { e.preventDefault(); } catch (x) {} let title = null; try { title = e.dataTransfer.getData('text/plain'); } catch (x) {} if (!title && (this.state || {}).drag != null) title = recentD[(this.state || {}).drag]; if (title && recentD.indexOf(title) >= 0) moveTo(id, title); else this.setState({ dropOn: null }); } }); });
     const toast = { on: !!st.toast, hasUndo: !!(st.toast && st.toast.undo), text: st.toast ? st.toast.text : '', undo: () => { const u = st.toast && st.toast.undo; if (u) this.setState({ foldersD: u.f, recentD: u.r, toast: null }); } };
+    const addFolder = () => { const fd = (this.state || {}).foldersD || FO0; const n = fd.filter((f) => /^new/.test(f[0])).length + 1; const id = 'new' + n; this.go('folder', { folder: id, view: 'chats', foldersD: fd.concat([[id, n === 1 ? 'New folder' : 'New folder ' + n, []]]) }); };
     const foId = st.folder || 'bio', foD = foldersD.find((f) => f[0] === foId) || foldersD[0];
     this._foName = foD[1];
     const fo = { name: foD[1], meta: foD[2].length + (foD[2].length === 1 ? ' chat' : ' chats') + ' · only you', count: String(foD[2].length).padStart(2, '0'), empty: !foD[2].length,
@@ -767,7 +779,7 @@ class Component extends DCLogic {
       knurl: Array.from({ length: 24 }, (_, i) => i * 15),
       sections: [['home','Home'],['agents','Agents'],['skills','Skills'],['results','Results'],['workflows','Workflows'],['files','Files'],['groups','Groups']].map(([k, label]) => Object.assign(on(k === 'home' ? (scr === 'home') : (sec === k || (!sec && ((scr === 'library' && k === (libTab === 'skills' ? 'skills' : 'agents')) || ((scr === 'skill' || scr === 'skillNew') && k === 'skills') || scr === k)))), { label, d: k === 'home' ? 'M4 11l8-7 8 7v9h-5v-6H9v6H4z' : P[k], pick: () => (k === 'home' ? this.go('home', { view: 'chats', sec: '' }) : k === 'agents' || k === 'skills' ? this.go('library', { sec: k, libTab: k }) : this.go(k, { sec: k })) })),
       ss: { open: !!st.sOpen || scr === 'search', shut: !(st.sOpen || scr === 'search'), q: st.sq || '', sRef: this._sRef || (this._sRef = (el) => { if (el && !el._f) { el._f = 1; setTimeout(() => { try { el.focus(); } catch (e) {} }, 30); } }), openIt: () => this.setState({ sOpen: true }), close: () => (scr === 'search' ? this.go('home', { view: 'chats', sec: '', sOpen: false, sq: '' }) : this.setState({ sOpen: false, sq: '' })), onQ: (e) => { const v = e.target.value; if ((this.state || {}).scr !== 'search') this.go('search', { sec: 'search', sq: v, sOpen: true }); else this.setState({ sq: v }); }, key: (e) => { if (e.key === 'Escape') { this.setState({ sOpen: false, sq: '' }); } } },
-      homeRes: RES.slice(0, 3).map((r, i) => ({ i: i + 7, title: r[0], type: TYPE[r[1]], tc: TC[r[1]], tcd: TCD[r[1]], meta: r[2], d: r[3], pick: r[4] })), goResults: () => this.go('results', { sec: 'results' }),
+      addFolder, homeRes: RES.slice(0, 3).map((r, i) => ({ i: i + 7, title: r[0], type: TYPE[r[1]], tc: TC[r[1]], tcd: TCD[r[1]], meta: r[2], d: r[3], pick: r[4] })), goResults: () => this.go('results', { sec: 'results' }),
       classes: [ { name:'Biology 101 · group 2', agents:[ag('g2-weekly',3), ag('g2-tutor',4)].concat(st.newAg ? [ag('new-1',0)] : []) },
                  { name:'Biology 101 · group 3', agents:[ag('g3-weekly',3)] },
                  { name:'Genetics', agents:[ag('gen-problem',3)] } ],
@@ -782,7 +794,7 @@ class Component extends DCLogic {
       themeIcon: theme === 'aluminium' ? 'M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z' : 'M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4M12 8a4 4 0 1 0 0 8a4 4 0 0 0 0-8z',
       thMt: view === 'chats' ? 'auto' : '0', thPad: view === 'chats' ? '24px' : '12px', signOut: () => this.go('login', { signing: false, lgOut: false, profOpen: false, arrive: false }),
       lg: (() => { const greet = 'Welcome to TECgpt', end = 1000 + greet.length * 42, busy = !!st.signing, out = !!st.lgOut;
-        return { greet, chars: greet.split('').map((c, i) => ({ c: c === ' ' ? '\u00a0' : c, d: String(i) })), caretD: (end + 80) + 'ms', subD: (end + 260) + 'ms', busy, cls: out ? 'lgOut' : '', clock: 'Mon 21 Dec · 09:41',
+        return { touch: () => { if (!(this.state || {}).touched) this.setState({ touched: true }); }, hintCls: st.touched ? 'gone' : '', hdC: theme === 'aluminium' ? 'rgba(28,28,31,.85)' : '#F4F4F0', hdG: theme === 'aluminium' ? 'rgba(255,255,255,.9)' : 'rgba(244,244,240,.6)', greet, chars: greet.split('').map((c, i) => ({ c: c === ' ' ? '\u00a0' : c, d: String(i) })), caretD: (end + 80) + 'ms', subD: (end + 260) + 'ms', busy, cls: out ? 'lgOut' : '', clock: 'Mon 21 Dec · 09:41',
           label: busy ? 'Signing in…' : 'Continue with your Tec account', status: out ? 'Opening your chats' : busy ? 'Checking your Tec account' : 'Single sign-on · ready', ledCls: busy ? 'breathe' : '',
           frameCls: out ? 'closing' : '', edgeC: theme === 'aluminium' ? 'rgba(24,24,27,.9)' : 'rgba(255,255,255,.95)', edgeH: theme === 'aluminium' ? 'rgba(255,255,255,.95)' : 'rgba(0,0,0,.55)', edgeG: theme === 'aluminium' ? 'rgba(255,255,255,.7)' : 'rgba(255,255,255,.45)',
           signIn: () => { if ((this.state || {}).signing) return; const sp = this.motionOn() ? this.spd() : 0.2; this.setState({ signing: true });

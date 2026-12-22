@@ -147,7 +147,7 @@ body{margin:0}
 .arrive .topR{animation:tfade calc(.6s * var(--spd)) ease both;animation-delay:calc(1.15s * var(--spd))}
 .profMenu{animation:tfade calc(.22s * var(--spd)) ease both}
 .sOpen{animation:sGrow calc(.32s * var(--spd)) cubic-bezier(.2,.7,.2,1) both;transform-origin:100% 50%}
-@keyframes sGrow{from{clip-path:inset(0 0 0 calc(100% - 84px) round 8px)}to{clip-path:inset(0 0 0 0 round 8px)}}
+@keyframes sGrow{from{box-shadow:inset 0 0 0 transparent,inset 0 0 0 transparent;background-color:transparent}}
 /* sign-in: the object opens from a point, to a vertical edge line, to full width; signing in plays it backwards */
 .lgFrame{position:relative}
 .lgSeam{position:absolute;top:0;bottom:0;left:50%;width:1px;margin-left:-.5px;pointer-events:none;z-index:5;opacity:0;background-color:var(--edgeC);box-shadow:1px 0 0 var(--edgeH),0 0 10px var(--edgeG),0 0 2px var(--edgeG)}
@@ -173,6 +173,16 @@ body{margin:0}
 @keyframes shutR{0%,26%{left:calc(100% - .5px);opacity:0;transform:scaleY(1);animation-timing-function:cubic-bezier(.7,0,.2,1)}32%{opacity:1}66%{left:50%;transform:scaleY(1);animation-timing-function:cubic-bezier(.6,0,.4,1)}88%{left:50%;opacity:1;transform:scaleY(.008)}100%{left:50%;opacity:0;transform:scaleY(0)}}
 @keyframes tvOff{0%{transform:none;filter:none;opacity:1}35%{transform:scale(1,.012);filter:brightness(3)}75%{transform:scale(.2,.008);filter:brightness(4);opacity:1}100%{transform:scale(0,.006);opacity:0}}
 .travel{position:absolute;z-index:40;pointer-events:none;overflow:hidden}
+.mo .dockIn{animation:dockIn calc(.55s * var(--spd)) cubic-bezier(.2,.7,.1,1) both}
+@keyframes dockIn{from{opacity:0;transform:translateX(56px)}}
+.mo .cvStart .lgBody{animation:lgOpen calc(1s * var(--spd)) cubic-bezier(.7,0,.2,1) backwards}
+.mo .cvStart .lgSeam{animation:seamY calc(.46s * var(--spd)) cubic-bezier(.5,0,.2,1) both,var(--seamX) calc(.56s * var(--spd)) cubic-bezier(.7,0,.2,1) calc(.46s * var(--spd)) both}
+.hintDots{position:fixed;inset:12px;pointer-events:none;z-index:60;transition:opacity .4s ease}
+.hintDots.gone{opacity:0}
+.hDot{position:absolute;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border-radius:50%;background:var(--hdC);box-shadow:0 0 6px 1px var(--hdG),0 0 2px var(--hdG);animation:perim calc(16s * var(--spd)) linear infinite}
+.hDot.b{animation-delay:calc(-8s * var(--spd))}
+@keyframes perim{0%{left:0;top:0}30.9%{left:100%;top:0}50%{left:100%;top:100%}80.9%{left:0;top:100%}100%{left:0;top:0}}
+@media (prefers-reduced-motion: reduce){.hDot{animation:none!important;display:none}}
 .mscr{position:absolute;top:8px;bottom:8px;right:3px;width:10px;z-index:25;opacity:0;pointer-events:none;transition:opacity .5s ease .2s}
 .mscr.can{opacity:0;pointer-events:auto}.mscr.can:hover,.mscr.on,.mscr.drag{opacity:1;transition:opacity .12s ease}
 .mscrT{position:absolute;left:3px;top:0;width:4px;height:var(--th,60px);transform:translateY(var(--ty,0px));border-radius:4px;background-color:var(--sbT);box-shadow:0 0 0 1px var(--scrlG);transition:width .15s ease,left .15s ease,background-color .15s ease}

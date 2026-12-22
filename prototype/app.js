@@ -380,7 +380,8 @@ class Component extends DCLogic {
     const thread = (st.thread || []).map((m) => ({ you: m.who === 'you', agent: m.who !== 'you', text: m.text }));
     const qn = st.qn == null ? 5 : st.qn, lvl = st.lvl || 'intro';
     const prog = st.prog || 0, skS = st.sk || 'idle';
-    const ch = { inClass: !fresh, general: fresh, tag: fresh ? 'General chat' : 'Biology 101 · group 2', title: fresh ? (st.ctitle || 'New chat') : 'Week 6 questions',
+    const chatModel = st.chatModel || 'GPT-4o';
+    const ch = { model: chatModel, models: ['GPT-4o', 'GPT-4.1', 'Claude Sonnet', 'Gemini 2.5 Pro'].map((m) => ({ name: m, sel: m === chatModel })), onModel: (e) => this.setState({ chatModel: e.target.value }), inClass: !fresh, general: fresh, tag: fresh ? 'General chat' : 'Biology 101 · group 2', title: fresh ? (st.ctitle || 'New chat') : 'Week 6 questions',
       meta: fresh ? (st.cmeta || 'Started just now') : 'With Biology 101 tutor · started Tuesday', tileCls: fresh || wireP ? 'glowW' : 'glow', imgT: !fresh && !wireP, wireT: !fresh && wireP, wf: '5', avImg: !wireP, avWire: wireP, avCls: wireP ? 'glowW' : 'glow', who: fresh ? 'TECgpt' : 'Biology 101 tutor',
       ph: fresh ? 'Reply' : 'Reply to Biology 101 tutor', thread, thinking: !!st.think, think: st.think || '', typing: st.typing != null, typed: st.typing || '',
       stages: [ { n: '01', name: 'Glycolysis', text: 'In the cytoplasm. Glucose is split into two pyruvate, with a small gain of ATP.' },
@@ -576,6 +577,11 @@ class Component extends DCLogic {
         fields: [['Concept', 'text', 'Osmosis'], ['For', 'choice', 'Students', ['Students', 'Teachers']], ['Length', 'choice', 'Short', ['Short', 'Long']]] } };
     const custom = st.custom;
     if (custom) SK.custom = custom;
+    // experimental: skills as small control panels (general instructions + fields, each with its own instructions)
+    SK.physics = { name: 'Physics summary maker', desc: 'Summarises a physics text around the points you choose, in the language you pick.', d: SKD.explain, type: 'text', tags: ['Text'], sub: 'Made by you', by: 'You', runs: '~4 s', used: [], hint: '', fields: [['Text to summarise', 'text', ''], ['Points to consider', 'text', ''], ['Language', 'text', '']] };
+    SK.lesson = { name: 'Lesson plan builder', desc: 'Builds a lesson plan step by step: topic, goals, timing, activities and how you’ll check learning.', d: SKD.rubric, type: 'text', tags: ['Text'], sub: 'Published by Tec', by: 'Tec de Monterrey', runs: '~6 s', used: [], hint: '', fields: [1, 2, 3, 4, 5, 6, 7].map((n) => ['Field ' + n, 'text', '']) };
+    const USK = st.skills || {};
+    Object.keys(USK).forEach((id) => { const u = USK[id]; SK[id] = { name: u.name || 'Untitled skill', desc: u.desc || 'A new skill.', d: SKD.custom, type: 'text', tags: ['Text'], sub: 'Made by you', by: 'You', runs: '~4 s', used: [], hint: '', fields: (u.fields || []).map((f) => [f.label, 'text', '']) }; });
     const AGN = { 'g2-tutor': 'Biology 101 tutor', 'g2-weekly': 'Weekly review helper' };
     const agentCards = [
       { kind: 'bloom', name: 'Biology 101 tutor', sub: 'Biology 101 · group 2', desc: 'Answers course questions from the guide and week 6 slides.', by: 'You', convs: '312', tl: 'Agent', tr: 'On now', led: true, pick: goTutor },
@@ -584,7 +590,7 @@ class Component extends DCLogic {
       { kind: 'helix', name: 'Genetics problem helper', sub: 'Genetics', desc: 'Walks students through problems without giving answers away.', by: 'Marco Ruiz', convs: '141', tl: 'Agent', tr: '', pick: () => this.go('agent', { sel: 'gen-problem', view: 'classes' }) },
       { kind: 'fan', name: 'Lab safety helper', sub: 'Shared with you', desc: 'Checks lab plans against the safety rules before students start.', by: 'Ana Torres', convs: '1,208', tl: 'Agent', tr: 'Shared' },
       { kind: 'rose', name: 'Reading coach', sub: 'Published for everyone', desc: 'Summaries, key terms and questions for hard readings.', by: 'Tec de Monterrey', convs: '18,450', tl: 'Agent', tr: 'Published' } ];
-    const skillOrder = (custom ? ['custom'] : []).concat(['quiz', 'diagram', 'clip', 'cards', 'rubric', 'explain']);
+    const skillOrder = Object.keys(USK).reverse().concat(custom ? ['custom'] : []).concat(['physics', 'lesson', 'quiz', 'diagram', 'clip', 'cards', 'rubric', 'explain']);
     const goSkill = (id) => this.go('skill', { skill: id, sec: 'skills' });
     const skillCards = skillOrder.map((id) => { const k = SK[id]; return { id, name: k.name, sub: k.sub, tl: 'Skill', tr: k.tags.join(' + '), tags: k.tags, type: k.type, d: k.d, runs: k.runs, nf: String(k.fields.length), by: k.by, bar: false, pick: () => goSkill(id) }; });
     const hs = dispC ? cst : 'compact';
@@ -607,7 +613,7 @@ class Component extends DCLogic {
       showA: !isSk, showS: isSk, title: isSk ? 'Skills' : 'Agents',
       desc: isSk ? 'Skills do one task each: you can run them alone or give them to an agent.' : 'Agents hold a conversation and can use skills and other agents.',
       ph: isSk ? 'Search skills by name or who made them' : 'Search agents by name, class or who made them',
-      newLabel: isSk ? 'New skill' : 'New agent', newGo: isSk ? () => this.go('skillNew', { sec: 'skills' }) : () => this.go('canvas', { cvd: { mode: 'new', docked: false, step: 0, name: '', purpose: '', knows: [], can: [], leads: [], makes: [], sends: [], who: '' }, cvLast: null }),
+      newLabel: isSk ? 'New skill' : 'New agent', newGo: isSk ? () => this.go('skillNew', { sec: 'skills', sb: null }) : () => this.go('canvas', { cvd: { mode: 'new', docked: false, step: 0, name: '', purpose: '', knows: [], can: [], leads: [], makes: [], sends: [], who: '' }, cvLast: null }),
       types: [['all', 'All'], ['text', 'Text'], ['image', 'Image'], ['video', 'Video'], ['mixed', 'Mixed']].map(chip(tyF, (v) => this.setState({ ty: v }))),
       status: (isSk ? libSkills.length + ' skills' : libAgents.length + ' agents') + (q ? ' match' : '') };
     Object.assign(lib, { showTabs: !isSk, showSearch: isSk || agTab !== 'personal', searchTop: isSk ? '136px' : '40px', showA: !isSk && agTab !== 'personal', showPersonal: !isSk && agTab === 'personal',
@@ -635,13 +641,16 @@ class Component extends DCLogic {
     const pHit = (txt) => !pq || txt.toLowerCase().indexOf(pq) >= 0;
     const pkClose = () => this.setState({ pk: null, pkQ: '' });
     const pkRows = pkMode === 'agents' ? agentCards.filter((c) => pHit(c.name + ' ' + c.sub + ' ' + c.desc)).map((c) => Object.assign(MKA(c), { pick: () => { const a0 = ((this.state || {}).att || []).filter((x) => x.kind !== 'agent'); this.setState({ att: a0.concat([{ kind: 'agent', name: c.name }]), pk: null, pkQ: '' }); }, aria: 'Use ' + c.name }))
-      : pkMode === 'skills' ? skillOrder.filter((id) => pHit(SK[id].name + ' ' + SK[id].desc + ' ' + SK[id].by)).map((id) => Object.assign(MKS(id), { pick: () => { if (!hasAtt('skill', SK[id].name)) togAtt('skill', SK[id].name); this.setState({ pk: null, pkQ: '' }); }, aria: 'Use ' + SK[id].name })) : [];
+      : pkMode === 'skills' ? skillOrder.filter((id) => pHit(SK[id].name + ' ' + SK[id].desc + ' ' + SK[id].by)).map((id) => Object.assign(MKS(id), { pick: () => {
+          const item = { who: 'skill', sid: id, rid: 'c' + Date.now() };
+          if (scr === 'chat') { this.setState({ pk: null, pkQ: '', thread: ((this.state || {}).thread || []).concat([item]) }); if (this.follow) this.follow(true); }
+          else this.go('chat', { fresh: true, view: 'chats', ctitle: SK[id].name, cmeta: 'General chat · just now', thread: [item] }); }, aria: 'Run ' + SK[id].name + ' in the chat' })) : [];
     const addCmpFiles = (files) => { const fl0 = [].slice.call(files || []); if (!fl0.length) return; const s0 = this.state || {}; const names = fl0.map((f0) => f0.name);
       this.setState({ cmpUp: (s0.cmpUp || []).concat(names), att: (s0.att || []).concat(names.map((n) => ({ kind: 'file', name: n }))), pk: { mode: 'files', src: 'cloud' } }); };
     const pk = { open: !!pkS, isChoose: pkMode === 'choose', isList: pkMode === 'agents' || pkMode === 'skills', isFiles: pkMode === 'files', srcUp: pkUp, cloud: pkMode === 'files' && !pkUp,
       files: () => this.setState({ pk: { mode: 'files', src: 'cloud' }, pkQ: '' }), choose: () => this.setState({ pk: { mode: 'choose' }, pkQ: '' }), skills: () => this.setState({ pk: { mode: 'skills' }, pkQ: '' }),
       title: pkMode === 'files' ? 'Add files' : pkMode === 'choose' ? 'Agents and skills' : pkMode === 'agents' ? 'Agents' : 'Skills',
-      note: pkMode === 'files' ? 'The chat can read them. Only you can open them.' : pkMode === 'choose' ? 'Pick what you want to bring into this chat.' : pkMode === 'agents' ? 'Hand this chat to an agent. It answers with what it knows.' : 'Run one task inside this chat. You fill in a short form, it brings back a result.',
+      note: pkMode === 'files' ? 'The chat can read them. Only you can open them.' : pkMode === 'choose' ? 'Pick what you want to bring into this chat.' : pkMode === 'agents' ? 'Hand this chat to an agent. It answers with what it knows.' : 'A skill opens in the chat with its own fields. It runs with this chat’s model.',
       close: pkClose, toAgents: () => this.setState({ pk: { mode: 'agents' }, pkQ: '' }), toSkills: () => this.setState({ pk: { mode: 'skills' }, pkQ: '' }),
       listTabs: [['agents', 'Agents'], ['skills', 'Skills']].map(([k, label]) => { const on = pkMode === k; return { label, p: on ? 'true' : 'false', cls: on ? 'k' : '', bg: on ? t.sideKey : 'transparent', ink: on ? t.ink : t.mute, pick: () => this.setState({ pk: { mode: k }, pkQ: '' }) }; }),
       srcTabs: [['cloud', 'Your Tec cloud'], ['upload', 'Upload from your computer']].map(([k, label]) => { const on = (k === 'upload') === pkUp; return { label, p: on ? 'true' : 'false', cls: on ? 'k' : '', bg: on ? t.sideKey : 'transparent', ink: on ? t.ink : t.mute, pick: () => this.setState({ pk: { mode: 'files', src: k } }) }; }),
@@ -651,7 +660,67 @@ class Component extends DCLogic {
       nFiles: att.filter((x) => x.kind === 'file').length, doneLabel: att.filter((x) => x.kind === 'file').length ? 'Attach ' + att.filter((x) => x.kind === 'file').length : 'Done',
       upOver: (e) => { e.preventDefault(); }, upDrop: (e) => { e.preventDefault(); addCmpFiles(e.dataTransfer && e.dataTransfer.files); }, onUpload: (e) => addCmpFiles(e.target.files) };
     const homeMicro = ['a:0', 's:quiz', 'a:1', 's:diagram', 'a:3', 's:clip'].map((k, i) => Object.assign(MK(k), { i: i + 4 }));
-    ch.thread = (st.thread || []).map((m) => ({ you: m.who === 'you', agent: m.who !== 'you', text: m.text, hasAtt: !!(m.att && m.att.length), attTxt: (m.att || []).join(' · '), hasCards: !!(m.cards && m.cards.length), cards: (m.cards || []).map(MK) }));
+    // ---- skill specs and the one runner that shows them everywhere
+    const MODELS = ['GPT-4o', 'GPT-4.1', 'Claude Sonnet', 'Gemini 2.5 Pro'];
+    const F = (id, label, type, hint, ai, opts, req) => ({ id, label, type, hint: hint || '', ai: ai || '', opts: opts || '', req: req !== false });
+    const SPEC = {
+      physics: { instr: 'Summarise the text for a first-year physics student. Use the points to consider as the outline, keep the equations, and answer in the language chosen.', model: 'GPT-4o', layout: 'auto', out: ['Text', 'PDF', 'Word'],
+        fields: [F('t', 'Text to summarise', 'long', 'Paste the text here', 'This is the source. Do not add facts that are not in it.'), F('p', 'Points to consider', 'text', 'For example: 3 main ideas, as bullet points', 'Use these as the structure of the summary.', '', false), F('l', 'Language', 'single', '', 'Write the whole answer in this language.', 'Spanish, English'), F('c', 'Also read', 'cloud', 'Optional: a file from your Tec cloud', 'Use it only to check terms.', '', false)],
+        lines: (v) => ['Summary · ' + (v.l || 'Spanish'), '1. Newton’s first law: an object keeps its motion unless a net force acts on it.', '2. F = m·a links the net force to how quickly the motion changes.', '3. Forces come in pairs: every action has an equal and opposite reaction.'] },
+      lesson: { instr: 'Build a lesson plan a teacher can use tomorrow. Keep each section short. Match the timing to the length chosen.', model: 'GPT-4o', layout: 'steps', out: ['Text', 'Word', 'PDF'],
+        fields: [F('a', 'Topic', 'text', 'For example: cellular respiration'), F('b', 'Course and level', 'single', '', '', 'Prep school, First year, Advanced'), F('c', 'Length of the class', 'single', '', 'Split the plan into blocks that fit this length.', '50 min, 80 min, 2 h'),
+          F('d', 'What students should be able to do', 'long', 'One goal per line'), F('e', 'Activities to include', 'multi', '', 'Include every activity picked.', 'Short lecture, Group work, Lab, Quiz, Discussion'), F('f', 'Materials', 'cloud', 'Slides or readings from your Tec cloud', 'Point to these by name in the plan.', '', false), F('g', 'How you’ll check learning', 'single', '', '', 'Exit ticket, Quiz, Presentation')],
+        lines: (v) => ['Lesson plan · ' + (v.a || 'Cellular respiration') + ' · ' + (v.c || '50 min'), 'Opening, 10 min: a question on the board to bring back last class.', 'Main block: ' + ((v.e || []).join(', ') || 'short lecture and group work') + '.', 'Close: ' + (v.g || 'exit ticket') + ', 5 minutes.'] } };
+    const legacy = (id) => { const k = SK[id] || SK.quiz; return { instr: k.desc, model: 'GPT-4o', layout: 'auto', out: k.tags,
+      fields: (k.fields || []).map((f, i) => F('f' + i, f[0], f[1] === 'choice' ? 'single' : 'text', f[2] ? 'For example: ' + f[2] : '', '', (f[3] || []).join(', '))), lines: () => k.lines || ['A first result would appear here.'] }; };
+    const specOf = (id) => { const u = USK[id]; if (u) return Object.assign({ lines: null }, u); return SPEC[id] || legacy(id); };
+    const CLOUD2 = ['Course guide', 'Week 6 slides', 'Lab manual', 'Reading list'];
+    const KIND = { text: 'Short text', long: 'Long text', single: 'One choice', multi: 'Several choices', upload: 'File upload', cloud: 'File from cloud' };
+    const runsAll = st.runs || {};
+    const setRun = (rid, patch) => { const s0 = this.state || {}; const r0 = (s0.runs || {})[rid] || {}; this.setState({ runs: Object.assign({}, s0.runs || {}, { [rid]: Object.assign({}, r0, patch) }) }); };
+    const setVal = (rid, fid, v) => { const s0 = this.state || {}; const r0 = (s0.runs || {})[rid] || {}; setRun(rid, { vals: Object.assign({}, r0.vals || {}, { [fid]: v }), status: r0.status === 'done' ? 'idle' : r0.status }); };
+    const startRun = (rid) => { if (!motion) { setRun(rid, { status: 'done', p: 1 }); return; } const T0 = Date.now(), dur = 2600 * spd; setRun(rid, { status: 'run', p: 0, step: 0 });
+      const tick = () => { if (this._dead) return; const pp = Math.min(1, (Date.now() - T0) / dur); if (pp < 1) { setRun(rid, { p: pp }); this.later(tick, 110); } else { setRun(rid, { status: 'done', p: 1 }); if (this.follow && (this.state || {}).scr === 'chat') this.follow(true); } }; this.later(tick, 110); };
+    const toast2 = (text) => { this.setState({ toast: { text } }); this.later(() => this.setState({ toast: null }), 2600); };
+    const filled = (f, v) => (Array.isArray(v) ? v.length > 0 : !!String(v == null ? '' : v).trim());
+    const mkRun = (spec, rid, mode, info) => {
+      const r = runsAll[rid] || {}, vals = r.vals || {}, flds = spec.fields || [], status = r.status || 'idle', model = r.model || (mode === 'chat' ? (st.chatModel || 'GPT-4o') : (spec.model || 'GPT-4o'));
+      const wiz = spec.layout === 'steps' || (spec.layout !== 'form' && flds.length > 5), step = Math.min(r.step || 0, Math.max(0, flds.length - 1));
+      const shownF = wiz ? flds.slice(step, step + 1) : flds;
+      const missing = flds.filter((f) => f.req && !filled(f, vals[f.id]));
+      const curMissing = wiz && shownF[0] && shownF[0].req && !filled(shownF[0], vals[shownF[0].id]);
+      const last = !wiz || step >= flds.length - 1;
+      const sel = (on) => ({ p: on ? 'true' : 'false', cls: on ? 'k' : 'flat', bg: on ? t.key : t.compKey, ink: on ? t.ink : t.mute, dot: on ? t.led : 'transparent', glow: on ? '0 0 6px ' + t.led : 'inset 0 0 0 1px ' + t.mute });
+      const shown = shownF.map((f) => { const v = vals[f.id], opts = String(f.opts || '').split(',').map((x) => x.trim()).filter(Boolean), arr = Array.isArray(v) ? v : [];
+        const files = Array.isArray(v) ? v : [];
+        return { label: f.label || 'Untitled field', reqMark: f.req ? ' *' : '', kindLabel: KIND[f.type] || '', hint: f.hint || '', hasHint: !!f.hint && (f.type === 'single' || f.type === 'multi'),
+          isText: f.type === 'text', isLong: f.type === 'long', isChoice: f.type === 'single' || f.type === 'multi', isUpload: f.type === 'upload', isCloud: f.type === 'cloud',
+          value: typeof v === 'string' ? v : '', on: (e) => setVal(rid, f.id, e.target.value),
+          opts: (opts.length ? opts : ['Option 1', 'Option 2']).map((o) => { const on = f.type === 'multi' ? arr.indexOf(o) >= 0 : v === o; return Object.assign({ label: o, r: f.type === 'multi' ? '2px' : '50%', pick: () => setVal(rid, f.id, f.type === 'multi' ? (on ? arr.filter((x) => x !== o) : arr.concat([o])) : o) }, sel(on)); }),
+          cloud: CLOUD2.map((n) => { const on = files.indexOf(n) >= 0; return Object.assign({ label: n, pick: () => setVal(rid, f.id, on ? files.filter((x) => x !== n) : files.concat([n])) }, sel(on)); }),
+          upNote: f.hint || 'Drop a file here, or choose one from your computer.',
+          over: (e) => { e.preventDefault(); }, drop: (e) => { e.preventDefault(); const fl = [].slice.call((e.dataTransfer && e.dataTransfer.files) || []).map((x) => x.name); if (fl.length) setVal(rid, f.id, files.concat(fl)); },
+          onFile: (e) => { const fl = [].slice.call(e.target.files || []).map((x) => x.name); if (fl.length) setVal(rid, f.id, files.concat(fl)); },
+          hasFiles: (f.type === 'upload') && files.length > 0, fileTxt: files.join(' · ') }; });
+      const pct = Math.round((r.p || 0) * 100);
+      const outs = (spec.out && spec.out.length ? spec.out : ['Text']);
+      const lineFn = spec.lines || ((vv) => ['Sample result. In the real product, ' + model + ' writes this by following the skill’s instructions: “' + (spec.instr || 'no instructions yet') + '”'].concat(flds.filter((f) => filled(f, vv[f.id])).map((f) => f.label + ': ' + (Array.isArray(vv[f.id]) ? vv[f.id].join(', ') : vv[f.id]))));
+      return { name: (spec.name || (info && info.name)) || 'Untitled skill', desc: (spec.desc || (info && info.desc)) || 'Say what it does.', d: (info && info.d) || SKD.custom, tc: TC.text,
+        showModel: mode !== 'chat', chatModel: mode === 'chat', model, models: MODELS.map((m) => ({ name: m, sel: m === model })), onModel: (e) => setRun(rid, { model: e.target.value }),
+        isWizard: wiz, stepN: String(step + 1), stepT: String(flds.length), layoutNote: spec.layout === 'steps' ? 'Step by step' : 'More than 5 fields: one at a time',
+        segs: flds.map((f, i) => ({ c: i <= step ? t.led : (theme === 'aluminium' ? 'rgba(29,29,31,.18)' : 'rgba(237,237,234,.18)'), g: i === step ? '0 0 6px ' + t.led : 'none' })),
+        shown, isEmpty: !flds.length,
+        canBack: wiz && step > 0 && status !== 'run', back: () => setRun(rid, { step: step - 1 }), showNext: wiz && !last, next: () => { if (!curMissing) setRun(rid, { step: step + 1 }); },
+        showRun: last, cantRun: status === 'run' || missing.length > 0 || !flds.length, runOp: missing.length || !flds.length ? '.5' : '1', runCls: missing.length ? '' : 'ready',
+        runLabel: status === 'run' ? 'Running' : status === 'done' ? 'Run again' : 'Run skill',
+        submit: (e) => { try { e.preventDefault(); } catch (x) {} if (wiz && !last) { if (!curMissing) setRun(rid, { step: step + 1 }); return; } if (!missing.length && flds.length && status !== 'run') startRun(rid); },
+        idle: status === 'idle', running: status === 'run', done: status === 'done',
+        idleNote: missing.length ? (missing.length === 1 ? 'Fill in ' + missing[0].label.toLowerCase() + ' to run it.' : missing.length + ' fields still to fill in.') : 'Ready. It runs with ' + model + '.',
+        status: pct < 35 ? 'Reading what you gave it' : pct < 75 ? 'Following the skill’s instructions' : 'Writing the result', pct: pct + '%',
+        outLabel: outs.join(' · '), lines: lineFn(vals).map((text) => ({ text })),
+        acts: [['Copy', 'Copied the result'], ['Download PDF', 'Downloading the PDF'], ['Download Word', 'Downloading the Word file'], ['Share', 'Share link copied']].map(([label, msg]) => ({ label, go: () => toast2(msg) })) };
+    };
+    ch.thread = (st.thread || []).map((m) => ({ isRun: m.who === 'skill', run: m.who === 'skill' ? mkRun(specOf(m.sid), m.rid, 'chat', SK[m.sid]) : null, you: m.who === 'you', agent: m.who !== 'you' && m.who !== 'skill', text: m.text, hasAtt: !!(m.att && m.att.length), attTxt: (m.att || []).join(' · '), hasCards: !!(m.cards && m.cards.length), cards: (m.cards || []).map(MK) }));
 
     const aiK = ['core', 'horizon', 'backlit', 'grill', 'off'].indexOf(PP.aiLook) >= 0 ? PP.aiLook : 'core';
     const greet = 'Good morning, Laura', gEnd = 1000 + greet.length * 42;
@@ -762,6 +831,41 @@ class Component extends DCLogic {
       outOpts: Object.keys(TYPE).map((k) => Object.assign({ label: TYPE[k] }, sel1(k, snOut, () => this.setState({ snOut: k })))),
       d: pur ? pur[4] : SKD.custom, desc: pur ? pur[2] : 'Say what it should do.', tags: outTags.map(tagO), fields: snFields, noFields: !snFields.length };
 
+    // ---- experimental builder: the skill is built and previewed side by side
+    const SB0 = { name: '', desc: '', instr: '', model: 'GPT-4o', layout: 'auto', out: ['Text'], know: [], n: 2, open: 'f1', fields: [F('f1', 'Text to work on', 'long', 'Paste the text here', '')] };
+    const sb0 = st.sb || SB0, sbAdv = !!st.snAdv;
+    const setSB = (patch) => { const s0 = this.state || {}; this.setState({ sb: Object.assign({}, s0.sb || SB0, patch) }); };
+    const setFld = (fid, patch) => { const s0 = this.state || {}; const b0 = s0.sb || SB0; setSB({ fields: b0.fields.map((f) => (f.id === fid ? Object.assign({}, f, patch) : f)) }); };
+    const addFld = (type) => { const s0 = this.state || {}; const b0 = s0.sb || SB0; const id = 'f' + b0.n; setSB({ n: b0.n + 1, open: id, fields: b0.fields.concat([F(id, KIND[type], type, '', '', type === 'single' || type === 'multi' ? 'Option 1, Option 2' : '', false)]) }); };
+    const moveFld = (fid, dir) => { const s0 = this.state || {}; const b0 = s0.sb || SB0; const a = b0.fields.slice(), i = a.findIndex((f) => f.id === fid), j = i + dir; if (j < 0 || j >= a.length) return; const tmp = a[i]; a[i] = a[j]; a[j] = tmp; setSB({ fields: a }); };
+    const TOG = (on) => ({ p: on ? 'true' : 'false', cls: on ? 'k' : 'flat', bg: on ? t.key : t.compKey, ink: on ? t.ink : t.mute });
+    const sbSpec = { name: sb0.name || 'Untitled skill', desc: sb0.desc || 'Say what it does.', instr: sb0.instr, model: sb0.model, layout: sb0.layout, out: sb0.out, fields: sb0.fields, lines: null };
+    const createSkill2 = () => { const s0 = this.state || {}; const b0 = s0.sb || SB0; const n = Object.keys(s0.skills || {}).length + 1, id = b0.id || ('u' + n);
+      const spec = { name: (b0.name || '').trim() || 'Untitled skill', desc: (b0.desc || '').trim() || 'A new skill.', instr: b0.instr, model: b0.model, layout: b0.layout, out: b0.out, know: b0.know, fields: b0.fields };
+      this.go('skill', { skill: id, sec: 'skills', skills: Object.assign({}, s0.skills || {}, { [id]: spec }), sb: null, cf: b0.id ? null : { kind: 'skill', id } }); if (b0.id) toast2('Changes saved'); };
+    const sb = { isSimple: !sbAdv, isAdv: sbAdv, name: sb0.name, desc: sb0.desc, instr: sb0.instr,
+      onName: (e) => setSB({ name: e.target.value }), onDesc: (e) => setSB({ desc: e.target.value }), onInstr: (e) => setSB({ instr: e.target.value }),
+      models: MODELS.map((m) => ({ name: m, sel: m === sb0.model })), onModel: (e) => setSB({ model: e.target.value }),
+      layouts: [['auto', 'Automatic'], ['form', 'Form'], ['steps', 'Step by step']].map(([k, label]) => Object.assign({ label, pick: () => setSB({ layout: k }) }, TOG(sb0.layout === k))),
+      layoutNote: sb0.layout === 'auto' ? (sb0.fields.length > 5 ? 'It has more than 5 fields, so it opens one field at a time.' : 'Up to 5 fields show as a form. More become one field at a time.') : sb0.layout === 'steps' ? 'One field at a time, with Back and Next.' : 'All fields at once.',
+      outs: ['Text', 'PDF', 'Word', 'Excel', 'Image'].map((o) => { const on = (sb0.out || []).indexOf(o) >= 0; return Object.assign({ label: o, pick: () => setSB({ out: on ? sb0.out.filter((x) => x !== o) : (sb0.out || []).concat([o]) }) }, TOG(on)); }),
+      know: CLOUD2.map((n) => { const on = (sb0.know || []).indexOf(n) >= 0; return Object.assign({ label: n, pick: () => setSB({ know: on ? sb0.know.filter((x) => x !== n) : (sb0.know || []).concat([n]) }) }, TOG(on)); }),
+      nF: String(sb0.fields.length).padStart(2, '0'),
+      fields: sb0.fields.map((f, i) => { const open = sbAdv && sb0.open === f.id;
+        return { n: String(i + 1).padStart(2, '0'), label: f.label, onLabel: (e) => setFld(f.id, { label: e.target.value }), kind: KIND[f.type],
+          types: Object.keys(KIND).map((k) => ({ k, name: KIND[k], sel: k === f.type })), onType: (e) => setFld(f.id, { type: e.target.value, opts: (e.target.value === 'single' || e.target.value === 'multi') && !f.opts ? 'Option 1, Option 2' : f.opts }),
+          hasOpts: f.type === 'single' || f.type === 'multi', opts: f.opts, onOpts: (e) => setFld(f.id, { opts: e.target.value }),
+          hint: f.hint, onHint: (e) => setFld(f.id, { hint: e.target.value }), ai: f.ai, onAi: (e) => setFld(f.id, { ai: e.target.value }),
+          req: Object.assign({ label: f.req ? 'Required' : 'Optional', pick: () => setFld(f.id, { req: !f.req }) }, TOG(f.req)),
+          isOpen: open, showMore: sbAdv, toggle: () => setSB({ open: open ? '' : f.id }), moreLabel: open ? 'Less' : 'Instructions and options',
+          noUp: i === 0, up: () => moveFld(f.id, -1), down: () => moveFld(f.id, 1), rm: () => setSB({ fields: sb0.fields.filter((x) => x.id !== f.id) }), canUp: i > 0, canDown: i < sb0.fields.length - 1 }; }),
+      adds: Object.keys(KIND).map((k) => ({ label: KIND[k], go: () => addFld(k) })),
+      createLabel: sb0.id ? 'Save changes' : 'Create skill', title: sb0.id ? 'Edit skill' : 'New skill', tag: sb0.id ? 'Editing · ' + (sb0.name || 'skill') : 'New skill · draft', create: createSkill2, simple: () => this.setState({ snAdv: false }), advanced: () => this.setState({ snAdv: true }), capL: sbAdv ? '50%' : '4px', sP: sbAdv ? 'false' : 'true', aP: sbAdv ? 'true' : 'false', sInk: sbAdv ? t.mute : t.ink, aInk: sbAdv ? t.ink : t.mute };
+    const snp = mkRun(sbSpec, 'preview', 'preview', { name: sbSpec.name, desc: sbSpec.desc, d: SKD.custom });
+    const rp = mkRun(specOf(skId), 'page:' + skId, 'page', SKc);
+    const spInfo = specOf(skId);
+    Object.assign(sp, { meta: SKc.sub + ' · ' + (spInfo.fields || []).length + ' fields · ' + ((spInfo.layout === 'steps' || (spInfo.layout !== 'form' && (spInfo.fields || []).length > 5)) ? 'step by step' : 'form'),
+      instr: spInfo.instr || '', hasInstr: !!spInfo.instr, edit: () => this.go('skillNew', { sec: 'skills', sb: { id: skId, name: SKc.name, desc: SKc.desc, instr: spInfo.instr || '', model: spInfo.model || 'GPT-4o', layout: spInfo.layout || 'auto', out: spInfo.out || ['Text'], know: spInfo.know || [], n: (spInfo.fields || []).length + 2, open: '', fields: (spInfo.fields || []).map((f) => Object.assign({}, f)) } }), fieldsAI: (spInfo.fields || []).map((f) => ({ label: f.label, kind: KIND[f.type], ai: f.ai || 'No extra instructions.' })), canEdit: !!USK[skId] });
     // results
     const RES = [['Glycolysis practice quiz', 'text', 'Quiz maker · today', SKD.quiz, () => goSkill('quiz')], ['Animal cell, labelled', 'image', 'Cell diagram maker · today', SKD.diagram, () => goSkill('diagram')], ['Osmosis demo, 45 s', 'video', 'Lab demo clip · yesterday', SKD.video, () => goSkill('clip')],
       ['Week 6 summary', 'text', 'Biology 101 tutor · sent to group 2', 'M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h6', goTutor], ['Chapter 6 flashcards', 'mixed', 'Flashcards · last week', SKD.cards, () => goSkill('cards')], ['Lab report rubric', 'text', 'Rubric builder · last week', SKD.rubric, () => goSkill('rubric')]];
@@ -880,7 +984,7 @@ class Component extends DCLogic {
       knurl: Array.from({ length: 24 }, (_, i) => i * 15),
       sections: [['home','Home'],['agents','Agents'],['skills','Skills'],['results','Results'],['workflows','Workflows'],['files','Files'],['groups','Groups']].map(([k, label]) => Object.assign(on(k === 'home' ? (scr === 'home') : (sec === k || (!sec && ((scr === 'library' && k === (libTab === 'skills' ? 'skills' : 'agents')) || ((scr === 'skill' || scr === 'skillNew') && k === 'skills') || scr === k)))), { label, d: k === 'home' ? 'M4 11l8-7 8 7v9h-5v-6H9v6H4z' : P[k], pick: () => (k === 'home' ? this.go('home', { view: 'chats', sec: '' }) : k === 'agents' || k === 'skills' ? this.go('library', { sec: k, libTab: k }) : this.go(k, { sec: k })) })),
       ss: { open: !!st.sOpen || scr === 'search', shut: !(st.sOpen || scr === 'search'), q: st.sq || '', sRef: this._sRef || (this._sRef = (el) => { if (el && !el._f) { el._f = 1; setTimeout(() => { try { el.focus(); } catch (e) {} }, 30); } }), openIt: () => this.setState({ sOpen: true }), close: () => (scr === 'search' ? this.go('home', { view: 'chats', sec: '', sOpen: false, sq: '' }) : this.setState({ sOpen: false, sq: '' })), onQ: (e) => { const v = e.target.value; if ((this.state || {}).scr !== 'search') this.go('search', { sec: 'search', sq: v, sOpen: true }); else this.setState({ sq: v }); }, key: (e) => { if (e.key === 'Escape') { this.setState({ sOpen: false, sq: '' }); } } },
-      mainPadB: scr === 'chat' ? '0px' : '112px', pk, attV, cfRef: this._cfRef || (this._cfRef = (el) => { if (!el || el._esc) return; el._esc = 1; el.addEventListener('keydown', (e) => { if (e.key === 'Escape') this.setState({ cf: null }); }); const b = el.querySelector('[data-close]'); if (b) setTimeout(() => b.focus({ preventScroll: true }), 60); }), addFolder, homeRes: RES.slice(0, 3).map((r, i) => ({ i: i + 7, title: r[0], type: TYPE[r[1]], tc: TC[r[1]], tcd: TCD[r[1]], meta: r[2], d: r[3], pick: r[4] })), goResults: () => this.go('results', { sec: 'results' }),
+      mainPadB: scr === 'chat' ? '0px' : '112px', skb: sb, snp, rp, pk, attV, cfRef: this._cfRef || (this._cfRef = (el) => { if (!el || el._esc) return; el._esc = 1; el.addEventListener('keydown', (e) => { if (e.key === 'Escape') this.setState({ cf: null }); }); const b = el.querySelector('[data-close]'); if (b) setTimeout(() => b.focus({ preventScroll: true }), 60); }), addFolder, homeRes: RES.slice(0, 3).map((r, i) => ({ i: i + 7, title: r[0], type: TYPE[r[1]], tc: TC[r[1]], tcd: TCD[r[1]], meta: r[2], d: r[3], pick: r[4] })), goResults: () => this.go('results', { sec: 'results' }),
       classes: [ { name:'Biology 101 · group 2', agents:[ag('g2-weekly',3), ag('g2-tutor',4)].concat(st.newAg ? [ag('new-1',0)] : []) },
                  { name:'Biology 101 · group 3', agents:[ag('g3-weekly',3)] },
                  { name:'Genetics', agents:[ag('gen-problem',3)] } ],

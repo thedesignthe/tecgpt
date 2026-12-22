@@ -200,6 +200,7 @@ body{margin:0}
 <div class="sr {{texCls}} {{arriveCls}}" style="--fly: {{flyY}}; --edgeC: {{ed.c}}; --edgeH: {{ed.h}}; --edgeG: {{ed.g}}; --late: {{lateS}}; --lateRv: {{lateRv}}; --scrlC: {{sb.c}}; --scrlG: {{sb.g}}; --sbT: {{sb.t}}; --sbTh: {{sb.th}}; position: relative; width: 100%; min-height: {{rootMin}}; height: {{rootH}}; overflow: {{rootOv}}; display: flex; flex-wrap: {{rootWrap}}; background-color: {{t.bg}}; color: {{t.ink}}; font-family: {{t.font}}; font-weight: {{t.bodyW}}; font-size: 15px; line-height: 1.5; --hi: {{t.hi}}; --lo: {{t.lo}}; --drop: {{t.drop}}; --cast: {{t.cast}}; --dim: {{t.dim}}; --sideLit: {{t.sideLit}}; --seamHi: {{t.seamHi}}; --rowHover: {{t.rowHover}}; --focus: {{t.focus}}; --sz: {{v.sz}}; --op: {{v.op}}; --esz: {{v.esz}}; --eop: {{v.eop}}; --la: {{v.la}}; --sla: {{v.sla}}; --lx: {{v.lx}}; --lw: {{v.lw}}; --shine: {{v.shine}}; --acc: {{t.accent}}; --glow: {{v.glow}}; --flatHover: {{t.flatHover}}; --lcdEdgeLo: {{t.lcdEdgeLo}}; --lcdEdgeHi: {{t.lcdEdgeHi}}; --spd: {{v.spd}}; --rise: {{v.rise}}; --pwr: {{v.pwr}}; --pwg: {{v.pwg}}; --glare: {{v.glare}}; --pd: {{v.pd}}; --lift: {{t.lift}}; --liftHi: {{t.liftHi}}; --wLift: {{t.wLift}}; --wLiftHi: {{t.wLiftHi}}">
 
 <sc-if value="{{inApp}}" hint-placeholder-val="{{ true }}">
+<sc-if value="{{showSide}}" hint-placeholder-val="{{ true }}">
 <div class="sideWrap" style="position: relative; flex: 1 1 280px; max-width: 288px; height: 100%; min-width: 0">
 <span aria-hidden="true" class="lgSeam lgL pS"></span><span aria-hidden="true" class="lgSeam lgR pS"></span>
 <nav class="side noSb" ref="{{sideRef}}" aria-label="Main" style="height: 100%; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; box-sizing: border-box; background-color: {{t.side}}; color: {{t.sideInk}}; font-family: {{t.font}}; padding: 16px 16px 22px; display: flex; flex-direction: column; box-shadow: inset -1px 0 0 {{t.seamHi}}; --hi: {{t.sideHi}}; --lo: {{t.sideLo}}; --drop: {{t.sideDrop}}; --rowHover: {{t.sideHover}}; --lift: {{t.sideLift}}; --liftHi: {{t.sideLiftHi}}">
@@ -297,12 +298,13 @@ body{margin:0}
 </nav>
 <span class="scrl" aria-hidden="true"><span class="scrlT"></span></span>
 </div>
+</sc-if>
 
 <div class="mainWrap" style="position: relative; flex: 999 1 560px; min-width: 0; height: 100%">
 <span aria-hidden="true" class="lgSeam lgL pS"></span><span aria-hidden="true" class="lgSeam lgR pS"></span>
-<main class="main mainSc noSb" ref="{{mainRef}}" style="position: relative; width: 100%; height: 100%; overflow-y: auto; overflow-x: hidden; box-sizing: border-box; padding: 16px 112px {{mainPadB}}; display: flex; flex-direction: column; align-items: center; box-shadow: inset 1px 0 0 {{t.seamLo}}">
+<main class="main mainSc noSb" ref="{{mainRef}}" style="position: relative; width: 100%; height: 100%; overflow-y: auto; overflow-x: hidden; box-sizing: border-box; padding: 16px {{mainPadX}} {{mainPadB}}; display: flex; flex-direction: column; align-items: center; box-shadow: inset 1px 0 0 {{t.seamLo}}">
   <span aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 80px; height: 1px; background-color: {{t.seamLo}}; box-shadow: 0 1px 0 {{t.seamHi}}"></span>
-  <div class="col" style="width: 100%; max-width: 880px; display: flex; flex-direction: column">
+  <div class="col" style="width: 100%; max-width: {{colMax}}; display: flex; flex-direction: column">
 
 <!-- HOME -->
 <sc-if value="{{isHome}}" hint-placeholder-val="{{ false }}">
@@ -1115,7 +1117,7 @@ body{margin:0}
       <h1 style="margin: 0; font-family: {{t.head}}; font-weight: {{t.headW}}; font-size: {{h1Size}}; line-height: 1.05; letter-spacing: -0.03em">{{skb.title}}</h1>
       <p style="margin: 0; color: {{t.mute}}; max-width: 620px">A skill is a small control panel: instructions for the AI, and the fields people fill in. The preview on the right is the real thing, so you can try it as you build.</p>
     </header>
-    <div style="margin-top: 72px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: start">
+    <div style="margin-top: 72px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 64px; align-items: start">
       <div class="rv" style="--i: 1; display: grid; gap: 36px">
         <section style="display: grid; gap: 14px">
           <label style="display: grid; gap: 8px"><span style="font-family: {{t.mono}}; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: {{t.mute}}">Name</span><input value="{{skb.name}}" onChange="{{skb.onName}}" placeholder="For example, Physics summary maker" class="well" style="height: 48px; padding: 0 14px; border: 0; outline: 0; border-radius: {{t.rSmall}}; background-color: {{t.composer}}; font-family: inherit; color: inherit; font-size: 16px"></label>
@@ -2791,7 +2793,7 @@ class Component extends DCLogic {
       knurl: Array.from({ length: 24 }, (_, i) => i * 15),
       sections: [['home','Home'],['agents','Agents'],['skills','Skills'],['results','Results'],['workflows','Workflows'],['files','Files'],['groups','Groups']].map(([k, label]) => Object.assign(on(k === 'home' ? (scr === 'home') : (sec === k || (!sec && ((scr === 'library' && k === (libTab === 'skills' ? 'skills' : 'agents')) || ((scr === 'skill' || scr === 'skillNew') && k === 'skills') || scr === k)))), { label, d: k === 'home' ? 'M4 11l8-7 8 7v9h-5v-6H9v6H4z' : P[k], pick: () => (k === 'home' ? this.go('home', { view: 'chats', sec: '' }) : k === 'agents' || k === 'skills' ? this.go('library', { sec: k, libTab: k }) : this.go(k, { sec: k })) })),
       ss: { open: !!st.sOpen || scr === 'search', shut: !(st.sOpen || scr === 'search'), q: st.sq || '', sRef: this._sRef || (this._sRef = (el) => { if (el && !el._f) { el._f = 1; setTimeout(() => { try { el.focus(); } catch (e) {} }, 30); } }), openIt: () => this.setState({ sOpen: true }), close: () => (scr === 'search' ? this.go('home', { view: 'chats', sec: '', sOpen: false, sq: '' }) : this.setState({ sOpen: false, sq: '' })), onQ: (e) => { const v = e.target.value; if ((this.state || {}).scr !== 'search') this.go('search', { sec: 'search', sq: v, sOpen: true }); else this.setState({ sq: v }); }, key: (e) => { if (e.key === 'Escape') { this.setState({ sOpen: false, sq: '' }); } } },
-      mainPadB: scr === 'chat' ? '0px' : '112px', skb: sb, snp, rp, pk, attV, cfRef: this._cfRef || (this._cfRef = (el) => { if (!el || el._esc) return; el._esc = 1; el.addEventListener('keydown', (e) => { if (e.key === 'Escape') this.setState({ cf: null }); }); const b = el.querySelector('[data-close]'); if (b) setTimeout(() => b.focus({ preventScroll: true }), 60); }), addFolder, homeRes: RES.slice(0, 3).map((r, i) => ({ i: i + 7, title: r[0], type: TYPE[r[1]], tc: TC[r[1]], tcd: TCD[r[1]], meta: r[2], d: r[3], pick: r[4] })), goResults: () => this.go('results', { sec: 'results' }),
+      mainPadB: scr === 'chat' ? '0px' : '112px', showSide: scr !== 'skillNew', mainPadX: scr === 'skillNew' ? '64px' : '112px', colMax: scr === 'skillNew' ? '1360px' : '880px', skb: sb, snp, rp, pk, attV, cfRef: this._cfRef || (this._cfRef = (el) => { if (!el || el._esc) return; el._esc = 1; el.addEventListener('keydown', (e) => { if (e.key === 'Escape') this.setState({ cf: null }); }); const b = el.querySelector('[data-close]'); if (b) setTimeout(() => b.focus({ preventScroll: true }), 60); }), addFolder, homeRes: RES.slice(0, 3).map((r, i) => ({ i: i + 7, title: r[0], type: TYPE[r[1]], tc: TC[r[1]], tcd: TCD[r[1]], meta: r[2], d: r[3], pick: r[4] })), goResults: () => this.go('results', { sec: 'results' }),
       classes: [ { name:'Biology 101 · group 2', agents:[ag('g2-weekly',3), ag('g2-tutor',4)].concat(st.newAg ? [ag('new-1',0)] : []) },
                  { name:'Biology 101 · group 3', agents:[ag('g3-weekly',3)] },
                  { name:'Genetics', agents:[ag('gen-problem',3)] } ],

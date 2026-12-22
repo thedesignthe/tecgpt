@@ -174,7 +174,7 @@ body{margin:0}
 @keyframes tvOff{0%{transform:none;filter:none;opacity:1}35%{transform:scale(1,.012);filter:brightness(3)}75%{transform:scale(.2,.008);filter:brightness(4);opacity:1}100%{transform:scale(0,.006);opacity:0}}
 .travel{position:absolute;z-index:40;pointer-events:none;overflow:hidden}
 .mscr{position:absolute;top:8px;bottom:8px;right:3px;width:10px;z-index:25;opacity:0;pointer-events:none;transition:opacity .5s ease .2s}
-.mscr.can{opacity:.6;pointer-events:auto}.mscr.can:hover,.mscr.on,.mscr.drag{opacity:1;transition:opacity .12s ease}
+.mscr.can{opacity:0;pointer-events:auto}.mscr.can:hover,.mscr.on,.mscr.drag{opacity:1;transition:opacity .12s ease}
 .mscrT{position:absolute;left:3px;top:0;width:4px;height:var(--th,60px);transform:translateY(var(--ty,0px));border-radius:4px;background-color:var(--sbT);box-shadow:0 0 0 1px var(--scrlG);transition:width .15s ease,left .15s ease,background-color .15s ease}
 .mscr:hover .mscrT,.mscr.drag .mscrT{left:2px;width:6px;background-color:var(--sbTh)}
 @media (prefers-reduced-motion: reduce){.sr *,.sr *::before,.sr *::after{animation:none!important;transition:none!important}}

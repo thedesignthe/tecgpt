@@ -186,7 +186,7 @@ body{margin:0}
 @keyframes tvOff{0%{transform:none;filter:none;opacity:1}35%{transform:scale(1,.012);filter:brightness(3)}75%{transform:scale(.2,.008);filter:brightness(4);opacity:1}100%{transform:scale(0,.006);opacity:0}}
 .travel{position:absolute;z-index:40;pointer-events:none;overflow:hidden}
 .mscr{position:absolute;top:8px;bottom:8px;right:3px;width:10px;z-index:25;opacity:0;pointer-events:none;transition:opacity .5s ease .2s}
-.mscr.can{opacity:.6;pointer-events:auto}.mscr.can:hover,.mscr.on,.mscr.drag{opacity:1;transition:opacity .12s ease}
+.mscr.can{opacity:0;pointer-events:auto}.mscr.can:hover,.mscr.on,.mscr.drag{opacity:1;transition:opacity .12s ease}
 .mscrT{position:absolute;left:3px;top:0;width:4px;height:var(--th,60px);transform:translateY(var(--ty,0px));border-radius:4px;background-color:var(--sbT);box-shadow:0 0 0 1px var(--scrlG);transition:width .15s ease,left .15s ease,background-color .15s ease}
 .mscr:hover .mscrT,.mscr.drag .mscrT{left:2px;width:6px;background-color:var(--sbTh)}
 @media (prefers-reduced-motion: reduce){.sr *,.sr *::before,.sr *::after{animation:none!important;transition:none!important}}
@@ -1366,11 +1366,11 @@ body{margin:0}
 
 <!-- AGENT CANVAS (edit) -->
 <sc-if value="{{isCanvas}}" hint-placeholder-val="{{ false }}">
-<div class="{{cv.cls}}" style="flex: 1 1 100%; min-width: 0; min-height: {{scrH}}; display: flex; flex-direction: column">
+<div class="{{cv.cls}}" style="flex: 1 1 100%; min-width: 0; height: 100%; display: flex; flex-direction: column">
   <div class="cvTop" style="position: relative; height: 80px; padding: 16px 32px; display: flex; align-items: center; gap: 16px">
     <span aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 80px; height: 1px; background-color: {{t.seamLo}}; box-shadow: 0 1px 0 {{t.seamHi}}"></span>
-    <button type="button" class="flat" onClick="{{goTutor}}" style="height: 40px; padding: 0 14px 0 10px; border: 0; border-radius: {{t.rSmall}}; background-color: {{t.compKey}}; display: flex; align-items: center; gap: 8px; font-size: 14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg>Biology 101 tutor</button>
-    <span class="well" style="font-family: {{t.mono}}; font-size: 11px; line-height: 1; letter-spacing: .08em; text-transform: uppercase; padding: 6px 10px; border-radius: {{t.rSmall}}; background-color: {{t.well}}; color: {{t.wellInk}}">Editing · draft saved</span>
+    <button type="button" class="flat" onClick="{{cv.back}}" style="height: 40px; padding: 0 14px 0 10px; border: 0; border-radius: {{t.rSmall}}; background-color: {{t.compKey}}; display: flex; align-items: center; gap: 8px; font-size: 14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg>{{cv.backLabel}}</button>
+    <span class="well" style="font-family: {{t.mono}}; font-size: 11px; line-height: 1; letter-spacing: .08em; text-transform: uppercase; padding: 6px 10px; border-radius: {{t.rSmall}}; background-color: {{t.well}}; color: {{t.wellInk}}">{{cv.tagTop}}</span>
     <span style="flex: 1"></span>
     <span id="flowL" style="font-family: {{t.mono}}; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: {{t.mute}}">Flow</span>
     <button type="button" class="tog well" onClick="{{cv.toggleFlow}}" aria-labelledby="flowL" aria-pressed="{{cv.flowP}}" style="position: relative; width: 84px; height: 48px; border: 0; border-radius: {{t.r}}; background-color: {{t.sideWell}}; cursor: pointer; padding: 0">
@@ -1379,7 +1379,7 @@ body{margin:0}
       <span aria-hidden="true" style="position: absolute; top: 15px; left: 52px; display: grid; color: {{cv.pauseInk}}; pointer-events: none"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M8 5h3v14H8zM14 5h3v14h-3z"></path></svg></span>
     </button>
     <button type="button" class="k" onClick="{{goChatTry}}" style="height: 48px; padding: 0 20px 2px; border: 0; border-radius: {{t.r}}; background-color: {{t.key}}; font-weight: {{t.keyW}}; font-size: 14px">Try it</button>
-    <button type="button" class="k acc" onClick="{{cvSave}}" style="height: 48px; padding: 0 22px 2px; border: 0; border-radius: {{t.rSmall}}; background-color: {{t.accent}}; color: {{t.accentInk}}; font-weight: 500; font-size: 14px">Save</button>
+    <button type="button" class="k acc" onClick="{{cv.save}}" style="height: 48px; padding: 0 22px 2px; border: 0; border-radius: {{t.rSmall}}; background-color: {{t.accent}}; color: {{t.accentInk}}; font-weight: 500; font-size: 14px">{{cv.saveLabel}}</button>
   </div>
 
   <div style="flex: 1; display: flex; min-height: 0">
@@ -1399,7 +1399,7 @@ body{margin:0}
         </svg>
 
         <sc-for list="{{cv.regions}}" as="rg" hint-placeholder-count="4">
-          <section class="flush" aria-label="{{rg.label}}" style="position: absolute; left: {{rg.x}}; top: {{rg.y}}; width: {{rg.w}}; border-radius: 12px; padding: 16px; display: grid; grid-template-columns: {{rg.cols}}; gap: 8px; background-color: {{t.bg}}">
+          <section class="flush" aria-label="{{rg.label}}" style="position: absolute; left: {{rg.x}}; top: {{rg.y}}; width: {{rg.w}}; border-radius: 12px; padding: 16px; display: grid; grid-template-columns: {{rg.cols}}; gap: 8px; background-color: {{t.bg}}; box-shadow: {{rg.hot}}; transition: box-shadow .3s ease">
             <div style="grid-column: 1 / -1; height: 20px; margin-bottom: 4px; display: flex; align-items: center; justify-content: space-between; font-family: {{t.mono}}; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: {{t.mute}}"><span>{{rg.label}}</span><span>{{rg.count}}</span></div>
             <sc-for list="{{rg.items}}" as="it" hint-placeholder-count="2">
               <div class="{{it.rv}}" style="--i: 0; display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0">
@@ -1410,7 +1410,7 @@ body{margin:0}
                 </button>
               </div>
             </sc-for>
-            <button type="button" class="flat" style="grid-column: 1 / -1; height: 44px; padding: 0 12px; border: 0; border-radius: 8px; background-color: {{t.compKey}}; display: flex; align-items: center; gap: 10px; font-size: 14px; color: {{t.mute}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>{{rg.add}}</button>
+            <button type="button" class="flat" onClick="{{rg.addGo}}" style="grid-column: 1 / -1; height: 44px; padding: 0 12px; border: 0; border-radius: 8px; background-color: {{t.compKey}}; display: flex; align-items: center; gap: 10px; font-size: 14px; color: {{t.mute}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>{{rg.add}}</button>
           </section>
         </sc-for>
 
@@ -1418,21 +1418,22 @@ body{margin:0}
           <span aria-hidden="true" class="flush glare pwg {{cv.tileCls}}" style="position: relative; width: 96px; height: 96px; border-radius: 16px; display: block; background-color: {{t.lcdBg}}">
             <sc-if value="{{cv.img}}" hint-placeholder-val="{{ true }}"><img class="pwr" src="/_blob/09bc2574a6d921f6111bed61d6f4002f" alt="" style="width: 100%; height: 100%; border-radius: inherit; object-fit: cover; display: block"></sc-if>
             <sc-if value="{{cv.wire}}" hint-placeholder-val="{{ false }}"><canvas class="pwr" ref="{{wireRef}}" data-k="bloom" data-f="5" data-s="96" style="width: 96px; height: 96px; display: block; border-radius: inherit"></canvas></sc-if>
+            <sc-if value="{{cv.blank}}" hint-placeholder-val="{{ false }}"><span style="position: absolute; inset: 0; display: grid; place-items: center; color: {{t.lcdMute}}"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></span></sc-if>
             <span class="ring" style="position: absolute; inset: -1px; border-radius: 17px; box-shadow: 0 0 0 1px rgba(242,194,48,.8), 0 0 14px rgba(242,194,48,.35); animation-name: {{cv.ring}}"></span>
           </span>
           <span style="display: grid; justify-items: center; gap: 2px; text-align: center">
-            <span style="font-weight: {{t.titleW}}">Biology 101 tutor</span>
+            <span style="font-weight: {{t.titleW}}">{{cv.title}}</span>
             <span style="font-family: {{t.mono}}; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: {{t.mute}}">Agent</span>
           </span>
         </div>
       </div>
     </div>
 
-    <aside aria-label="Guide" style="position: relative; width: 384px; flex: none; padding: 40px 32px 96px; display: flex; flex-direction: column; gap: 64px; box-shadow: inset 1px 0 0 {{t.seamLo}}, inset 2px 0 0 {{t.seamHi}}">
+    <aside aria-label="Guide" class="mainSc" style="position: relative; width: 384px; flex: none; overflow-y: auto; box-sizing: border-box; padding: 40px 32px 40px; display: flex; flex-direction: column; gap: 64px; box-shadow: inset 1px 0 0 {{t.seamLo}}, inset 2px 0 0 {{t.seamHi}}">
       <ol style="margin: 0; padding: 0; list-style: none; display: grid">
         <sc-for list="{{cv.steps}}" as="sp" hint-placeholder-count="6">
           <li>
-            <button type="button" class="row sb {{sp.cls}}" aria-current="{{sp.current}}" style="height: 40px; padding: 0 10px; border-radius: {{t.rSmall}}; background-color: {{sp.bg}}; display: flex; align-items: center; gap: 12px; font-family: {{t.mono}}; font-size: 12px; letter-spacing: .04em">
+            <button type="button" class="row sb {{sp.cls}}" onClick="{{sp.go}}" aria-current="{{sp.current}}" style="height: 40px; padding: 0 10px; border-radius: {{t.rSmall}}; background-color: {{sp.bg}}; display: flex; align-items: center; gap: 12px; font-family: {{t.mono}}; font-size: 12px; letter-spacing: .04em">
               <span aria-hidden="true" style="width: 6px; height: 6px; border-radius: 1.5px; background-color: {{sp.led}}; box-shadow: {{sp.glow}}"></span>
               <span style="flex: 1; color: {{sp.ink}}">{{sp.label}}</span>
               <span style="color: {{t.mute}}">{{sp.state}}</span>
@@ -1441,26 +1442,39 @@ body{margin:0}
         </sc-for>
       </ol>
 
-      <div class="rv" style="--i: 1; display: grid; gap: 20px">
-        <span style="font-family: {{t.mono}}; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: {{t.mute}}">Step 3 of 7 · Can do</span>
-        <h2 style="margin: 0; font-family: {{t.head}}; font-weight: {{t.headW}}; font-size: 24px; line-height: 1.25; letter-spacing: -0.01em">What else should it be able to do?</h2>
-        <p style="margin: 0; color: {{t.mute}}; font-size: 14px">Pick skills you can use. It only uses them when they help with what a student asks.</p>
-        <div style="display: grid; gap: 16px; margin-top: 8px">
-          <sc-for list="{{cv.sugg}}" as="sg" hint-placeholder-count="2">
-            <div class="flush" style="border-radius: 10px; padding: 14px; display: flex; gap: 14px; align-items: center">
-              <span aria-hidden="true" class="flush glare glowW" style="width: 36px; height: 36px; flex: none; border-radius: 8px; background-color: {{t.lcdBg}}; display: grid; place-items: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="{{t.lcdInk}}" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" style="filter: {{t.lcdGlow}}"><path d="{{sg.d}}"></path></svg></span>
+      <div style="display: grid; gap: 20px">
+        <span style="font-family: {{t.mono}}; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: {{t.mute}}">{{cv.stepTag}}</span>
+        <h2 style="margin: 0; font-family: {{t.head}}; font-weight: {{t.headW}}; font-size: 24px; line-height: 1.25; letter-spacing: -0.01em">{{cv.qH}}</h2>
+        <p style="margin: 0; color: {{t.mute}}; font-size: 14px">{{cv.qP}}</p>
+        <sc-if value="{{cv.isName}}" hint-placeholder-val="{{ false }}">
+          <div style="display: grid; gap: 10px">
+            <label for="agName" style="font-family: {{t.mono}}; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: {{t.mute}}">Name</label>
+            <input id="agName" class="well" value="{{cv.name}}" onChange="{{cv.onName}}" placeholder="For example, Biology 101 tutor" autocomplete="off" style="height: 46px; padding: 0 14px; border: 0; outline: 0; border-radius: {{t.rSmall}}; background-color: {{t.composer}}; font-family: inherit; font-size: 15px; color: inherit">
+            <sc-if value="{{cv.showSugg}}" hint-placeholder-val="{{ false }}"><button type="button" class="flat" onClick="{{cv.useSugg}}" style="justify-self: start; height: 32px; padding: 0 12px; border: 0; border-radius: {{t.rSmall}}; background-color: {{t.chip}}; font-size: 13px">Use “{{cv.nameSugg}}”</button></sc-if>
+          </div>
+        </sc-if>
+        <div style="display: grid; gap: 12px; margin-top: 4px">
+          <sc-for list="{{cv.sugg}}" as="sg" hint-placeholder-count="3">
+            <div class="flush" style="border-radius: 10px; padding: 12px 12px 12px 14px; display: flex; gap: 14px; align-items: center">
+              <span aria-hidden="true" class="flush glare glowW" style="width: 36px; height: 36px; flex: none; border-radius: 8px; background-color: {{t.lcdBg}}; display: grid; place-items: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="{{t.lcdInk}}" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="{{sg.d}}"></path></svg></span>
               <span style="flex: 1; min-width: 0; display: grid; gap: 2px"><span style="font-weight: {{t.titleW}}; font-size: 14.5px">{{sg.name}}</span><span style="font-size: 12.5px; color: {{t.mute}}">{{sg.desc}}</span></span>
-              <button type="button" class="flat" onClick="{{sg.add}}" disabled="{{sg.isAdded}}" aria-label="{{sg.aria}}" style="height: 36px; padding: 0 12px; border: 0; border-radius: {{t.rSmall}}; background-color: {{t.compKey}}; font-size: 13px; color: {{sg.ink}}; display: flex; align-items: center; gap: 6px">{{sg.btn}}</button>
+              <button type="button" class="flat" onClick="{{sg.add}}" aria-label="{{sg.aria}}" aria-pressed="{{sg.mark}}" style="height: 36px; flex: none; padding: 0 12px; border: 0; border-radius: {{t.rSmall}}; background-color: {{t.compKey}}; font-size: 13px; color: {{sg.ink}}; display: flex; align-items: center; gap: 6px"><sc-if value="{{sg.mark}}" hint-placeholder-val="{{ false }}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></sc-if>{{sg.btn}}</button>
             </div>
           </sc-for>
         </div>
-        <button type="button" class="flat" style="justify-self: start; height: 40px; padding: 0 14px; border: 0; border-radius: {{t.rSmall}}; background-color: {{t.compKey}}; font-size: 14px">Browse all skills</button>
+        <sc-if value="{{cv.isLast}}" hint-placeholder-val="{{ false }}">
+          <div class="well" style="margin-top: 8px; padding: 18px 18px 20px; border-radius: 12px; background-color: {{t.composer}}; display: grid; gap: 10px">
+            <span style="font-family: {{t.mono}}; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: {{t.mute}}">What it does, in one sentence</span>
+            <p style="margin: 0; font-size: 15px; line-height: 1.6"><sc-for list="{{cv.sum}}" as="sm" hint-placeholder-count="5"><sc-if value="{{sm.isText}}" hint-placeholder-val="{{ true }}">{{sm.text}}</sc-if><sc-if value="{{sm.isLink}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{sm.go}}" style="display: inline; padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; text-decoration: underline; text-decoration-color: {{t.led}}; text-decoration-thickness: 1.5px; text-underline-offset: 3px">{{sm.text}}</button></sc-if></sc-for></p>
+            <span style="font-size: 12.5px; color: {{t.mute}}">Click an underlined part to change it.</span>
+          </div>
+        </sc-if>
       </div>
 
       <div style="margin-top: auto; display: grid">
         <div style="display: flex; gap: 10px; justify-content: flex-end">
-          <button type="button" class="k" style="height: 46px; padding: 0 20px 2px; border: 0; border-radius: {{t.r}}; background-color: {{t.key}}; font-weight: {{t.keyW}}; font-size: 14px">Back</button>
-          <button type="button" class="k" style="height: 46px; padding: 0 20px 2px; border: 0; border-radius: {{t.r}}; background-color: {{t.key}}; font-weight: {{t.keyW}}; font-size: 14px">Next</button>
+          <button type="button" class="k" onClick="{{cv.backStep}}" disabled="{{cv.noBack}}" style="height: 46px; padding: 0 20px 2px; border: 0; border-radius: {{t.r}}; background-color: {{t.key}}; font-weight: {{t.keyW}}; font-size: 14px; opacity: {{cv.backOp}}">Back</button>
+          <button type="button" class="k {{cv.nextCls}}" onClick="{{cv.next}}" style="height: 46px; padding: 0 20px 2px; border: 0; border-radius: {{t.r}}; background-color: {{cv.nextBg}}; color: {{cv.nextInk}}; font-weight: {{t.keyW}}; font-size: 14px">{{cv.nextLabel}}</button>
         </div>
       </div>
     </aside>
@@ -1914,6 +1928,7 @@ class Component extends DCLogic {
     const inPlace = (scr === 'agent' || (scr === 'chat' && !st.fresh)) && !sec;
     const ag = (id, count) => { const o = inPlace && sel === id; return Object.assign(on(o), { name: AG[id][0], count: String(count).padStart(2, '0'), pick: () => this.go('agent', { sel: id, view: 'classes' }),
       weight: o ? t.titleW : t.bodyW, led: o ? t.led : 'transparent', glow: o ? '0 0 8px ' + t.led : 'none', countInk: o ? t.sideInk : t.sideMute, ledCls: o ? 'ledOn' : '' }); };
+    if (st.newAg) AG['new-1'] = [st.newAg.name, 'Biology 101 · group 2', st.newAg.desc];
     const ca = AG[sel] || AG['g2-tutor'];
     const isBio = /^Biology/.test(ca[1]);
     const cur = { name: ca[0], cls: ca[1], desc: ca[2], ini: ca[0][0], ph: 'Start a new chat with ' + ca[0], photo: !wireP && isBio, wire: wireP, wk: WK[sel] || 'bloom', wf: sel === 'g2-tutor' ? '5' : '1', noPhoto: !wireP && !isBio, tileCls: !wireP && isBio ? 'glow' : 'glowW', tileBg: t.lcdBg };
@@ -1983,34 +1998,77 @@ class Component extends DCLogic {
       { name: 'Weekly review helper', kind: 'Agent · Biology 101', photo: false, wire: wireP, wk: 'rings', wf: '1', glyph: !wireP, glow: 'glowW', d: 'M4 6h16v14H4zM4 10h16M9 3v5M15 3v5', pick: () => this.go('agent', { sel: 'g2-weekly', view: 'classes' }) },
       { name: 'Rubric builder', kind: 'Skill · shared with you', photo: false, wire: false, glyph: true, glow: 'glowW', d: 'M5 5h14v14H5zM5 10h14M5 15h14M10 5v14', pick: () => {} } ].map((s, i) => Object.assign(s, { i: i + 2 }));
 
-    // canvas
-    const added = !!st.added, flowOn = st.flow !== false;
-    const D = { file: 'M6 3h9l4 4v14H6zM14 3v5h5', skill: 'M13 3L5 14h6l-1 7 8-11h-6z', out: 'M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h6', send: 'M4 6h16v12H4zM4 7l8 6 8-6' };
-    const it = (name, d, tag, ifn, isNew) => ({ name, d, tag, ifn: ifn ? 'ifn' : '', rv: isNew ? 'rv' : '' });
+    // canvas: one draft, seven steps; new agents start blank
+    const flowOn = st.flow !== false;
+    const D = { file: 'M6 3h9l4 4v14H6zM14 3v5h5', skill: 'M13 3L5 14h6l-1 7 8-11h-6z', out: 'M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h6', send: 'M4 6h16v12H4zM4 7l8 6 8-6', who: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21v-1a6 6 0 0 1 12 0v1M16 3.5a4 4 0 0 1 0 7.5M22 21v-1a6 6 0 0 0-4-5.6', tag: 'M4 4h8l8 8-8 8-8-8z' };
+    const CAT = {
+      knows: [['guide', 'Course guide', 'PDF', 'Syllabus, dates and grading.'], ['slides', 'Week 6 slides', 'PDF', 'Cellular respiration, 38 slides.'], ['manual', 'Lab manual', 'PDF', 'Procedures for labs 1 to 6.'], ['reading', 'Reading list', 'DOC', 'Chapters and articles for the term.']],
+      can: [['sum', 'Summarise readings', '', 'Turns a reading into a short summary.'], ['explain', 'Explain step by step', '', 'Breaks a hard idea into small steps.'], ['quiz', 'Quiz maker', 'If needed', 'Makes practice quizzes. Made by you.'], ['cards', 'Flashcards', 'If needed', 'Turns a reading into flashcards. Published by Tec.']],
+      leads: [['lab', 'Lab report checker', '', 'Checks lab reports against the rubric.'], ['coach', 'Reading coach', '', 'Helps students plan their reading.']],
+      makes: [['sums', 'Summaries', '', 'Short summaries of readings and slides.'], ['quizzes', 'Practice quizzes', '', 'Five to ten questions, with answers.'], ['cardsets', 'Flashcard sets', '', 'Cards students can study from.']],
+      sends: [['group', 'Group 2 class', '', 'Posts to the class space in TECgpt.'], ['me', 'Only me', '', 'Keeps results in your Results.'], ['email', 'Weekly email to me', '', 'A Monday digest of what it made.']] };
+    const PURP = [['tutor', 'Tutor for a class', 'Answers questions about the course'], ['grade', 'Grading helper', 'Checks student work against a rubric'], ['weekly', 'Weekly summaries', 'Builds a weekly review of the class']];
+    const WHO = [['me', 'Only me', 'Nobody else sees it.'], ['class', 'My class', 'Biology 101 · group 2 can use it.'], ['people', 'People I choose', 'Share it with people or groups.'], ['tec', 'Everyone at Tec', 'After a review by the TECgpt team.']];
+    const EDIT_D = { mode: 'edit', step: 2, name: 'Biology 101 tutor', purpose: 'tutor', knows: ['guide', 'slides', 'manual'], can: ['sum', 'explain'], leads: ['lab', 'coach'], makes: ['sums'], sends: ['group'], who: 'class' };
+    const dr = st.cvd || EDIT_D, isNewA = dr.mode === 'new', stp = dr.step || 0;
+    const setD = (patch) => { const cur0 = (this.state || {}).cvd || EDIT_D; this.setState({ cvd: Object.assign({}, cur0, patch) }); };
+    const flash = (key) => { this.setState({ cvLast: null }); this.later(() => this.setState({ cvLast: key }), 30); };
+    const toggle = (field, id) => () => { const cur0 = (this.state || {}).cvd || EDIT_D; const has = (cur0[field] || []).includes(id); setD({ [field]: has ? cur0[field].filter((x) => x !== id) : (cur0[field] || []).concat(id) }); if (!has) flash(field + ':' + id); };
+    const pick = (field) => CAT[field].filter((x) => (dr[field] || []).includes(x[0]));
+    const icon = (field) => field === 'knows' ? D.file : field === 'can' ? D.skill : field === 'leads' ? P.agents : field === 'makes' ? D.out : D.send;
+    const it = (field, x, last) => ({ name: x[1], d: icon(field), tag: x[2], ifn: x[2] === 'If needed' ? 'ifn' : '', rv: last === field + ':' + x[0] ? 'rv' : '' });
     const C1 = 'minmax(0, 1fr)';
-    const regions = [
-      { label: 'Knows', x: '24px', y: '120px', w: '232px', cols: C1, add: 'Add files', items: [it('Course guide', D.file, 'PDF'), it('Week 6 slides', D.file, 'PDF'), it('Lab manual', D.file, 'PDF')] },
-      { label: 'Can do', x: '480px', y: '32px', w: '232px', cols: C1, add: 'Add a skill', items: [it('Summarise readings', D.skill, ''), it('Explain step by step', D.skill, '')].concat(added ? [it('Quiz maker', D.skill, 'If needed', true, true)] : []) },
-      { label: 'Makes', x: '480px', y: '328px', w: '232px', cols: C1, add: 'Add a result', items: [it('Summaries', D.out, '')].concat(added ? [it('Practice quizzes', D.out, '', false, true)] : []) },
-      { label: 'Sends to', x: '760px', y: '200px', w: '248px', cols: C1, add: 'Add', items: [it('Group 2 class', D.send, '')] },
-      { label: 'Leads', x: '140px', y: '552px', w: '440px', cols: C1 + ' ' + C1, add: 'Add an agent', items: [it('Lab report checker', P.agents, ''), it('Reading coach', P.agents, '')] } ].map((r) => Object.assign(r, { count: String(r.items.length).padStart(2, '0') }));
-    const L0 = [
-      ['M256 190 C 284 190, 284 244, 312 244', 'none', false], ['M256 242 C 284 242, 284 256, 312 256', 'none', false], ['M256 294 C 284 294, 284 268, 312 268', 'none', false],
-      ['M408 240 C 444 240, 444 102, 480 102', 'none', true], ['M408 250 C 444 250, 444 154, 480 154', 'none', true],
-      ['M408 270 C 444 270, 444 398, 480 398', 'none', false], ['M712 398 C 736 398, 736 270, 760 270', 'none', false],
-      ['M352 364 C 352 470, 256 520, 256 600', 'none', true], ['M368 364 C 368 470, 464 520, 464 600', 'none', true] ].concat(added ? [
-      ['M408 260 C 444 260, 444 206, 480 206', '4 4', true], ['M408 280 C 444 280, 444 450, 480 450', 'none', false], ['M712 450 C 736 450, 736 278, 760 278', 'none', false] ] : []);
+    const REG = [['knows', 'Knows', '24px', '120px', '232px', C1, 'Add files', 1], ['can', 'Can do', '480px', '32px', '232px', C1, 'Add a skill', 2], ['makes', 'Makes', '480px', '328px', '232px', C1, 'Add a result', 4], ['sends', 'Sends to', '760px', '200px', '248px', C1, 'Add', 5], ['leads', 'Leads', '140px', '552px', '440px', C1 + ' ' + C1, 'Add an agent', 3]];
+    const regions = REG.map(([f, label, x, y, w, cols, add, sI]) => { const items = pick(f).map((q0) => it(f, q0, st.cvLast)); return { label, x, y, w, cols, add, items, count: String(items.length).padStart(2, '0'), addGo: () => setD({ step: sI }), hot: stp === sI ? '0 0 0 1px ' + t.led + ', 0 0 18px rgba(242,194,48,.18)' : 'none' }; });
+    const L0 = [];
+    const lineK = (k, d, dash, two) => L0.push([d, dash, two, k]);
+    pick('knows').forEach((x, i) => { const yi = 190 + 52 * i, ay = Math.min(244 + 12 * i, 270); lineK('knows:' + x[0], `M256 ${yi} C 284 ${yi}, 284 ${ay}, 312 ${ay}`, 'none', false); });
+    pick('can').forEach((x, i) => { const yi = 102 + 52 * i, ay = 240 + 10 * i; lineK('can:' + x[0], `M408 ${ay} C 444 ${ay}, 444 ${yi}, 480 ${yi}`, x[2] === 'If needed' ? '4 4' : 'none', true); });
+    pick('makes').forEach((x, i) => { const yi = 398 + 52 * i, ay = 270 + 8 * i; lineK('makes:' + x[0], `M408 ${ay} C 444 ${ay}, 444 ${yi}, 480 ${yi}`, 'none', false); });
+    const hasMk = pick('makes').length > 0;
+    pick('sends').forEach((x, i) => { const yi = 270 + 52 * i; lineK('sends:' + x[0], hasMk ? `M712 398 C 736 398, 736 ${yi}, 760 ${yi}` : `M408 290 C 600 290, 600 ${yi}, 760 ${yi}`, 'none', false); });
+    pick('leads').forEach((x, i) => { const X = 256 + 208 * (i % 2), sx = 352 + 16 * (i % 2); lineK('leads:' + x[0], `M${sx} 364 C ${sx} 470, ${X} 520, ${X} 600`, 'none', true); });
     const neg = (x) => '-' + ((x % 3.6) * spd).toFixed(2) + 's';
     const lines = L0.map(([d, dash, two], i) => ({ d, dash, two, dl: neg(i * 0.55), dl2: neg(i * 0.55 + 1.8) }));
-    const dl = (a) => (a * spd).toFixed(2) + 's, ' + ((a + 2.6) * spd).toFixed(2) + 's';
-    const newLines = [ { d: 'M408 260 C 444 260, 444 206, 480 206', delay: dl(0) }, { d: 'M408 280 C 444 280, 444 450, 480 450', delay: dl(0.35) }, { d: 'M712 450 C 736 450, 736 278, 760 278', delay: dl(0.7) } ];
-    const stepL = [['Name and purpose','Done'],['Knows','03'],['Can do', added ? '03' : '02'],['Leads','02'],['Makes',added ? '02' : '01'],['Sends to','01'],['Who can use it','Class']];
-    const cv = { added, drawNew: added && motion, img: !wireP, wire: wireP, tileCls: wireP ? 'glowW' : 'glow', cls: flowOn ? '' : 'paused', regions, lines, newLines, ring: added && motion ? 'ring' : 'none',
+    const freshL = L0.filter((l) => l[3] === st.cvLast);
+    const newLines = freshL.map((l) => ({ d: l[0], delay: '0s, ' + (2.6 * spd).toFixed(2) + 's' }));
+    const cnt = (f) => String((dr[f] || []).length).padStart(2, '0');
+    const purpO = PURP.find((x) => x[0] === dr.purpose), whoO = WHO.find((x) => x[0] === dr.who);
+    const stepL = [['Name and purpose', (dr.name || '').trim() && dr.purpose ? 'Done' : '—'], ['Knows', cnt('knows')], ['Can do', cnt('can')], ['Leads', cnt('leads')], ['Makes', cnt('makes')], ['Sends to', cnt('sends')], ['Who can use it', whoO ? whoO[1].replace('Everyone at Tec', 'Tec') : '—']];
+    const list = (a) => a.length < 2 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+    const lc = (x) => x.charAt(0).toLowerCase() + x.slice(1);
+    const nm = (dr.name || '').trim() || 'This agent';
+    const sum = [];
+    const S = (text, step) => sum.push({ text, isLink: step != null, isText: step == null, go: step != null ? () => setD({ step }) : () => {} });
+    S(nm, 0); S(' ' + (purpO ? lc(purpO[2]) : 'helps your class'));
+    if ((dr.knows || []).length) { S(', using the '); S(list(pick('knows').map((x) => lc(x[1]))), 1); }
+    S('. ');
+    if ((dr.can || []).length) { S('It can '); S(list(pick('can').map((x) => lc(x[1]))), 2); S('. '); }
+    if ((dr.leads || []).length) { S('It hands work to the '); S(list(pick('leads').map((x) => lc(x[1]))), 3); S('. '); }
+    if ((dr.makes || []).length) { S('It makes '); S(list(pick('makes').map((x) => lc(x[1]))), 4); if ((dr.sends || []).length) { S(' and sends them to '); S(list(pick('sends').map((x) => x[1].replace('Only me', 'you').replace('Weekly email to me', 'your inbox every week'))), 5); } S('. '); }
+    S(whoO ? (whoO[0] === 'me' ? 'Only you can use it.' : whoO[0] === 'class' ? 'Your class can use it.' : whoO[0] === 'people' ? 'People you choose can use it.' : 'Everyone at Tec can use it, after review.') : 'Choose who can use it.', 6);
+    const opt = (field, x) => { const onX = (dr[field] || []).includes(x[0]); return { name: x[1], desc: x[3], d: icon(field), btn: onX ? 'Added' : 'Add', aria: (onX ? 'Remove ' : 'Add ') + x[1], ink: onX ? t.mute : t.ink, mark: onX, add: toggle(field, x[0]) }; };
+    const one = (field, arr, d) => arr.map((x) => { const onX = dr[field] === x[0]; return { name: x[1], desc: x[2], d, btn: onX ? 'Chosen' : 'Choose', aria: 'Choose ' + x[1], ink: onX ? t.mute : t.ink, mark: onX, add: () => setD({ [field]: x[0] }) }; });
+    const Q = [
+      ['Name and purpose', 'What is it for?', 'Give it a name people will recognise, then pick what it mostly does.', one('purpose', PURP, D.tag)],
+      ['Knows', 'What should it know?', 'Files it reads before answering. Only you can open them, even when others use the agent.', CAT.knows.map((x) => opt('knows', x))],
+      ['Can do', 'What should it be able to do?', 'Skills it can use. Dashed lines mean it uses them only when they help.', CAT.can.map((x) => opt('can', x))],
+      ['Leads', 'Should it hand work to other agents?', 'Optional. Skip this if it works alone.', CAT.leads.map((x) => opt('leads', x))],
+      ['Makes', 'What does it make?', 'Results it produces. You find them in Results.', CAT.makes.map((x) => opt('makes', x))],
+      ['Sends to', 'Where should results go?', 'Pick one or more places.', CAT.sends.map((x) => opt('sends', x))],
+      ['Who can use it', 'Who can use it?', 'Sharing gives access to results only, never to its files or connections.', one('who', WHO, D.who)] ];
+    const qq = Q[stp];
+    const createAgent = () => { const d0 = (this.state || {}).cvd || EDIT_D; if (d0.mode !== 'new') return this.go('agent', { sel: 'g2-tutor', view: 'classes', cf: { kind: 'saved' } }); const nm0 = (d0.name || '').trim() || 'New agent'; const p0 = PURP.find((x) => x[0] === d0.purpose); this.go('agent', { sel: 'new-1', view: 'classes', newAg: { name: nm0, desc: (p0 ? p0[2] : 'Helps your class') + '.' }, cf: { kind: 'created', name: nm0 } }); };
+    const named = !!(dr.name || '').trim();
+    const cv = { drawNew: newLines.length > 0 && motion, img: !wireP && !isNewA, wire: wireP && !(isNewA && !named), blank: isNewA && !named, tileCls: wireP ? 'glowW' : 'glow', cls: flowOn ? '' : 'paused', regions, lines, newLines, ring: freshL.length && motion ? 'ring' : 'none',
       flowP: flowOn ? 'true' : 'false', capLeft: flowOn ? '5px' : '43px', playInk: flowOn ? t.ink : t.mute, pauseInk: flowOn ? t.mute : t.ink,
-      toggleFlow: () => this.setState({ flow: !flowOn }),
-      steps: stepL.map(([label, state], i) => { const c = i === 2; return { label, state, cls: c ? 'pressed' : '', bg: c ? t.sideSel : 'transparent', current: c ? 'step' : 'false', led: c ? t.led : i < 2 ? 'rgba(237,237,234,.55)' : 'rgba(237,237,234,.15)', glow: c ? '0 0 6px ' + t.led : 'none', ink: c ? t.ink : t.mute }; }),
-      sugg: [ { name: 'Quiz maker', desc: 'Makes practice quizzes from a topic. Made by you.', d: D.skill, isAdded: added, btn: added ? 'Added' : 'Add', aria: added ? 'Quiz maker added' : 'Add Quiz maker', ink: added ? t.mute : t.ink, add: () => { if (!(this.state || {}).added) this.setState({ added: true }); } },
-              { name: 'Flashcards', desc: 'Turns a reading into flashcards. Published by Tec.', d: 'M4 7h12v12H4zM8 3h12v12', isAdded: false, btn: 'Add', aria: 'Add Flashcards', ink: t.ink, add: () => {} } ] };
+      toggleFlow: () => this.setState({ flow: !flowOn }), title: named ? dr.name.trim() : 'New agent', tagTop: isNewA ? 'New agent · draft' : 'Editing · draft saved',
+      backLabel: isNewA ? 'Agents' : 'Biology 101 tutor', back: isNewA ? () => this.go('library', { sec: 'agents', libTab: 'agents' }) : () => this.go('agent', { sel: 'g2-tutor', view: 'classes' }),
+      saveLabel: isNewA ? 'Create agent' : 'Save', save: createAgent,
+      steps: stepL.map(([label, state], i) => { const c = i === stp; return { label, state, cls: c ? 'pressed' : '', bg: c ? t.sideSel : 'transparent', current: c ? 'step' : 'false', led: c ? t.led : i < stp ? (theme === 'aluminium' ? 'rgba(29,29,31,.55)' : 'rgba(237,237,234,.55)') : (theme === 'aluminium' ? 'rgba(29,29,31,.18)' : 'rgba(237,237,234,.15)'), glow: c ? '0 0 6px ' + t.led : 'none', ink: c ? t.ink : t.mute, go: () => setD({ step: i }) }; }),
+      stepTag: 'Step ' + (stp + 1) + ' of 7 · ' + qq[0], qH: qq[1], qP: qq[2], sugg: qq[3], isName: stp === 0, isLast: stp === 6,
+      name: dr.name || '', onName: (e) => setD({ name: e.target.value }), nameSugg: 'Biology 101 tutor', useSugg: () => setD({ name: 'Biology 101 tutor' }), showSugg: isNewA && !named,
+      sum, noBack: stp === 0, backStep: () => setD({ step: Math.max(0, stp - 1) }), next: () => (stp === 6 ? createAgent() : setD({ step: stp + 1 })), nextLabel: stp === 6 ? (isNewA ? 'Create agent' : 'Save changes') : 'Next', nextCls: stp === 6 ? 'acc' : '', nextBg: stp === 6 ? t.accent : t.key, nextInk: stp === 6 ? t.accentInk : t.ink, backOp: stp > 0 ? '1' : '.4' };
 
     const TCD = { text: '#8FB4DC', image: '#86C8A4', video: '#E0A07E', mixed: '#C3A8DE' };
     const TC = theme === 'aluminium' ? { text: '#3D6C9E', image: '#2E7F58', video: '#A9552F', mixed: '#77529F' } : { text: '#8FB4DC', image: '#86C8A4', video: '#E0A07E', mixed: '#C3A8DE' };
@@ -2073,7 +2131,7 @@ class Component extends DCLogic {
       showA: !isSk, showS: isSk, title: isSk ? 'Skills' : 'Agents',
       desc: isSk ? 'Skills do one task each: you can run them alone or give them to an agent.' : 'Agents hold a conversation and can use skills and other agents.',
       ph: isSk ? 'Search skills by name or who made them' : 'Search agents by name, class or who made them',
-      newLabel: isSk ? 'New skill' : 'New agent', newGo: isSk ? () => this.go('skillNew', { sec: 'skills' }) : () => this.go('canvas'),
+      newLabel: isSk ? 'New skill' : 'New agent', newGo: isSk ? () => this.go('skillNew', { sec: 'skills' }) : () => this.go('canvas', { cvd: { mode: 'new', step: 0, name: '', purpose: '', knows: [], can: [], leads: [], makes: [], sends: [], who: '' }, cvLast: null }),
       types: [['all', 'All'], ['text', 'Text'], ['image', 'Image'], ['video', 'Video'], ['mixed', 'Mixed']].map(chip(tyF, (v) => this.setState({ ty: v }))),
       status: (isSk ? libSkills.length + ' skills' : libAgents.length + ' agents') + (q ? ' match' : '') };
     Object.assign(lib, { showTabs: !isSk, showSearch: isSk || agTab !== 'personal', searchTop: isSk ? '136px' : '40px', showA: !isSk && agTab !== 'personal', showPersonal: !isSk && agTab === 'personal',
@@ -2104,7 +2162,7 @@ class Component extends DCLogic {
       'gen-problem': [['Problem sets 1–4', '4 PDFs', '36 pages', 'Sep 2', 88], ['Genetics textbook, ch. 1–5', 'PDF', '140 pages', 'Aug 20', 53]] };
     const kn = KN[sel] || KN['g2-tutor'], gen = sel === 'gen-problem';
     const know = { chips: kn.map(([name, type]) => ({ name, type, pick: () => this.go('files', { sec: 'files' }) })), upto: gen ? 'Up to unit 4 of 8' : 'Up to week 06 of 16', pct: gen ? '50%' : '37.5%',
-      rows: kn.map(([name, type, size, added, used]) => ({ name, type, size, added, used: used + ' answers' })), edit: () => this.go('canvas') };
+      rows: kn.map(([name, type, size, added, used]) => ({ name, type, size, added, used: used + ' answers' })), edit: () => this.go('canvas', { cvd: null, cvLast: null }) };
 
     const cfS = st.cf;
     let cf = { on: false, c: t.ink, title: '', tag: '', text: '', hasMc: false, mc: [], a1: '', go1: () => {}, hasA2: false, a2: '', go2: () => {} };
@@ -2114,7 +2172,9 @@ class Component extends DCLogic {
     else if (cfS && cfS.kind === 'review') {
       cf = Object.assign(cf, { on: true, c: cfS.c || t.ink, title: 'Sent for review', tag: cfS.c ? 'Skill' : 'Agent', text: cfS.name + ' goes to the TECgpt team for a check. Once it’s approved, everyone at Tec can use it, and only you can edit it.', a1: 'Done', go1: cfClose }); }
     else if (cfS && cfS.kind === 'saved') {
-      cf = Object.assign(cf, { on: true, c: t.ink, title: 'Agent saved', tag: 'Biology 101 · group 2', text: 'Your changes to Biology 101 tutor are saved. Its page shows what it knows and who can use it.', hasMc: true, mc: [MKA(agentCards[0])], a1: 'Open agent', go1: cfClose, hasA2: true, a2: 'Keep editing', go2: () => this.go('canvas') }); }
+      cf = Object.assign(cf, { on: true, c: t.ink, title: 'Agent saved', tag: 'Biology 101 · group 2', text: 'Your changes to Biology 101 tutor are saved. Its page shows what it knows and who can use it.', hasMc: true, mc: [MKA(agentCards[0])], a1: 'Open agent', go1: cfClose, hasA2: true, a2: 'Keep editing', go2: () => this.go('canvas', { cvd: null }) }); }
+    else if (cfS && cfS.kind === 'created') {
+      cf = Object.assign(cf, { on: true, c: t.ink, title: 'Agent created', tag: 'Biology 101 · group 2', text: cfS.name + ' is ready. Try it in a chat, or share it with your class.', a1: 'Try it', go1: () => this.go('chat', { sel: 'new-1' }), hasA2: true, a2: 'Share', go2: () => { this.setState({ cf: null, shareOn: true, shareName: cfS.name, shareKind: 'agent', shTab: 'People', shQ: '' }); } }); }
 
     // share panel
     const DIR = { People: [['Ana Torres', 'ana.torres@tec.mx'], ['Diego Rojas', 'diego.rojas@tec.mx'], ['Marco Ruiz', 'marco.ruiz@tec.mx'], ['Elena Soto', 'elena.soto@tec.mx']],
@@ -2302,7 +2362,7 @@ class Component extends DCLogic {
       wireRef: this._wireRef, tileCards: !dispC, dispCards: dispC, homeCards, libAgents, libSkills, lib,
       isSkillPg: scr === 'skill', isSkillNew: scr === 'skillNew', isResults: scr === 'results', isWorkflows: scr === 'workflows', isFiles: scr === 'files', isGroups: scr === 'groups', isSearch: scr === 'search', isFolder: scr === 'folder',
       goSkills: () => this.go('library', { sec: 'skills', libTab: 'skills' }), sp, sn, res, wf, fl, gr, sc, fo, shr, ag: agS, toast, folders, homeStarters,
-      goHome, goTutor, goCanvas: () => this.go('canvas'), goLib: () => this.go('library', { sec: 'agents' }), goChatTry: goChat, homeCur: scr === 'home' ? 'page' : 'false',
+      goHome, goTutor, goCanvas: () => this.go('canvas', { cvd: null, cvLast: null }), goLib: () => this.go('library', { sec: 'agents' }), goChatTry: goChat, homeCur: scr === 'home' ? 'page' : 'false',
       chatsIcon: chats ? t.sideInk : t.sideMute, classesIcon: chats ? t.sideMute : t.sideInk,
       isClasses: !chats, isChats: chats,
       togLabel: chats ? 'Showing chats. Switch to my classes' : 'Showing my classes. Switch to chats',
@@ -2314,14 +2374,14 @@ class Component extends DCLogic {
       sections: [['home','Home'],['agents','Agents'],['skills','Skills'],['results','Results'],['workflows','Workflows'],['files','Files'],['groups','Groups']].map(([k, label]) => Object.assign(on(k === 'home' ? (scr === 'home') : (sec === k || (!sec && ((scr === 'library' && k === (libTab === 'skills' ? 'skills' : 'agents')) || ((scr === 'skill' || scr === 'skillNew') && k === 'skills') || scr === k)))), { label, d: k === 'home' ? 'M4 11l8-7 8 7v9h-5v-6H9v6H4z' : P[k], pick: () => (k === 'home' ? this.go('home', { view: 'chats', sec: '' }) : k === 'agents' || k === 'skills' ? this.go('library', { sec: k, libTab: k }) : this.go(k, { sec: k })) })),
       ss: { open: !!st.sOpen || scr === 'search', shut: !(st.sOpen || scr === 'search'), q: st.sq || '', sRef: this._sRef || (this._sRef = (el) => { if (el && !el._f) { el._f = 1; setTimeout(() => { try { el.focus(); } catch (e) {} }, 30); } }), openIt: () => this.setState({ sOpen: true }), close: () => (scr === 'search' ? this.go('home', { view: 'chats', sec: '', sOpen: false, sq: '' }) : this.setState({ sOpen: false, sq: '' })), onQ: (e) => { const v = e.target.value; if ((this.state || {}).scr !== 'search') this.go('search', { sec: 'search', sq: v, sOpen: true }); else this.setState({ sq: v }); }, key: (e) => { if (e.key === 'Escape') { this.setState({ sOpen: false, sq: '' }); } } },
       homeRes: RES.slice(0, 3).map((r, i) => ({ i: i + 7, title: r[0], type: TYPE[r[1]], tc: TC[r[1]], tcd: TCD[r[1]], meta: r[2], d: r[3], pick: r[4] })), goResults: () => this.go('results', { sec: 'results' }),
-      classes: [ { name:'Biology 101 · group 2', agents:[ag('g2-weekly',3), ag('g2-tutor',4)] },
+      classes: [ { name:'Biology 101 · group 2', agents:[ag('g2-weekly',3), ag('g2-tutor',4)].concat(st.newAg ? [ag('new-1',0)] : []) },
                  { name:'Biology 101 · group 3', agents:[ag('g3-weekly',3)] },
                  { name:'Genetics', agents:[ag('gen-problem',3)] } ],
       recentG: ((items) => ['Today', 'Yesterday', 'Previous 7 days', 'Earlier'].map((label, gi) => ({ label, pt: gi ? '20px' : '24px', items: items.filter((x) => x.when === label) })).filter((g) => g.items.length))(recentD.map((title, n) => Object.assign(on(rc === n && scr !== 'agent'), { title, when: (CHATS[title] || ['Earlier'])[0], op: st.drag === n ? '.45' : '1', pick: chatOpen(title, n),
         dragStart: (e) => { try { e.dataTransfer.setData('text/plain', title); e.dataTransfer.effectAllowed = 'move'; } catch (x) {} this.setState({ drag: n }); }, dragEnd: () => this.setState({ drag: null, dropOn: null }) }))),
       sideRef: this._sideRef || (this._sideRef = (el) => this.bindSide(el)), mainRef: this._mainRef || (this._mainRef = (el) => this.bindMain(el)), arriveRef: this._arrRef || (this._arrRef = (el) => this.arrive(el)),
       arriveCls: st.arrive ? 'arrive' : '', lateS: st.arrive ? (1.55 * this.spd()) + 's' : '0s', lateRv: st.arrive ? (1.0 * this.spd()) + 's' : '0s', ed: theme === 'aluminium' ? { c: 'rgba(24,24,27,.9)', h: 'rgba(255,255,255,.95)', g: 'rgba(255,255,255,.7)' } : { c: 'rgba(255,255,255,.95)', h: 'rgba(0,0,0,.55)', g: 'rgba(255,255,255,.45)' },
-      rootMin: (scr !== 'canvas' && scr !== 'login') ? '0' : H[scr] + 'px', rootH: (scr !== 'canvas' && scr !== 'login') ? '100vh' : 'auto', rootOv: (scr !== 'canvas' && scr !== 'login') ? 'hidden' : 'visible', rootWrap: (scr !== 'canvas' && scr !== 'login') ? 'nowrap' : 'wrap',
+      rootMin: scr !== 'login' ? '0' : H[scr] + 'px', rootH: scr !== 'login' ? '100vh' : 'auto', rootOv: scr !== 'login' ? 'hidden' : 'visible', rootWrap: (scr !== 'canvas' && scr !== 'login') ? 'nowrap' : 'wrap',
       sb: theme === 'aluminium' ? { c: 'rgba(28,28,31,.55)', g: 'rgba(255,255,255,.9)', t: 'rgba(0,0,0,.16)', th: 'rgba(0,0,0,.28)' } : { c: 'rgba(255,255,255,.7)', g: 'rgba(255,255,255,.35)', t: 'rgba(255,255,255,.12)', th: 'rgba(255,255,255,.22)' },
       pf: { open: !!st.profOpen, toggle: () => this.setState({ profOpen: !(this.state || {}).profOpen }), close: () => this.setState({ profOpen: false }) },
       theme, toggleTheme: () => this.setState({ theme: theme === 'aluminium' ? 'graphite' : 'aluminium' }), themeLabel: theme === 'aluminium' ? 'Dark' : 'Light', themeAria: theme === 'aluminium' ? 'Switch to the dark graphite theme' : 'Switch to the light aluminium theme',

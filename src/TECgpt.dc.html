@@ -200,6 +200,7 @@ body{margin:0}
 <div class="sr {{texCls}} {{arriveCls}}" style="--fly: {{flyY}}; --edgeC: {{ed.c}}; --edgeH: {{ed.h}}; --edgeG: {{ed.g}}; --late: {{lateS}}; --lateRv: {{lateRv}}; --scrlC: {{sb.c}}; --scrlG: {{sb.g}}; --sbT: {{sb.t}}; --sbTh: {{sb.th}}; position: relative; width: 100%; min-height: {{rootMin}}; height: {{rootH}}; overflow: {{rootOv}}; display: flex; flex-wrap: {{rootWrap}}; background-color: {{t.bg}}; color: {{t.ink}}; font-family: {{t.font}}; font-weight: {{t.bodyW}}; font-size: 15px; line-height: 1.5; --hi: {{t.hi}}; --lo: {{t.lo}}; --drop: {{t.drop}}; --cast: {{t.cast}}; --dim: {{t.dim}}; --sideLit: {{t.sideLit}}; --seamHi: {{t.seamHi}}; --rowHover: {{t.rowHover}}; --focus: {{t.focus}}; --sz: {{v.sz}}; --op: {{v.op}}; --esz: {{v.esz}}; --eop: {{v.eop}}; --la: {{v.la}}; --sla: {{v.sla}}; --lx: {{v.lx}}; --lw: {{v.lw}}; --shine: {{v.shine}}; --acc: {{t.accent}}; --glow: {{v.glow}}; --flatHover: {{t.flatHover}}; --lcdEdgeLo: {{t.lcdEdgeLo}}; --lcdEdgeHi: {{t.lcdEdgeHi}}; --spd: {{v.spd}}; --rise: {{v.rise}}; --pwr: {{v.pwr}}; --pwg: {{v.pwg}}; --glare: {{v.glare}}; --pd: {{v.pd}}; --lift: {{t.lift}}; --liftHi: {{t.liftHi}}; --wLift: {{t.wLift}}; --wLiftHi: {{t.wLiftHi}}">
 
 <sc-if value="{{inApp}}" hint-placeholder-val="{{ true }}">
+<sc-if value="{{showSide}}" hint-placeholder-val="{{ true }}">
 <div class="sideWrap" style="position: relative; flex: 1 1 280px; max-width: 288px; height: 100%; min-width: 0">
 <span aria-hidden="true" class="lgSeam lgL pS"></span><span aria-hidden="true" class="lgSeam lgR pS"></span>
 <nav class="side noSb" ref="{{sideRef}}" aria-label="Main" style="height: 100%; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; box-sizing: border-box; background-color: {{t.side}}; color: {{t.sideInk}}; font-family: {{t.font}}; padding: 16px 16px 22px; display: flex; flex-direction: column; box-shadow: inset -1px 0 0 {{t.seamHi}}; --hi: {{t.sideHi}}; --lo: {{t.sideLo}}; --drop: {{t.sideDrop}}; --rowHover: {{t.sideHover}}; --lift: {{t.sideLift}}; --liftHi: {{t.sideLiftHi}}">
@@ -297,12 +298,13 @@ body{margin:0}
 </nav>
 <span class="scrl" aria-hidden="true"><span class="scrlT"></span></span>
 </div>
+</sc-if>
 
 <div class="mainWrap" style="position: relative; flex: 999 1 560px; min-width: 0; height: 100%">
 <span aria-hidden="true" class="lgSeam lgL pS"></span><span aria-hidden="true" class="lgSeam lgR pS"></span>
-<main class="main mainSc noSb" ref="{{mainRef}}" style="position: relative; width: 100%; height: 100%; overflow-y: auto; overflow-x: hidden; box-sizing: border-box; padding: 16px 112px {{mainPadB}}; display: flex; flex-direction: column; align-items: center; box-shadow: inset 1px 0 0 {{t.seamLo}}">
+<main class="main mainSc noSb" ref="{{mainRef}}" style="position: relative; width: 100%; height: 100%; overflow-y: auto; overflow-x: hidden; box-sizing: border-box; padding: 16px {{mainPadX}} {{mainPadB}}; display: flex; flex-direction: column; align-items: center; box-shadow: inset 1px 0 0 {{t.seamLo}}">
   <span aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 80px; height: 1px; background-color: {{t.seamLo}}; box-shadow: 0 1px 0 {{t.seamHi}}"></span>
-  <div class="col" style="width: 100%; max-width: 880px; display: flex; flex-direction: column">
+  <div class="col" style="width: 100%; max-width: {{colMax}}; display: flex; flex-direction: column">
 
 <!-- HOME -->
 <sc-if value="{{isHome}}" hint-placeholder-val="{{ false }}">
@@ -783,6 +785,7 @@ body{margin:0}
         <button type="button" class="flat" onClick="{{goTutor}}" style="height: 40px; padding: 0 14px 0 10px; border: 0; border-radius: {{t.rSmall}}; background-color: {{t.compKey}}; display: flex; align-items: center; gap: 8px; font-size: 14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg>Biology 101 tutor</button>
       </sc-if>
       <span class="well" style="font-family: {{t.mono}}; font-size: 11px; line-height: 1; letter-spacing: .08em; text-transform: uppercase; padding: 6px 10px; border-radius: {{t.rSmall}}; background-color: {{t.well}}; color: {{t.wellInk}}">{{ch.tag}}</span>
+      <label style="margin-left: auto; display: flex; align-items: center; gap: 10px"><span style="font-family: {{t.mono}}; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: {{t.mute}}">Model</span><select class="well" onChange="{{ch.onModel}}" style="height: 38px; padding: 0 10px; border: 0; outline: 0; border-radius: {{t.rSmall}}; background-color: {{t.composer}}; font-family: inherit; color: inherit; font-size: 14px"><sc-for list="{{ch.models}}" as="cmd" hint-placeholder-count="3"><option value="{{cmd.name}}" selected="{{cmd.sel}}">{{cmd.name}}</option></sc-for></select></label>
       <span style="flex: 1"></span>
       <button type="button" class="k" style="height: 46px; padding: 0 20px 2px; border: 0; border-radius: {{t.r}}; background-color: {{t.key}}; font-weight: {{t.keyW}}; font-size: 14px">Share</button>
     </div>
@@ -880,6 +883,61 @@ body{margin:0}
       </sc-if>
 
       <sc-for list="{{ch.thread}}" as="m" hint-placeholder-count="0">
+        <sc-if value="{{m.isRun}}" hint-placeholder-val="{{ false }}">
+          <article class="rv" style="--i: 0; display: grid; gap: 14px">
+            <div style="display: flex; align-items: center; gap: 12px; font-family: {{t.mono}}; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: {{t.mute}}"><span aria-hidden="true" class="flush glare glowW" style="width: 28px; height: 28px; border-radius: 7px; background-color: {{t.lcdBg}}; display: grid; place-items: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="{{t.lcdInk}}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3L5 14h6l-1 7 8-11h-6z"></path></svg></span>Skill in this chat</div>
+            <div class="flush" style="border-radius: 16px; padding: 24px; display: grid; gap: 22px">
+  <div style="display: flex; align-items: center; gap: 16px">
+    <span aria-hidden="true" class="flush glare glowW" style="width: 48px; height: 48px; flex: none; border-radius: 10px; background-color: {{t.lcdBg}}; display: grid; place-items: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="{{m.run.tc}}" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" style="filter: drop-shadow(0 0 4px {{m.run.tc}})"><path d="{{m.run.d}}"></path></svg></span>
+    <span style="flex: 1; min-width: 0; display: grid; gap: 4px"><span style="font-size: 18px; font-weight: {{t.titleW}}">{{m.run.name}}</span><span style="font-size: 13.5px; color: {{t.mute}}">{{m.run.desc}}</span></span>
+    <sc-if value="{{m.run.showModel}}" hint-placeholder-val="{{ true }}"><label style="display: grid; gap: 6px"><span style="font-family: {{t.mono}}; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: {{t.mute}}">Model</span><select class="well" onChange="{{m.run.onModel}}" style="height: 40px; padding: 0 12px; border: 0; outline: 0; border-radius: {{t.rSmall}}; background-color: {{t.composer}}; font-family: inherit; color: inherit; font-size: 14px"><sc-for list="{{m.run.models}}" as="mdC" hint-placeholder-count="3"><option value="{{mdC.name}}" selected="{{mdC.sel}}">{{mdC.name}}</option></sc-for></select></label></sc-if>
+    <sc-if value="{{m.run.chatModel}}" hint-placeholder-val="{{ false }}"><span style="font-family: {{t.mono}}; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: {{t.mute}}">Runs with {{m.run.model}}</span></sc-if>
+  </div>
+  <sc-if value="{{m.run.isWizard}}" hint-placeholder-val="{{ false }}">
+    <div style="display: grid; gap: 10px">
+      <div style="display: flex; justify-content: space-between; gap: 12px"><span style="font-family: {{t.mono}}; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: {{t.mute}}">Step {{m.run.stepN}} of {{m.run.stepT}}</span><span style="font-family: {{t.mono}}; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: {{t.mute}}">{{m.run.layoutNote}}</span></div>
+      <div aria-hidden="true" style="display: flex; gap: 4px"><sc-for list="{{m.run.segs}}" as="sgC" hint-placeholder-count="5"><span style="flex: 1; height: 3px; border-radius: 2px; background-color: {{sgC.c}}; box-shadow: {{sgC.g}}"></span></sc-for></div>
+    </div>
+  </sc-if>
+  <form onSubmit="{{m.run.submit}}" style="display: grid; gap: 22px">
+    <div style="display: grid; gap: 18px">
+      <sc-for list="{{m.run.shown}}" as="fdC" hint-placeholder-count="2">
+        <div style="display: grid; gap: 8px">
+          <span style="display: flex; justify-content: space-between; gap: 12px"><span style="font-family: {{t.mono}}; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: {{t.mute}}">{{fdC.label}}{{fdC.reqMark}}</span><span style="font-family: {{t.mono}}; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: {{t.mute}}; opacity: .7">{{fdC.kindLabel}}</span></span>
+          <sc-if value="{{fdC.isText}}" hint-placeholder-val="{{ true }}"><input aria-label="{{fdC.label}}" value="{{fdC.value}}" onChange="{{fdC.on}}" placeholder="{{fdC.hint}}" class="well" style="height: 46px; padding: 0 14px; border: 0; outline: 0; border-radius: {{t.rSmall}}; background-color: {{t.composer}}; font-family: inherit; color: inherit; font-size: 15px"></sc-if>
+          <sc-if value="{{fdC.isLong}}" hint-placeholder-val="{{ false }}"><textarea aria-label="{{fdC.label}}" onChange="{{fdC.on}}" placeholder="{{fdC.hint}}" rows="4" class="well" style="padding: 12px 14px; border: 0; outline: 0; border-radius: {{t.rSmall}}; background-color: {{t.composer}}; font-family: inherit; color: inherit; font-size: 15px; line-height: 1.5; resize: vertical">{{fdC.value}}</textarea></sc-if>
+          <sc-if value="{{fdC.isChoice}}" hint-placeholder-val="{{ false }}"><div role="group" aria-label="{{fdC.label}}" style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{fdC.opts}}" as="opC" hint-placeholder-count="3"><button type="button" class="{{opC.cls}}" onClick="{{opC.pick}}" aria-pressed="{{opC.p}}" style="height: 38px; padding: 0 14px; border: 0; border-radius: {{t.rSmall}}; background-color: {{opC.bg}}; color: {{opC.ink}}; font-size: 14px; display: flex; align-items: center; gap: 8px"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: {{opC.r}}; background-color: {{opC.dot}}; box-shadow: {{opC.glow}}"></span>{{opC.label}}</button></sc-for></div><sc-if value="{{fdC.hasHint}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: {{t.mute}}">{{fdC.hint}}</span></sc-if></sc-if>
+          <sc-if value="{{fdC.isUpload}}" hint-placeholder-val="{{ false }}"><div class="well" onDragOver="{{fdC.over}}" onDrop="{{fdC.drop}}" style="padding: 18px; border-radius: 10px; background-color: {{t.composer}}; outline: 1px dashed {{t.mute}}; outline-offset: -6px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{t.mute}}" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4"></path></svg><span style="flex: 1; min-width: 160px; font-size: 14px; color: {{t.mute}}">{{fdC.upNote}}</span><label class="flat" style="position: relative; height: 38px; padding: 0 14px; border-radius: {{t.rSmall}}; background-color: {{t.compKey}}; font-size: 14px; display: inline-flex; align-items: center; cursor: pointer">Choose file<input type="file" multiple onChange="{{fdC.onFile}}" style="position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer"></label></div></sc-if>
+          <sc-if value="{{fdC.isCloud}}" hint-placeholder-val="{{ false }}"><div role="group" aria-label="{{fdC.label}}" style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{fdC.cloud}}" as="clC" hint-placeholder-count="3"><button type="button" class="{{clC.cls}}" onClick="{{clC.pick}}" aria-pressed="{{clC.p}}" style="height: 38px; padding: 0 14px 0 10px; border: 0; border-radius: {{t.rSmall}}; background-color: {{clC.bg}}; color: {{clC.ink}}; font-size: 14px; display: flex; align-items: center; gap: 8px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM14 3v5h5"></path></svg>{{clC.label}}</button></sc-for></div></sc-if>
+          <sc-if value="{{fdC.hasFiles}}" hint-placeholder-val="{{ false }}"><span style="font-family: {{t.mono}}; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: {{t.mute}}">Attached · {{fdC.fileTxt}}</span></sc-if>
+        </div>
+      </sc-for>
+      <sc-if value="{{m.run.isEmpty}}" hint-placeholder-val="{{ false }}"><p class="well" style="margin: 0; padding: 18px; border-radius: 10px; background-color: {{t.composer}}; color: {{t.mute}}; font-size: 14px">Add a field and it shows up here, the way people will see it.</p></sc-if>
+    </div>
+    <div style="display: flex; align-items: center; gap: 12px; min-height: 46px">
+      <div style="flex: 1; min-width: 0; display: grid; gap: 8px">
+        <sc-if value="{{m.run.idle}}" hint-placeholder-val="{{ true }}"><span style="font-size: 13.5px; color: {{t.mute}}">{{m.run.idleNote}}</span></sc-if>
+        <sc-if value="{{m.run.running}}" hint-placeholder-val="{{ false }}"><span role="status" style="display: flex; align-items: center; gap: 10px; font-family: {{t.mono}}; font-size: 12px; letter-spacing: .04em; color: {{t.wellInk}}"><span class="scan" aria-hidden="true" style="display: flex; gap: 4px; color: {{t.led}}"><i></i><i></i><i></i></span>{{m.run.status}}</span><span class="well" aria-hidden="true" style="height: 6px; border-radius: 3px; background-color: {{t.composer}}; overflow: hidden; display: block"><span style="display: block; height: 100%; width: {{m.run.pct}}; background-color: {{t.led}}; box-shadow: 0 0 8px {{t.led}}"></span></span></sc-if>
+        <sc-if value="{{m.run.done}}" hint-placeholder-val="{{ false }}"><span role="status" style="font-family: {{t.mono}}; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: {{t.mute}}">Done · {{m.run.model}}</span></sc-if>
+      </div>
+      <sc-if value="{{m.run.canBack}}" hint-placeholder-val="{{ false }}"><button type="button" class="k" onClick="{{m.run.back}}" style="height: 46px; padding: 0 18px 2px; border: 0; border-radius: {{t.rSmall}}; background-color: {{t.key}}; font-size: 14px">Back</button></sc-if>
+      <sc-if value="{{m.run.showNext}}" hint-placeholder-val="{{ false }}"><button type="button" class="k" onClick="{{m.run.next}}" style="height: 46px; padding: 0 20px 2px; border: 0; border-radius: {{t.rSmall}}; background-color: {{t.key}}; font-size: 14px">Next</button></sc-if>
+      <sc-if value="{{m.run.showRun}}" hint-placeholder-val="{{ true }}"><button type="submit" class="k acc {{m.run.runCls}}" disabled="{{m.run.cantRun}}" style="height: 46px; padding: 0 22px 2px; border: 0; border-radius: {{t.rSmall}}; background-color: {{t.accent}}; color: {{t.accentInk}}; font-weight: 500; font-size: 14px; opacity: {{m.run.runOp}}">{{m.run.runLabel}}</button></sc-if>
+    </div>
+  </form>
+  <sc-if value="{{m.run.done}}" hint-placeholder-val="{{ false }}">
+    <div class="rv" style="--i: 0; display: grid; gap: 14px">
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px"><span style="font-family: {{t.mono}}; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: {{t.mute}}">Result · {{m.run.outLabel}}</span>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap"><sc-for list="{{m.run.acts}}" as="acC" hint-placeholder-count="3"><button type="button" class="flat" onClick="{{acC.go}}" style="height: 36px; padding: 0 12px; border: 0; border-radius: {{t.rSmall}}; background-color: {{t.compKey}}; font-size: 13px">{{acC.label}}</button></sc-for></div>
+      </div>
+      <div class="well" style="padding: 20px 22px; border-radius: 12px; background-color: {{t.composer}}; display: grid; gap: 12px">
+        <sc-for list="{{m.run.lines}}" as="lnC" hint-placeholder-count="3"><p style="margin: 0; line-height: 1.6; font-size: 15px">{{lnC.text}}</p></sc-for>
+      </div>
+    </div>
+  </sc-if>
+</div>
+          </article>
+        </sc-if>
         <sc-if value="{{m.you}}" hint-placeholder-val="{{ true }}">
           <div class="rv" style="--i: 0; display: flex; flex-direction: column; align-items: flex-end; gap: 8px">
             <p class="well" style="margin: 0; max-width: 72%; padding: 14px 20px 16px; border-radius: {{t.rBig}}; background-color: {{t.composer}}">{{m.text}}</p>
@@ -958,84 +1016,63 @@ body{margin:0}
         <h2 id="tryH" style="margin: 0; font-family: {{t.head}}; font-size: 21px; font-weight: {{t.headW}}; letter-spacing: -0.01em">Try it</h2>
         <span style="font-family: {{t.mono}}; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: {{t.mute}}">Test runs aren’t shared with anyone</span>
       </div>
-      <form class="flush" onSubmit="{{sp.run}}" style="border-radius: {{t.rBig}}; padding: 24px; display: grid; gap: 24px">
-        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: end">
-          <sc-for list="{{sp.fields}}" as="fd" hint-placeholder-count="3">
-            <div style="display: grid; gap: 8px; min-width: 0">
-              <span style="font-family: {{t.mono}}; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: {{t.mute}}">{{fd.label}}</span>
-              <sc-if value="{{fd.isText}}" hint-placeholder-val="{{ true }}"><input aria-label="{{fd.label}}" value="{{fd.value}}" onChange="{{fd.on}}" class="well" style="height: 44px; padding: 0 14px; border: 0; outline: 0; border-radius: {{t.rSmall}}; background-color: {{t.composer}}; color: inherit; font: inherit; min-width: 0"></sc-if>
-              <sc-if value="{{fd.isChoice}}" hint-placeholder-val="{{ false }}">
-                <div role="group" aria-label="{{fd.label}}" class="well" style="height: 44px; display: flex; gap: 4px; padding: 4px; border-radius: {{t.rSmall}}; background-color: {{t.composer}}">
-                  <sc-for list="{{fd.opts}}" as="o" hint-placeholder-count="2">
-                    <button type="button" class="{{o.cls}}" onClick="{{o.pick}}" aria-pressed="{{o.p}}" style="flex: 1; border: 0; border-radius: 5px; background-color: {{o.bg}}; color: {{o.ink}}; font: inherit; font-size: 14px; cursor: pointer">{{o.text}}</button>
-                  </sc-for>
-                </div>
-              </sc-if>
-            </div>
-          </sc-for>
+      <div class="flush" style="border-radius: 16px; padding: 24px; display: grid; gap: 22px">
+  <div style="display: flex; align-items: center; gap: 16px">
+    <span aria-hidden="true" class="flush glare glowW" style="width: 48px; height: 48px; flex: none; border-radius: 10px; background-color: {{t.lcdBg}}; display: grid; place-items: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="{{rp.tc}}" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" style="filter: drop-shadow(0 0 4px {{rp.tc}})"><path d="{{rp.d}}"></path></svg></span>
+    <span style="flex: 1; min-width: 0; display: grid; gap: 4px"><span style="font-size: 18px; font-weight: {{t.titleW}}">{{rp.name}}</span><span style="font-size: 13.5px; color: {{t.mute}}">{{rp.desc}}</span></span>
+    <sc-if value="{{rp.showModel}}" hint-placeholder-val="{{ true }}"><label style="display: grid; gap: 6px"><span style="font-family: {{t.mono}}; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: {{t.mute}}">Model</span><select class="well" onChange="{{rp.onModel}}" style="height: 40px; padding: 0 12px; border: 0; outline: 0; border-radius: {{t.rSmall}}; background-color: {{t.composer}}; font-family: inherit; color: inherit; font-size: 14px"><sc-for list="{{rp.models}}" as="mdP" hint-placeholder-count="3"><option value="{{mdP.name}}" selected="{{mdP.sel}}">{{mdP.name}}</option></sc-for></select></label></sc-if>
+    <sc-if value="{{rp.chatModel}}" hint-placeholder-val="{{ false }}"><span style="font-family: {{t.mono}}; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: {{t.mute}}">Runs with {{rp.model}}</span></sc-if>
+  </div>
+  <sc-if value="{{rp.isWizard}}" hint-placeholder-val="{{ false }}">
+    <div style="display: grid; gap: 10px">
+      <div style="display: flex; justify-content: space-between; gap: 12px"><span style="font-family: {{t.mono}}; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: {{t.mute}}">Step {{rp.stepN}} of {{rp.stepT}}</span><span style="font-family: {{t.mono}}; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: {{t.mute}}">{{rp.layoutNote}}</span></div>
+      <div aria-hidden="true" style="display: flex; gap: 4px"><sc-for list="{{rp.segs}}" as="sgP" hint-placeholder-count="5"><span style="flex: 1; height: 3px; border-radius: 2px; background-color: {{sgP.c}}; box-shadow: {{sgP.g}}"></span></sc-for></div>
+    </div>
+  </sc-if>
+  <form onSubmit="{{rp.submit}}" style="display: grid; gap: 22px">
+    <div style="display: grid; gap: 18px">
+      <sc-for list="{{rp.shown}}" as="fdP" hint-placeholder-count="2">
+        <div style="display: grid; gap: 8px">
+          <span style="display: flex; justify-content: space-between; gap: 12px"><span style="font-family: {{t.mono}}; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: {{t.mute}}">{{fdP.label}}{{fdP.reqMark}}</span><span style="font-family: {{t.mono}}; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: {{t.mute}}; opacity: .7">{{fdP.kindLabel}}</span></span>
+          <sc-if value="{{fdP.isText}}" hint-placeholder-val="{{ true }}"><input aria-label="{{fdP.label}}" value="{{fdP.value}}" onChange="{{fdP.on}}" placeholder="{{fdP.hint}}" class="well" style="height: 46px; padding: 0 14px; border: 0; outline: 0; border-radius: {{t.rSmall}}; background-color: {{t.composer}}; font-family: inherit; color: inherit; font-size: 15px"></sc-if>
+          <sc-if value="{{fdP.isLong}}" hint-placeholder-val="{{ false }}"><textarea aria-label="{{fdP.label}}" onChange="{{fdP.on}}" placeholder="{{fdP.hint}}" rows="4" class="well" style="padding: 12px 14px; border: 0; outline: 0; border-radius: {{t.rSmall}}; background-color: {{t.composer}}; font-family: inherit; color: inherit; font-size: 15px; line-height: 1.5; resize: vertical">{{fdP.value}}</textarea></sc-if>
+          <sc-if value="{{fdP.isChoice}}" hint-placeholder-val="{{ false }}"><div role="group" aria-label="{{fdP.label}}" style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{fdP.opts}}" as="opP" hint-placeholder-count="3"><button type="button" class="{{opP.cls}}" onClick="{{opP.pick}}" aria-pressed="{{opP.p}}" style="height: 38px; padding: 0 14px; border: 0; border-radius: {{t.rSmall}}; background-color: {{opP.bg}}; color: {{opP.ink}}; font-size: 14px; display: flex; align-items: center; gap: 8px"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: {{opP.r}}; background-color: {{opP.dot}}; box-shadow: {{opP.glow}}"></span>{{opP.label}}</button></sc-for></div><sc-if value="{{fdP.hasHint}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: {{t.mute}}">{{fdP.hint}}</span></sc-if></sc-if>
+          <sc-if value="{{fdP.isUpload}}" hint-placeholder-val="{{ false }}"><div class="well" onDragOver="{{fdP.over}}" onDrop="{{fdP.drop}}" style="padding: 18px; border-radius: 10px; background-color: {{t.composer}}; outline: 1px dashed {{t.mute}}; outline-offset: -6px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{t.mute}}" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4"></path></svg><span style="flex: 1; min-width: 160px; font-size: 14px; color: {{t.mute}}">{{fdP.upNote}}</span><label class="flat" style="position: relative; height: 38px; padding: 0 14px; border-radius: {{t.rSmall}}; background-color: {{t.compKey}}; font-size: 14px; display: inline-flex; align-items: center; cursor: pointer">Choose file<input type="file" multiple onChange="{{fdP.onFile}}" style="position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer"></label></div></sc-if>
+          <sc-if value="{{fdP.isCloud}}" hint-placeholder-val="{{ false }}"><div role="group" aria-label="{{fdP.label}}" style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{fdP.cloud}}" as="clP" hint-placeholder-count="3"><button type="button" class="{{clP.cls}}" onClick="{{clP.pick}}" aria-pressed="{{clP.p}}" style="height: 38px; padding: 0 14px 0 10px; border: 0; border-radius: {{t.rSmall}}; background-color: {{clP.bg}}; color: {{clP.ink}}; font-size: 14px; display: flex; align-items: center; gap: 8px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM14 3v5h5"></path></svg>{{clP.label}}</button></sc-for></div></sc-if>
+          <sc-if value="{{fdP.hasFiles}}" hint-placeholder-val="{{ false }}"><span style="font-family: {{t.mono}}; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: {{t.mute}}">Attached · {{fdP.fileTxt}}</span></sc-if>
         </div>
-        <div style="display: flex; align-items: center; gap: 20px; min-height: 46px">
-          <div style="flex: 1; min-width: 0; display: grid; gap: 10px">
-            <sc-if value="{{sp.idle}}" hint-placeholder-val="{{ true }}"><span style="font-size: 13.5px; color: {{t.mute}}">{{sp.hint}}</span></sc-if>
-            <sc-if value="{{sp.running}}" hint-placeholder-val="{{ false }}">
-              <span role="status" style="display: flex; align-items: center; gap: 10px; font-family: {{t.mono}}; font-size: 12px; letter-spacing: .04em; color: {{t.wellInk}}"><span class="scan" aria-hidden="true" style="display: flex; gap: 4px; color: {{t.led}}"><span></span><span></span><span></span></span>{{sp.status}}</span>
-              <span class="well" aria-hidden="true" style="height: 6px; border-radius: 3px; background-color: {{t.composer}}; overflow: hidden; display: block"><span style="display: block; height: 100%; width: {{sp.pct}}; border-radius: 3px; background-color: {{t.led}}; box-shadow: 0 0 8px {{t.led}}"></span></span>
-            </sc-if>
-            <sc-if value="{{sp.done}}" hint-placeholder-val="{{ false }}"><span role="status" style="display: flex; align-items: center; gap: 8px; font-family: {{t.mono}}; font-size: 12px; letter-spacing: .04em; color: {{t.wellInk}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="{{t.led}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>{{sp.doneText}}</span></sc-if>
-          </div>
-          <button type="submit" class="k acc ready" disabled="{{sp.busy}}" style="height: 46px; padding: 0 22px 1px; border: 0; border-radius: {{t.rSmall}}; background-color: {{t.accent}}; color: {{t.accentInk}}; font-weight: 500; font-size: 14px">{{sp.runLabel}}</button>
+      </sc-for>
+      <sc-if value="{{rp.isEmpty}}" hint-placeholder-val="{{ false }}"><p class="well" style="margin: 0; padding: 18px; border-radius: 10px; background-color: {{t.composer}}; color: {{t.mute}}; font-size: 14px">Add a field and it shows up here, the way people will see it.</p></sc-if>
+    </div>
+    <div style="display: flex; align-items: center; gap: 12px; min-height: 46px">
+      <div style="flex: 1; min-width: 0; display: grid; gap: 8px">
+        <sc-if value="{{rp.idle}}" hint-placeholder-val="{{ true }}"><span style="font-size: 13.5px; color: {{t.mute}}">{{rp.idleNote}}</span></sc-if>
+        <sc-if value="{{rp.running}}" hint-placeholder-val="{{ false }}"><span role="status" style="display: flex; align-items: center; gap: 10px; font-family: {{t.mono}}; font-size: 12px; letter-spacing: .04em; color: {{t.wellInk}}"><span class="scan" aria-hidden="true" style="display: flex; gap: 4px; color: {{t.led}}"><i></i><i></i><i></i></span>{{rp.status}}</span><span class="well" aria-hidden="true" style="height: 6px; border-radius: 3px; background-color: {{t.composer}}; overflow: hidden; display: block"><span style="display: block; height: 100%; width: {{rp.pct}}; background-color: {{t.led}}; box-shadow: 0 0 8px {{t.led}}"></span></span></sc-if>
+        <sc-if value="{{rp.done}}" hint-placeholder-val="{{ false }}"><span role="status" style="font-family: {{t.mono}}; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: {{t.mute}}">Done · {{rp.model}}</span></sc-if>
+      </div>
+      <sc-if value="{{rp.canBack}}" hint-placeholder-val="{{ false }}"><button type="button" class="k" onClick="{{rp.back}}" style="height: 46px; padding: 0 18px 2px; border: 0; border-radius: {{t.rSmall}}; background-color: {{t.key}}; font-size: 14px">Back</button></sc-if>
+      <sc-if value="{{rp.showNext}}" hint-placeholder-val="{{ false }}"><button type="button" class="k" onClick="{{rp.next}}" style="height: 46px; padding: 0 20px 2px; border: 0; border-radius: {{t.rSmall}}; background-color: {{t.key}}; font-size: 14px">Next</button></sc-if>
+      <sc-if value="{{rp.showRun}}" hint-placeholder-val="{{ true }}"><button type="submit" class="k acc {{rp.runCls}}" disabled="{{rp.cantRun}}" style="height: 46px; padding: 0 22px 2px; border: 0; border-radius: {{t.rSmall}}; background-color: {{t.accent}}; color: {{t.accentInk}}; font-weight: 500; font-size: 14px; opacity: {{rp.runOp}}">{{rp.runLabel}}</button></sc-if>
+    </div>
+  </form>
+  <sc-if value="{{rp.done}}" hint-placeholder-val="{{ false }}">
+    <div class="rv" style="--i: 0; display: grid; gap: 14px">
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px"><span style="font-family: {{t.mono}}; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: {{t.mute}}">Result · {{rp.outLabel}}</span>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap"><sc-for list="{{rp.acts}}" as="acP" hint-placeholder-count="3"><button type="button" class="flat" onClick="{{acP.go}}" style="height: 36px; padding: 0 12px; border: 0; border-radius: {{t.rSmall}}; background-color: {{t.compKey}}; font-size: 13px">{{acP.label}}</button></sc-for></div>
+      </div>
+      <div class="well" style="padding: 20px 22px; border-radius: 12px; background-color: {{t.composer}}; display: grid; gap: 12px">
+        <sc-for list="{{rp.lines}}" as="lnP" hint-placeholder-count="3"><p style="margin: 0; line-height: 1.6; font-size: 15px">{{lnP.text}}</p></sc-for>
+      </div>
+    </div>
+  </sc-if>
+</div>
+      <details class="flush" style="border-radius: 12px; padding: 18px 22px">
+        <summary style="cursor: pointer; font-family: {{t.mono}}; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: {{t.mute}}">How it’s set up · instructions for the AI</summary>
+        <div style="margin-top: 16px; display: grid; gap: 14px">
+          <sc-if value="{{sp.hasInstr}}" hint-placeholder-val="{{ true }}"><p style="margin: 0; line-height: 1.6">{{sp.instr}}</p></sc-if>
+          <sc-for list="{{sp.fieldsAI}}" as="fa" hint-placeholder-count="2"><div style="display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 16px; padding-top: 12px; border-top: 1px solid rgba(0,0,0,.35)"><span style="display: grid; gap: 4px"><span>{{fa.label}}</span><span style="font-family: {{t.mono}}; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: {{t.mute}}">{{fa.kind}}</span></span><span style="color: {{t.mute}}; font-size: 14px; line-height: 1.55">{{fa.ai}}</span></div></sc-for>
         </div>
-      </form>
-      <sc-if value="{{sp.done}}" hint-placeholder-val="{{ false }}">
-        <div class="rv" style="--i: 0; display: grid; gap: 12px">
-          <span style="font-family: {{t.mono}}; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: {{t.mute}}">Result · {{sp.outLabel}}</span>
-          <sc-if value="{{sp.oText}}" hint-placeholder-val="{{ true }}">
-            <ol class="flush" style="margin: 0; padding: 24px 28px; border-radius: {{t.r}}; list-style: none; display: grid; gap: 14px">
-              <sc-for list="{{sp.lines}}" as="ln" hint-placeholder-count="3"><li style="display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 12px; line-height: 1.6"><span style="font-family: {{t.mono}}; font-size: 12px; color: {{t.mute}}; padding-top: 3px">{{ln.n}}</span><span>{{ln.text}}</span></li></sc-for>
-            </ol>
-          </sc-if>
-          <sc-if value="{{sp.oImage}}" hint-placeholder-val="{{ false }}">
-            <figure class="flush" style="margin: 0; border-radius: {{t.r}}; overflow: hidden; background-color: #101011">
-              <svg viewBox="0 0 640 380" role="img" aria-label="Generated diagram: an animal cell with its nucleus, mitochondria, membrane and ribosomes labelled" style="display: block; width: 100%; height: auto">
-                <ellipse cx="300" cy="190" rx="220" ry="150" fill="#1C1E1C" stroke="#9FD7B8" stroke-width="2"></ellipse>
-                <ellipse cx="300" cy="190" rx="212" ry="142" fill="none" stroke="#9FD7B8" stroke-opacity=".35" stroke-width="1"></ellipse>
-                <circle cx="290" cy="185" r="58" fill="#2A2533" stroke="#C3A9F0" stroke-width="2"></circle>
-                <circle cx="300" cy="175" r="18" fill="#C3A9F0" fill-opacity=".45"></circle>
-                <g fill="#3A2A1F" stroke="#F2B27A" stroke-width="1.6"><ellipse cx="160" cy="130" rx="34" ry="15" transform="rotate(-20 160 130)"></ellipse><ellipse cx="420" cy="260" rx="36" ry="15" transform="rotate(15 420 260)"></ellipse><ellipse cx="430" cy="120" rx="30" ry="13" transform="rotate(30 430 120)"></ellipse></g>
-                <g fill="#EDEDEA"><circle cx="200" cy="250" r="3"></circle><circle cx="215" cy="262" r="3"></circle><circle cx="380" cy="160" r="3"></circle><circle cx="230" cy="110" r="3"></circle><circle cx="365" cy="300" r="3"></circle></g>
-                <g stroke="#EDEDEA" stroke-opacity=".5" stroke-width="1"><path d="M290 127 L 300 40"></path><path d="M455 117 L 560 70"></path><path d="M215 262 L 120 330"></path><path d="M515 190 L 580 190"></path></g>
-                <g fill="#EDEDEA" font-family="Geist Mono, monospace" font-size="13" letter-spacing="1"><text x="300" y="32" text-anchor="middle">NUCLEUS</text><text x="566" y="64">MITOCHONDRION</text><text x="110" y="348" text-anchor="middle">RIBOSOMES</text><text x="586" y="194">MEMBRANE</text></g>
-              </svg>
-              <figcaption style="padding: 14px 20px; display: flex; justify-content: space-between; gap: 12px; font-family: {{t.mono}}; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: {{t.mute}}"><span>{{sp.imgCap}}</span><span>PNG · 1600 × 950</span></figcaption>
-            </figure>
-          </sc-if>
-          <sc-if value="{{sp.oVideo}}" hint-placeholder-val="{{ false }}">
-            <figure class="flush" style="margin: 0; border-radius: {{t.r}}; overflow: hidden; background-color: #0B0B0C">
-              <div style="position: relative; aspect-ratio: 16 / 9; display: grid; place-items: center">
-                <canvas ref="{{wireRef}}" data-k="ribbon" data-f="{{sp.vf}}" data-s="300" aria-hidden="true" style="width: 300px; height: 300px; display: block; opacity: .9"></canvas>
-                <span style="position: absolute; left: 20px; top: 16px; font-family: {{t.mono}}; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: {{t.mute}}">{{sp.vidCap}}</span>
-              </div>
-              <div style="display: flex; align-items: center; gap: 16px; padding: 14px 20px">
-                <button type="button" class="flat" onClick="{{sp.togglePlay}}" aria-label="{{sp.playLabel}}" style="width: 40px; height: 40px; border: 0; border-radius: {{t.rSmall}}; background-color: {{t.compKey}}; display: grid; place-items: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="{{sp.playD}}"></path></svg></button>
-                <span aria-hidden="true" style="flex: 1; height: 2px; background-color: rgba(244,244,240,.2); position: relative; display: block"><span class="vbar" style="position: absolute; left: 0; top: -1px; height: 4px; width: 100%; background-color: {{t.lcdInk}}; display: block; transform-origin: 0 50%; animation-play-state: {{sp.playState}}"></span></span>
-                <span style="font-family: {{t.mono}}; font-size: 12px; color: {{t.mute}}">0:42</span>
-              </div>
-            </figure>
-          </sc-if>
-          <sc-if value="{{sp.oMixed}}" hint-placeholder-val="{{ false }}">
-            <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px">
-              <sc-for list="{{sp.cards}}" as="fc" hint-placeholder-count="3">
-                <div class="flush" style="border-radius: {{t.r}}; padding: 16px; display: grid; gap: 12px">
-                  <span aria-hidden="true" style="height: 96px; border-radius: 6px; background-color: #101011; display: grid; place-items: center"><svg width="64" height="64" viewBox="0 0 64 64" fill="none" stroke="#9FD7B8" stroke-width="1.4"><path d="{{fc.d}}"></path></svg></span>
-                  <span style="font-weight: {{t.titleW}}">{{fc.term}}</span>
-                  <span style="font-size: 13.5px; color: {{t.mute}}">{{fc.def}}</span>
-                </div>
-              </sc-for>
-            </div>
-          </sc-if>
-          <div style="display: flex; gap: 10px"><button type="button" class="flat" onClick="{{sp.noop}}" style="height: 40px; padding: 0 14px; border: 0; border-radius: {{t.rSmall}}; background-color: {{t.compKey}}; font-size: 14px; display: flex; align-items: center; gap: 8px">Open</button><button type="button" class="flat" onClick="{{sp.noop}}" style="height: 40px; padding: 0 14px; border: 0; border-radius: {{t.rSmall}}; background-color: {{t.compKey}}; font-size: 14px; display: flex; align-items: center; gap: 8px">Download</button><button type="button" class="flat" onClick="{{sp.noop}}" style="height: 40px; padding: 0 14px; border: 0; border-radius: {{t.rSmall}}; background-color: {{t.compKey}}; font-size: 14px; display: flex; align-items: center; gap: 8px">Send to a chat</button></div>
-        </div>
-      </sc-if>
+      </details>
     </section>
     <section aria-labelledby="usedBy" class="rv" style="--i: 3; margin-top: 80px; display: grid; gap: 16px">
       <div style="display: flex; align-items: baseline; justify-content: space-between">
@@ -1066,66 +1103,119 @@ body{margin:0}
 <!-- NEW SKILL -->
 <sc-if value="{{isSkillNew}}" hint-placeholder-val="{{ false }}">
     <div style="height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 16px">
-      <div style="display: flex; align-items: center; gap: 16px"><button type="button" class="flat" onClick="{{goSkills}}" style="height: 40px; padding: 0 14px 0 10px; border: 0; border-radius: {{t.rSmall}}; background-color: {{t.compKey}}; display: flex; align-items: center; gap: 8px; font-size: 14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg>Skills</button><span class="well" style="font-family: {{t.mono}}; font-size: 11px; line-height: 1; letter-spacing: .08em; text-transform: uppercase; padding: 6px 10px; border-radius: {{t.rSmall}}; background-color: {{t.well}}; color: {{t.wellInk}}">New skill · draft saved</span></div>
-      <div style="display: flex; align-items: center; gap: 12px"><div role="group" aria-label="How to build" class="well" style="position: relative; width: 200px; height: 46px; display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border-radius: {{t.r}}; background-color: {{t.sideWell}}">
-          <span aria-hidden="true" class="cap k" style="position: absolute; top: 4px; bottom: 4px; left: {{sn.capL}}; width: calc(50% - 4px); border-radius: 6px; background-color: {{t.sideKey}}"></span>
-          <button type="button" onClick="{{sn.guided}}" aria-pressed="{{sn.gP}}" style="position: relative; border: 0; background: transparent; cursor: pointer; font: inherit; font-size: 14px; color: {{sn.gInk}}">Guided</button>
-          <button type="button" onClick="{{sn.advanced}}" aria-pressed="{{sn.aP}}" style="position: relative; border: 0; background: transparent; cursor: pointer; font: inherit; font-size: 14px; color: {{sn.aInk}}">Advanced</button>
+      <div style="display: flex; align-items: center; gap: 16px"><button type="button" class="flat" onClick="{{goSkills}}" style="height: 40px; padding: 0 14px 0 10px; border: 0; border-radius: {{t.rSmall}}; background-color: {{t.compKey}}; display: flex; align-items: center; gap: 8px; font-size: 14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>Skills</button><span class="well" style="font-family: {{t.mono}}; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: {{t.mute}}; padding: 6px 10px; border-radius: {{t.rSmall}}; background-color: {{t.well}}">{{skb.tag}}</span></div>
+      <div style="display: flex; align-items: center; gap: 12px">
+        <div role="group" aria-label="How much to set up" class="well" style="position: relative; width: 220px; height: 46px; display: grid; grid-template-columns: 1fr 1fr; border-radius: {{t.rSmall}}; background-color: {{t.well}}">
+          <span aria-hidden="true" class="cap k" style="position: absolute; top: 4px; bottom: 4px; left: {{skb.capL}}; width: calc(50% - 4px); border-radius: 6px; background-color: {{t.sideKey}}"></span>
+          <button type="button" onClick="{{skb.simple}}" aria-pressed="{{skb.sP}}" style="position: relative; border: 0; background: transparent; cursor: pointer; font: inherit; font-size: 14px; color: {{skb.sInk}}">Simple</button>
+          <button type="button" onClick="{{skb.advanced}}" aria-pressed="{{skb.aP}}" style="position: relative; border: 0; background: transparent; cursor: pointer; font: inherit; font-size: 14px; color: {{skb.aInk}}">Advanced</button>
         </div>
-        <button type="button" class="k acc" onClick="{{sn.create}}" style="height: 46px; padding: 0 22px 2px; border: 0; border-radius: {{t.rSmall}}; background-color: {{t.accent}}; color: {{t.accentInk}}; font-weight: 500; font-size: 14px">Create skill</button></div>
-    </div>
-    <header class="rv" style="--i: 0; margin-top: 56px; display: flex; gap: 24px; align-items: center">
-      <div style="flex: 1; min-width: 0; height: 80px; display: flex; flex-direction: column; justify-content: space-between">
-        <h1 style="margin: 0; font-family: {{t.head}}; font-weight: {{t.headW}}; font-size: {{h1Size}}; line-height: 1.05; letter-spacing: -0.03em">New skill</h1>
-        <p style="margin: 0; color: {{t.mute}}">A skill does one task. Say what it should do; the preview on the right changes as you go.</p>
+        <button type="button" class="k acc" onClick="{{skb.create}}" style="height: 46px; padding: 0 22px 2px; border: 0; border-radius: {{t.rSmall}}; background-color: {{t.accent}}; color: {{t.accentInk}}; font-weight: 500; font-size: 14px">{{skb.createLabel}}</button>
       </div>
+    </div>
+    <header class="rv" style="--i: 0; margin-top: 48px; display: grid; gap: 10px">
+      <h1 style="margin: 0; font-family: {{t.head}}; font-weight: {{t.headW}}; font-size: {{h1Size}}; line-height: 1.05; letter-spacing: -0.03em">{{skb.title}}</h1>
+      <p style="margin: 0; color: {{t.mute}}; max-width: 620px">A skill is a small control panel: instructions for the AI, and the fields people fill in. The preview on the right is the real thing, so you can try it as you build.</p>
     </header>
-    <div style="margin-top: 136px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: start">
-      <div class="rv" style="--i: 1; display: grid; gap: 28px">
-        <sc-if value="{{sn.isGuided}}" hint-placeholder-val="{{ true }}">
-          <ol style="margin: 0; padding: 0; list-style: none; display: flex; gap: 6px">
-            <sc-for list="{{sn.steps}}" as="sp2" hint-placeholder-count="4">
-              <li><button type="button" class="row sb {{sp2.cls}}" onClick="{{sp2.pick}}" aria-current="{{sp2.current}}" style="height: 32px; padding: 0 10px; border-radius: {{t.rSmall}}; background-color: {{sp2.bg}}; display: flex; align-items: center; gap: 8px; font-family: {{t.mono}}; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: {{sp2.ink}}"><span aria-hidden="true" style="width: 6px; height: 6px; border-radius: 1.5px; background-color: {{sp2.led}}"></span>{{sp2.label}}</button></li>
-            </sc-for>
-          </ol>
-          <h2 style="margin: 0; font-family: {{t.head}}; font-size: 26px; font-weight: {{t.headW}}; letter-spacing: -0.01em">{{sn.ask}}</h2>
-          <p style="margin: -12px 0 0; color: {{t.mute}}; font-size: 14px">{{sn.help}}</p>
-          <div style="display: flex; flex-wrap: wrap; gap: 10px">
-            <sc-for list="{{sn.opts}}" as="o" hint-placeholder-count="3">
-              <button type="button" class="{{o.cls}}" onClick="{{o.pick}}" aria-pressed="{{o.p}}" style="padding: 10px 16px; border: 0; border-radius: {{t.rSmall}}; background-color: {{o.bg}}; color: {{o.ink}}; font: inherit; font-size: 14px; cursor: pointer">{{o.text}}</button>
-            </sc-for>
-          </div>
-          <sc-if value="{{sn.isWho}}" hint-placeholder-val="{{ false }}"><button type="button" class="flat" onClick="{{sn.share}}" style="height: 40px; padding: 0 14px; border: 0; border-radius: {{t.rSmall}}; background-color: {{t.compKey}}; font-size: 14px; display: flex; align-items: center; gap: 8px">Choose people and groups</button></sc-if>
-          <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 12px"><button type="button" class="k" onClick="{{sn.back}}" style="height: 46px; padding: 0 20px 2px; border: 0; border-radius: {{t.r}}; background-color: {{t.key}}; font-weight: {{t.keyW}}; font-size: 14px; display: flex; align-items: center; gap: 8px">Back</button><button type="button" class="k" onClick="{{sn.next}}" style="height: 46px; padding: 0 20px 2px; border: 0; border-radius: {{t.r}}; background-color: {{t.key}}; font-weight: {{t.keyW}}; font-size: 14px; display: flex; align-items: center; gap: 8px">{{sn.nextLabel}}</button></div>
+    <div style="margin-top: 72px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 64px; align-items: start">
+      <div class="rv" style="--i: 1; display: grid; gap: 36px">
+        <section style="display: grid; gap: 14px">
+          <label style="display: grid; gap: 8px"><span style="font-family: {{t.mono}}; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: {{t.mute}}">Name</span><input value="{{skb.name}}" onChange="{{skb.onName}}" placeholder="For example, Physics summary maker" class="well" style="height: 48px; padding: 0 14px; border: 0; outline: 0; border-radius: {{t.rSmall}}; background-color: {{t.composer}}; font-family: inherit; color: inherit; font-size: 16px"></label>
+          <label style="display: grid; gap: 8px"><span style="font-family: {{t.mono}}; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: {{t.mute}}">Description · what people read before they use it</span><input value="{{skb.desc}}" onChange="{{skb.onDesc}}" placeholder="One line: what it makes, from what" class="well" style="height: 46px; padding: 0 14px; border: 0; outline: 0; border-radius: {{t.rSmall}}; background-color: {{t.composer}}; font-family: inherit; color: inherit; font-size: 15px"></label>
+          <label style="display: grid; gap: 8px"><span style="font-family: {{t.mono}}; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: {{t.mute}}">Instructions · what it should do with everything below</span><textarea onChange="{{skb.onInstr}}" rows="4" placeholder="For example: Summarise the text for a first-year student. Use the points to consider as the outline. Answer in the language chosen." class="well" style="padding: 12px 14px; border: 0; outline: 0; border-radius: {{t.rSmall}}; background-color: {{t.composer}}; font-family: inherit; color: inherit; font-size: 15px; line-height: 1.5; resize: vertical">{{skb.instr}}</textarea></label>
+        </section>
+        <sc-if value="{{skb.isAdv}}" hint-placeholder-val="{{ false }}">
+          <section style="display: grid; gap: 18px">
+            <div style="display: flex; gap: 24px; flex-wrap: wrap; align-items: end">
+              <label style="display: grid; gap: 8px"><span style="font-family: {{t.mono}}; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: {{t.mute}}">Model it runs with</span><select class="well" onChange="{{skb.onModel}}" style="height: 44px; padding: 0 12px; border: 0; outline: 0; border-radius: {{t.rSmall}}; background-color: {{t.composer}}; font-family: inherit; color: inherit; font-size: 14px"><sc-for list="{{skb.models}}" as="bm" hint-placeholder-count="3"><option value="{{bm.name}}" selected="{{bm.sel}}">{{bm.name}}</option></sc-for></select></label>
+              <div style="display: grid; gap: 8px"><span style="font-family: {{t.mono}}; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: {{t.mute}}">Layout</span><div style="display: flex; gap: 8px"><sc-for list="{{skb.layouts}}" as="bl" hint-placeholder-count="3"><button type="button" class="{{bl.cls}}" onClick="{{bl.pick}}" aria-pressed="{{bl.p}}" style="height: 40px; padding: 0 14px; border: 0; border-radius: {{t.rSmall}}; background-color: {{bl.bg}}; color: {{bl.ink}}; font-size: 14px">{{bl.label}}</button></sc-for></div></div>
+            </div>
+            <span style="font-size: 13.5px; color: {{t.mute}}">{{skb.layoutNote}}</span>
+            <div style="display: grid; gap: 8px"><span style="font-family: {{t.mono}}; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: {{t.mute}}">Results it can give</span><div style="display: flex; gap: 8px; flex-wrap: wrap"><sc-for list="{{skb.outs}}" as="bo" hint-placeholder-count="3"><button type="button" class="{{bo.cls}}" onClick="{{bo.pick}}" aria-pressed="{{bo.p}}" style="height: 36px; padding: 0 12px; border: 0; border-radius: {{t.rSmall}}; background-color: {{bo.bg}}; color: {{bo.ink}}; font-size: 13.5px">{{bo.label}}</button></sc-for></div></div>
+            <div style="display: grid; gap: 8px"><span style="font-family: {{t.mono}}; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: {{t.mute}}">Knowledge · files it always reads, from your Tec cloud</span><div style="display: flex; gap: 8px; flex-wrap: wrap"><sc-for list="{{skb.know}}" as="bk" hint-placeholder-count="3"><button type="button" class="{{bk.cls}}" onClick="{{bk.pick}}" aria-pressed="{{bk.p}}" style="height: 36px; padding: 0 12px; border: 0; border-radius: {{t.rSmall}}; background-color: {{bk.bg}}; color: {{bk.ink}}; font-size: 13.5px">{{bk.label}}</button></sc-for></div></div>
+          </section>
         </sc-if>
-        <sc-if value="{{sn.isAdv}}" hint-placeholder-val="{{ false }}">
-          <label style="display: grid; gap: 8px"><span style="font-family: {{t.mono}}; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: {{t.mute}}">Name</span><input value="{{sn.name}}" onChange="{{sn.onName}}" class="well" style="height: 44px; padding: 0 14px; border: 0; outline: 0; border-radius: {{t.rSmall}}; background-color: {{t.composer}}; color: inherit; font: inherit"></label>
-          <label style="display: grid; gap: 8px"><span style="font-family: {{t.mono}}; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: {{t.mute}}">Instructions</span><textarea rows="6" class="well" style="padding: 12px 14px; border: 0; outline: 0; border-radius: {{t.rSmall}}; background-color: {{t.composer}}; color: inherit; font: inherit; line-height: 1.55; resize: vertical">{{sn.instr}}</textarea></label>
-          <div style="display: grid; gap: 8px"><span style="font-family: {{t.mono}}; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: {{t.mute}}">What someone gives it</span><div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{sn.fieldOpts}}" as="o" hint-placeholder-count="4"><button type="button" class="{{o.cls}}" onClick="{{o.pick}}" aria-pressed="{{o.p}}" style="padding: 8px 12px; border: 0; border-radius: {{t.rSmall}}; background-color: {{o.bg}}; color: {{o.ink}}; font: inherit; font-size: 13.5px; cursor: pointer">{{o.text}}</button></sc-for></div></div>
-          <div style="display: grid; gap: 8px"><span style="font-family: {{t.mono}}; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: {{t.mute}}">What it makes</span><div role="group" aria-label="What it makes" style="display: flex; flex-wrap: wrap; gap: 8px">
-          <sc-for list="{{sn.outOpts}}" as="ty" hint-placeholder-count="4">
-            <button type="button" class="{{ty.cls}}" onClick="{{ty.pick}}" aria-pressed="{{ty.p}}" style="height: 32px; padding: 0 12px; border: 0; border-radius: {{t.rSmall}}; background-color: {{ty.bg}}; font-family: {{t.mono}}; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: {{ty.ink}}; cursor: pointer">{{ty.label}}</button>
+        <section style="display: grid; gap: 14px">
+          <div style="display: flex; align-items: baseline; justify-content: space-between"><h2 style="margin: 0; font-family: {{t.head}}; font-size: 21px; font-weight: {{t.headW}}">Fields people fill in</h2><span style="font-family: {{t.mono}}; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: {{t.mute}}">{{skb.nF}}</span></div>
+          <sc-for list="{{skb.fields}}" as="bf" hint-placeholder-count="2">
+            <div class="flush" style="border-radius: 12px; padding: 14px; display: grid; gap: 12px">
+              <div style="display: flex; align-items: center; gap: 10px">
+                <span style="font-family: {{t.mono}}; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: {{t.mute}}; width: 22px">{{bf.n}}</span>
+                <input aria-label="Field label" value="{{bf.label}}" onChange="{{bf.onLabel}}" placeholder="Label people see" class="well" style="flex: 1; min-width: 0; height: 42px; padding: 0 12px; border: 0; outline: 0; border-radius: {{t.rSmall}}; background-color: {{t.composer}}; font-family: inherit; color: inherit; font-size: 15px">
+              </div>
+              <div style="display: flex; align-items: center; gap: 8px; padding-left: 32px">
+                <select aria-label="Field type" class="well" onChange="{{bf.onType}}" style="flex: 1; min-width: 0; height: 40px; padding: 0 10px; border: 0; outline: 0; border-radius: {{t.rSmall}}; background-color: {{t.composer}}; font-family: inherit; color: inherit; font-size: 14px"><sc-for list="{{bf.types}}" as="bt" hint-placeholder-count="3"><option value="{{bt.k}}" selected="{{bt.sel}}">{{bt.name}}</option></sc-for></select>
+                <button type="button" class="flat" onClick="{{bf.up}}" disabled="{{bf.noUp}}" aria-label="Move up" style="width: 34px; height: 34px; padding: 0; border: 0; border-radius: 8px; background-color: transparent; color: {{t.mute}}; display: grid; place-items: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"></path></svg></button>
+                <button type="button" class="flat" onClick="{{bf.down}}" aria-label="Move down" style="width: 34px; height: 34px; padding: 0; border: 0; border-radius: 8px; background-color: transparent; color: {{t.mute}}; display: grid; place-items: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
+                <button type="button" class="flat" onClick="{{bf.rm}}" aria-label="Remove field" style="width: 34px; height: 34px; padding: 0; border: 0; border-radius: 8px; background-color: transparent; color: {{t.mute}}; display: grid; place-items: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+              </div>
+              <sc-if value="{{bf.hasOpts}}" hint-placeholder-val="{{ false }}"><label style="display: grid; gap: 6px; padding-left: 32px"><span style="font-family: {{t.mono}}; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: {{t.mute}}">Choices, separated by commas</span><input value="{{bf.opts}}" onChange="{{bf.onOpts}}" class="well" style="height: 40px; padding: 0 12px; border: 0; outline: 0; border-radius: {{t.rSmall}}; background-color: {{t.composer}}; font-family: inherit; color: inherit; font-size: 14px"></label></sc-if>
+              <sc-if value="{{bf.showMore}}" hint-placeholder-val="{{ false }}"><button type="button" class="flat" onClick="{{bf.toggle}}" style="justify-self: start; margin-left: 32px; height: 32px; padding: 0 12px; border: 0; border-radius: {{t.rSmall}}; background-color: {{t.compKey}}; font-size: 13px">{{bf.moreLabel}}</button></sc-if>
+              <sc-if value="{{bf.isOpen}}" hint-placeholder-val="{{ false }}">
+                <div style="display: grid; gap: 12px; padding-left: 32px">
+                  <label style="display: grid; gap: 6px"><span style="font-family: {{t.mono}}; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: {{t.mute}}">Help text people see</span><input value="{{bf.hint}}" onChange="{{bf.onHint}}" placeholder="For example: paste the text here" class="well" style="height: 40px; padding: 0 12px; border: 0; outline: 0; border-radius: {{t.rSmall}}; background-color: {{t.composer}}; font-family: inherit; color: inherit; font-size: 14px"></label>
+                  <label style="display: grid; gap: 6px"><span style="font-family: {{t.mono}}; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: {{t.mute}}">Instructions for the AI · what to do with this field</span><textarea onChange="{{bf.onAi}}" rows="3" placeholder="For example: use this as the outline of the summary" class="well" style="padding: 10px 12px; border: 0; outline: 0; border-radius: {{t.rSmall}}; background-color: {{t.composer}}; font-family: inherit; color: inherit; font-size: 14px; line-height: 1.5; resize: vertical">{{bf.ai}}</textarea></label>
+                  <button type="button" class="{{bf.req.cls}}" onClick="{{bf.req.pick}}" aria-pressed="{{bf.req.p}}" style="justify-self: start; height: 34px; padding: 0 12px; border: 0; border-radius: {{t.rSmall}}; background-color: {{bf.req.bg}}; color: {{bf.req.ink}}; font-size: 13px">{{bf.req.label}}</button>
+                </div>
+              </sc-if>
+            </div>
           </sc-for>
-        </div></div>
-        </sc-if>
+          <div style="display: grid; gap: 8px"><span style="font-family: {{t.mono}}; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: {{t.mute}}">Add a field</span><div style="display: flex; gap: 8px; flex-wrap: wrap"><sc-for list="{{skb.adds}}" as="ba" hint-placeholder-count="3"><button type="button" class="flat" onClick="{{ba.go}}" style="height: 36px; padding: 0 12px 0 10px; border: 0; border-radius: {{t.rSmall}}; background-color: {{t.compKey}}; font-size: 13.5px; display: flex; align-items: center; gap: 6px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>{{ba.label}}</button></sc-for></div></div>
+        </section>
       </div>
       <aside aria-label="Preview" class="rv" style="--i: 2; display: grid; gap: 14px; position: sticky; top: 24px">
-        <span style="font-family: {{t.mono}}; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: {{t.mute}}">Preview · what people will see</span>
-        <div class="flush" style="border-radius: {{t.rBig}}; padding: 24px; display: grid; gap: 20px">
-          <div style="display: flex; align-items: center; gap: 16px">
-            <span aria-hidden="true" class="flush glare glowW" style="width: 48px; height: 48px; border-radius: 10px; background-color: {{t.lcdBg}}; display: grid; place-items: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="{{t.lcdInk}}" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" style="filter: {{t.lcdGlow}}"><path d="{{sn.d}}"></path></svg></span>
-            <span style="display: grid; gap: 4px; min-width: 0"><span style="font-weight: {{t.titleW}}; font-size: 17px">{{sn.name}}</span><span style="font-size: 13px; color: {{t.mute}}">{{sn.desc}}</span></span>
-          </div>
-          <div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{sn.tags}}" as="tg" hint-placeholder-count="1"><span class="well" style="padding: 4px 8px 4px 7px; border-radius: 4px; background-color: {{t.well}}; font-family: {{t.mono}}; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: {{tg.c}}; display: inline-flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 5px; height: 5px; border-radius: 1px; background-color: {{tg.c}}; box-shadow: 0 0 5px {{tg.c}}"></span>{{tg.t}}</span></sc-for></div>
-          <div style="display: grid; gap: 12px">
-            <sc-for list="{{sn.fields}}" as="fd" hint-placeholder-count="2">
-              <div style="display: grid; gap: 6px"><span style="font-family: {{t.mono}}; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: {{t.mute}}">{{fd}}</span><span class="well" aria-hidden="true" style="height: 40px; border-radius: {{t.rSmall}}; background-color: {{t.composer}}; display: block"></span></div>
-            </sc-for>
-            <sc-if value="{{sn.noFields}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13.5px; color: {{t.mute}}">Fields appear here once you say what it needs.</span></sc-if>
-          </div>
-          <div style="display: flex; justify-content: flex-end"><button type="button" class="k acc" disabled="{{ true }}" style="height: 40px; padding: 0 18px; border: 0; border-radius: {{t.rSmall}}; background-color: {{t.accent}}; color: {{t.accentInk}}; font-weight: 500; font-size: 14px">Run</button></div>
+        <span style="font-family: {{t.mono}}; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: {{t.mute}}">Preview · try it as you build</span>
+        <div class="flush" style="border-radius: 16px; padding: 24px; display: grid; gap: 22px">
+  <div style="display: flex; align-items: center; gap: 16px">
+    <span aria-hidden="true" class="flush glare glowW" style="width: 48px; height: 48px; flex: none; border-radius: 10px; background-color: {{t.lcdBg}}; display: grid; place-items: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="{{snp.tc}}" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" style="filter: drop-shadow(0 0 4px {{snp.tc}})"><path d="{{snp.d}}"></path></svg></span>
+    <span style="flex: 1; min-width: 0; display: grid; gap: 4px"><span style="font-size: 18px; font-weight: {{t.titleW}}">{{snp.name}}</span><span style="font-size: 13.5px; color: {{t.mute}}">{{snp.desc}}</span></span>
+    <sc-if value="{{snp.showModel}}" hint-placeholder-val="{{ true }}"><label style="display: grid; gap: 6px"><span style="font-family: {{t.mono}}; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: {{t.mute}}">Model</span><select class="well" onChange="{{snp.onModel}}" style="height: 40px; padding: 0 12px; border: 0; outline: 0; border-radius: {{t.rSmall}}; background-color: {{t.composer}}; font-family: inherit; color: inherit; font-size: 14px"><sc-for list="{{snp.models}}" as="mdN" hint-placeholder-count="3"><option value="{{mdN.name}}" selected="{{mdN.sel}}">{{mdN.name}}</option></sc-for></select></label></sc-if>
+    <sc-if value="{{snp.chatModel}}" hint-placeholder-val="{{ false }}"><span style="font-family: {{t.mono}}; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: {{t.mute}}">Runs with {{snp.model}}</span></sc-if>
+  </div>
+  <sc-if value="{{snp.isWizard}}" hint-placeholder-val="{{ false }}">
+    <div style="display: grid; gap: 10px">
+      <div style="display: flex; justify-content: space-between; gap: 12px"><span style="font-family: {{t.mono}}; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: {{t.mute}}">Step {{snp.stepN}} of {{snp.stepT}}</span><span style="font-family: {{t.mono}}; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: {{t.mute}}">{{snp.layoutNote}}</span></div>
+      <div aria-hidden="true" style="display: flex; gap: 4px"><sc-for list="{{snp.segs}}" as="sgN" hint-placeholder-count="5"><span style="flex: 1; height: 3px; border-radius: 2px; background-color: {{sgN.c}}; box-shadow: {{sgN.g}}"></span></sc-for></div>
+    </div>
+  </sc-if>
+  <form onSubmit="{{snp.submit}}" style="display: grid; gap: 22px">
+    <div style="display: grid; gap: 18px">
+      <sc-for list="{{snp.shown}}" as="fdN" hint-placeholder-count="2">
+        <div style="display: grid; gap: 8px">
+          <span style="display: flex; justify-content: space-between; gap: 12px"><span style="font-family: {{t.mono}}; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: {{t.mute}}">{{fdN.label}}{{fdN.reqMark}}</span><span style="font-family: {{t.mono}}; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: {{t.mute}}; opacity: .7">{{fdN.kindLabel}}</span></span>
+          <sc-if value="{{fdN.isText}}" hint-placeholder-val="{{ true }}"><input aria-label="{{fdN.label}}" value="{{fdN.value}}" onChange="{{fdN.on}}" placeholder="{{fdN.hint}}" class="well" style="height: 46px; padding: 0 14px; border: 0; outline: 0; border-radius: {{t.rSmall}}; background-color: {{t.composer}}; font-family: inherit; color: inherit; font-size: 15px"></sc-if>
+          <sc-if value="{{fdN.isLong}}" hint-placeholder-val="{{ false }}"><textarea aria-label="{{fdN.label}}" onChange="{{fdN.on}}" placeholder="{{fdN.hint}}" rows="4" class="well" style="padding: 12px 14px; border: 0; outline: 0; border-radius: {{t.rSmall}}; background-color: {{t.composer}}; font-family: inherit; color: inherit; font-size: 15px; line-height: 1.5; resize: vertical">{{fdN.value}}</textarea></sc-if>
+          <sc-if value="{{fdN.isChoice}}" hint-placeholder-val="{{ false }}"><div role="group" aria-label="{{fdN.label}}" style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{fdN.opts}}" as="opN" hint-placeholder-count="3"><button type="button" class="{{opN.cls}}" onClick="{{opN.pick}}" aria-pressed="{{opN.p}}" style="height: 38px; padding: 0 14px; border: 0; border-radius: {{t.rSmall}}; background-color: {{opN.bg}}; color: {{opN.ink}}; font-size: 14px; display: flex; align-items: center; gap: 8px"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: {{opN.r}}; background-color: {{opN.dot}}; box-shadow: {{opN.glow}}"></span>{{opN.label}}</button></sc-for></div><sc-if value="{{fdN.hasHint}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: {{t.mute}}">{{fdN.hint}}</span></sc-if></sc-if>
+          <sc-if value="{{fdN.isUpload}}" hint-placeholder-val="{{ false }}"><div class="well" onDragOver="{{fdN.over}}" onDrop="{{fdN.drop}}" style="padding: 18px; border-radius: 10px; background-color: {{t.composer}}; outline: 1px dashed {{t.mute}}; outline-offset: -6px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{t.mute}}" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4"></path></svg><span style="flex: 1; min-width: 160px; font-size: 14px; color: {{t.mute}}">{{fdN.upNote}}</span><label class="flat" style="position: relative; height: 38px; padding: 0 14px; border-radius: {{t.rSmall}}; background-color: {{t.compKey}}; font-size: 14px; display: inline-flex; align-items: center; cursor: pointer">Choose file<input type="file" multiple onChange="{{fdN.onFile}}" style="position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer"></label></div></sc-if>
+          <sc-if value="{{fdN.isCloud}}" hint-placeholder-val="{{ false }}"><div role="group" aria-label="{{fdN.label}}" style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{fdN.cloud}}" as="clN" hint-placeholder-count="3"><button type="button" class="{{clN.cls}}" onClick="{{clN.pick}}" aria-pressed="{{clN.p}}" style="height: 38px; padding: 0 14px 0 10px; border: 0; border-radius: {{t.rSmall}}; background-color: {{clN.bg}}; color: {{clN.ink}}; font-size: 14px; display: flex; align-items: center; gap: 8px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM14 3v5h5"></path></svg>{{clN.label}}</button></sc-for></div></sc-if>
+          <sc-if value="{{fdN.hasFiles}}" hint-placeholder-val="{{ false }}"><span style="font-family: {{t.mono}}; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: {{t.mute}}">Attached · {{fdN.fileTxt}}</span></sc-if>
         </div>
-        <span style="font-size: 13px; color: {{t.mute}}">After you create it, it opens on its own page where you can try it before sharing.</span>
+      </sc-for>
+      <sc-if value="{{snp.isEmpty}}" hint-placeholder-val="{{ false }}"><p class="well" style="margin: 0; padding: 18px; border-radius: 10px; background-color: {{t.composer}}; color: {{t.mute}}; font-size: 14px">Add a field and it shows up here, the way people will see it.</p></sc-if>
+    </div>
+    <div style="display: flex; align-items: center; gap: 12px; min-height: 46px">
+      <div style="flex: 1; min-width: 0; display: grid; gap: 8px">
+        <sc-if value="{{snp.idle}}" hint-placeholder-val="{{ true }}"><span style="font-size: 13.5px; color: {{t.mute}}">{{snp.idleNote}}</span></sc-if>
+        <sc-if value="{{snp.running}}" hint-placeholder-val="{{ false }}"><span role="status" style="display: flex; align-items: center; gap: 10px; font-family: {{t.mono}}; font-size: 12px; letter-spacing: .04em; color: {{t.wellInk}}"><span class="scan" aria-hidden="true" style="display: flex; gap: 4px; color: {{t.led}}"><i></i><i></i><i></i></span>{{snp.status}}</span><span class="well" aria-hidden="true" style="height: 6px; border-radius: 3px; background-color: {{t.composer}}; overflow: hidden; display: block"><span style="display: block; height: 100%; width: {{snp.pct}}; background-color: {{t.led}}; box-shadow: 0 0 8px {{t.led}}"></span></span></sc-if>
+        <sc-if value="{{snp.done}}" hint-placeholder-val="{{ false }}"><span role="status" style="font-family: {{t.mono}}; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: {{t.mute}}">Done · {{snp.model}}</span></sc-if>
+      </div>
+      <sc-if value="{{snp.canBack}}" hint-placeholder-val="{{ false }}"><button type="button" class="k" onClick="{{snp.back}}" style="height: 46px; padding: 0 18px 2px; border: 0; border-radius: {{t.rSmall}}; background-color: {{t.key}}; font-size: 14px">Back</button></sc-if>
+      <sc-if value="{{snp.showNext}}" hint-placeholder-val="{{ false }}"><button type="button" class="k" onClick="{{snp.next}}" style="height: 46px; padding: 0 20px 2px; border: 0; border-radius: {{t.rSmall}}; background-color: {{t.key}}; font-size: 14px">Next</button></sc-if>
+      <sc-if value="{{snp.showRun}}" hint-placeholder-val="{{ true }}"><button type="submit" class="k acc {{snp.runCls}}" disabled="{{snp.cantRun}}" style="height: 46px; padding: 0 22px 2px; border: 0; border-radius: {{t.rSmall}}; background-color: {{t.accent}}; color: {{t.accentInk}}; font-weight: 500; font-size: 14px; opacity: {{snp.runOp}}">{{snp.runLabel}}</button></sc-if>
+    </div>
+  </form>
+  <sc-if value="{{snp.done}}" hint-placeholder-val="{{ false }}">
+    <div class="rv" style="--i: 0; display: grid; gap: 14px">
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px"><span style="font-family: {{t.mono}}; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: {{t.mute}}">Result · {{snp.outLabel}}</span>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap"><sc-for list="{{snp.acts}}" as="acN" hint-placeholder-count="3"><button type="button" class="flat" onClick="{{acN.go}}" style="height: 36px; padding: 0 12px; border: 0; border-radius: {{t.rSmall}}; background-color: {{t.compKey}}; font-size: 13px">{{acN.label}}</button></sc-for></div>
+      </div>
+      <div class="well" style="padding: 20px 22px; border-radius: 12px; background-color: {{t.composer}}; display: grid; gap: 12px">
+        <sc-for list="{{snp.lines}}" as="lnN" hint-placeholder-count="3"><p style="margin: 0; line-height: 1.6; font-size: 15px">{{lnN.text}}</p></sc-for>
+      </div>
+    </div>
+  </sc-if>
+</div>
+        <span style="font-size: 13px; color: {{t.mute}}">Test runs here aren’t saved or shared. After you create it, it opens on its own page.</span>
       </aside>
     </div>
 </sc-if>
@@ -2099,7 +2189,8 @@ class Component extends DCLogic {
     const thread = (st.thread || []).map((m) => ({ you: m.who === 'you', agent: m.who !== 'you', text: m.text }));
     const qn = st.qn == null ? 5 : st.qn, lvl = st.lvl || 'intro';
     const prog = st.prog || 0, skS = st.sk || 'idle';
-    const ch = { inClass: !fresh, general: fresh, tag: fresh ? 'General chat' : 'Biology 101 · group 2', title: fresh ? (st.ctitle || 'New chat') : 'Week 6 questions',
+    const chatModel = st.chatModel || 'GPT-4o';
+    const ch = { model: chatModel, models: ['GPT-4o', 'GPT-4.1', 'Claude Sonnet', 'Gemini 2.5 Pro'].map((m) => ({ name: m, sel: m === chatModel })), onModel: (e) => this.setState({ chatModel: e.target.value }), inClass: !fresh, general: fresh, tag: fresh ? 'General chat' : 'Biology 101 · group 2', title: fresh ? (st.ctitle || 'New chat') : 'Week 6 questions',
       meta: fresh ? (st.cmeta || 'Started just now') : 'With Biology 101 tutor · started Tuesday', tileCls: fresh || wireP ? 'glowW' : 'glow', imgT: !fresh && !wireP, wireT: !fresh && wireP, wf: '5', avImg: !wireP, avWire: wireP, avCls: wireP ? 'glowW' : 'glow', who: fresh ? 'TECgpt' : 'Biology 101 tutor',
       ph: fresh ? 'Reply' : 'Reply to Biology 101 tutor', thread, thinking: !!st.think, think: st.think || '', typing: st.typing != null, typed: st.typing || '',
       stages: [ { n: '01', name: 'Glycolysis', text: 'In the cytoplasm. Glucose is split into two pyruvate, with a small gain of ATP.' },
@@ -2295,6 +2386,11 @@ class Component extends DCLogic {
         fields: [['Concept', 'text', 'Osmosis'], ['For', 'choice', 'Students', ['Students', 'Teachers']], ['Length', 'choice', 'Short', ['Short', 'Long']]] } };
     const custom = st.custom;
     if (custom) SK.custom = custom;
+    // experimental: skills as small control panels (general instructions + fields, each with its own instructions)
+    SK.physics = { name: 'Physics summary maker', desc: 'Summarises a physics text around the points you choose, in the language you pick.', d: SKD.explain, type: 'text', tags: ['Text'], sub: 'Made by you', by: 'You', runs: '~4 s', used: [], hint: '', fields: [['Text to summarise', 'text', ''], ['Points to consider', 'text', ''], ['Language', 'text', '']] };
+    SK.lesson = { name: 'Lesson plan builder', desc: 'Builds a lesson plan step by step: topic, goals, timing, activities and how you’ll check learning.', d: SKD.rubric, type: 'text', tags: ['Text'], sub: 'Published by Tec', by: 'Tec de Monterrey', runs: '~6 s', used: [], hint: '', fields: [1, 2, 3, 4, 5, 6, 7].map((n) => ['Field ' + n, 'text', '']) };
+    const USK = st.skills || {};
+    Object.keys(USK).forEach((id) => { const u = USK[id]; SK[id] = { name: u.name || 'Untitled skill', desc: u.desc || 'A new skill.', d: SKD.custom, type: 'text', tags: ['Text'], sub: 'Made by you', by: 'You', runs: '~4 s', used: [], hint: '', fields: (u.fields || []).map((f) => [f.label, 'text', '']) }; });
     const AGN = { 'g2-tutor': 'Biology 101 tutor', 'g2-weekly': 'Weekly review helper' };
     const agentCards = [
       { kind: 'bloom', name: 'Biology 101 tutor', sub: 'Biology 101 · group 2', desc: 'Answers course questions from the guide and week 6 slides.', by: 'You', convs: '312', tl: 'Agent', tr: 'On now', led: true, pick: goTutor },
@@ -2303,7 +2399,7 @@ class Component extends DCLogic {
       { kind: 'helix', name: 'Genetics problem helper', sub: 'Genetics', desc: 'Walks students through problems without giving answers away.', by: 'Marco Ruiz', convs: '141', tl: 'Agent', tr: '', pick: () => this.go('agent', { sel: 'gen-problem', view: 'classes' }) },
       { kind: 'fan', name: 'Lab safety helper', sub: 'Shared with you', desc: 'Checks lab plans against the safety rules before students start.', by: 'Ana Torres', convs: '1,208', tl: 'Agent', tr: 'Shared' },
       { kind: 'rose', name: 'Reading coach', sub: 'Published for everyone', desc: 'Summaries, key terms and questions for hard readings.', by: 'Tec de Monterrey', convs: '18,450', tl: 'Agent', tr: 'Published' } ];
-    const skillOrder = (custom ? ['custom'] : []).concat(['quiz', 'diagram', 'clip', 'cards', 'rubric', 'explain']);
+    const skillOrder = Object.keys(USK).reverse().concat(custom ? ['custom'] : []).concat(['physics', 'lesson', 'quiz', 'diagram', 'clip', 'cards', 'rubric', 'explain']);
     const goSkill = (id) => this.go('skill', { skill: id, sec: 'skills' });
     const skillCards = skillOrder.map((id) => { const k = SK[id]; return { id, name: k.name, sub: k.sub, tl: 'Skill', tr: k.tags.join(' + '), tags: k.tags, type: k.type, d: k.d, runs: k.runs, nf: String(k.fields.length), by: k.by, bar: false, pick: () => goSkill(id) }; });
     const hs = dispC ? cst : 'compact';
@@ -2326,7 +2422,7 @@ class Component extends DCLogic {
       showA: !isSk, showS: isSk, title: isSk ? 'Skills' : 'Agents',
       desc: isSk ? 'Skills do one task each: you can run them alone or give them to an agent.' : 'Agents hold a conversation and can use skills and other agents.',
       ph: isSk ? 'Search skills by name or who made them' : 'Search agents by name, class or who made them',
-      newLabel: isSk ? 'New skill' : 'New agent', newGo: isSk ? () => this.go('skillNew', { sec: 'skills' }) : () => this.go('canvas', { cvd: { mode: 'new', docked: false, step: 0, name: '', purpose: '', knows: [], can: [], leads: [], makes: [], sends: [], who: '' }, cvLast: null }),
+      newLabel: isSk ? 'New skill' : 'New agent', newGo: isSk ? () => this.go('skillNew', { sec: 'skills', sb: null }) : () => this.go('canvas', { cvd: { mode: 'new', docked: false, step: 0, name: '', purpose: '', knows: [], can: [], leads: [], makes: [], sends: [], who: '' }, cvLast: null }),
       types: [['all', 'All'], ['text', 'Text'], ['image', 'Image'], ['video', 'Video'], ['mixed', 'Mixed']].map(chip(tyF, (v) => this.setState({ ty: v }))),
       status: (isSk ? libSkills.length + ' skills' : libAgents.length + ' agents') + (q ? ' match' : '') };
     Object.assign(lib, { showTabs: !isSk, showSearch: isSk || agTab !== 'personal', searchTop: isSk ? '136px' : '40px', showA: !isSk && agTab !== 'personal', showPersonal: !isSk && agTab === 'personal',
@@ -2354,13 +2450,16 @@ class Component extends DCLogic {
     const pHit = (txt) => !pq || txt.toLowerCase().indexOf(pq) >= 0;
     const pkClose = () => this.setState({ pk: null, pkQ: '' });
     const pkRows = pkMode === 'agents' ? agentCards.filter((c) => pHit(c.name + ' ' + c.sub + ' ' + c.desc)).map((c) => Object.assign(MKA(c), { pick: () => { const a0 = ((this.state || {}).att || []).filter((x) => x.kind !== 'agent'); this.setState({ att: a0.concat([{ kind: 'agent', name: c.name }]), pk: null, pkQ: '' }); }, aria: 'Use ' + c.name }))
-      : pkMode === 'skills' ? skillOrder.filter((id) => pHit(SK[id].name + ' ' + SK[id].desc + ' ' + SK[id].by)).map((id) => Object.assign(MKS(id), { pick: () => { if (!hasAtt('skill', SK[id].name)) togAtt('skill', SK[id].name); this.setState({ pk: null, pkQ: '' }); }, aria: 'Use ' + SK[id].name })) : [];
+      : pkMode === 'skills' ? skillOrder.filter((id) => pHit(SK[id].name + ' ' + SK[id].desc + ' ' + SK[id].by)).map((id) => Object.assign(MKS(id), { pick: () => {
+          const item = { who: 'skill', sid: id, rid: 'c' + Date.now() };
+          if (scr === 'chat') { this.setState({ pk: null, pkQ: '', thread: ((this.state || {}).thread || []).concat([item]) }); if (this.follow) this.follow(true); }
+          else this.go('chat', { fresh: true, view: 'chats', ctitle: SK[id].name, cmeta: 'General chat · just now', thread: [item] }); }, aria: 'Run ' + SK[id].name + ' in the chat' })) : [];
     const addCmpFiles = (files) => { const fl0 = [].slice.call(files || []); if (!fl0.length) return; const s0 = this.state || {}; const names = fl0.map((f0) => f0.name);
       this.setState({ cmpUp: (s0.cmpUp || []).concat(names), att: (s0.att || []).concat(names.map((n) => ({ kind: 'file', name: n }))), pk: { mode: 'files', src: 'cloud' } }); };
     const pk = { open: !!pkS, isChoose: pkMode === 'choose', isList: pkMode === 'agents' || pkMode === 'skills', isFiles: pkMode === 'files', srcUp: pkUp, cloud: pkMode === 'files' && !pkUp,
       files: () => this.setState({ pk: { mode: 'files', src: 'cloud' }, pkQ: '' }), choose: () => this.setState({ pk: { mode: 'choose' }, pkQ: '' }), skills: () => this.setState({ pk: { mode: 'skills' }, pkQ: '' }),
       title: pkMode === 'files' ? 'Add files' : pkMode === 'choose' ? 'Agents and skills' : pkMode === 'agents' ? 'Agents' : 'Skills',
-      note: pkMode === 'files' ? 'The chat can read them. Only you can open them.' : pkMode === 'choose' ? 'Pick what you want to bring into this chat.' : pkMode === 'agents' ? 'Hand this chat to an agent. It answers with what it knows.' : 'Run one task inside this chat. You fill in a short form, it brings back a result.',
+      note: pkMode === 'files' ? 'The chat can read them. Only you can open them.' : pkMode === 'choose' ? 'Pick what you want to bring into this chat.' : pkMode === 'agents' ? 'Hand this chat to an agent. It answers with what it knows.' : 'A skill opens in the chat with its own fields. It runs with this chat’s model.',
       close: pkClose, toAgents: () => this.setState({ pk: { mode: 'agents' }, pkQ: '' }), toSkills: () => this.setState({ pk: { mode: 'skills' }, pkQ: '' }),
       listTabs: [['agents', 'Agents'], ['skills', 'Skills']].map(([k, label]) => { const on = pkMode === k; return { label, p: on ? 'true' : 'false', cls: on ? 'k' : '', bg: on ? t.sideKey : 'transparent', ink: on ? t.ink : t.mute, pick: () => this.setState({ pk: { mode: k }, pkQ: '' }) }; }),
       srcTabs: [['cloud', 'Your Tec cloud'], ['upload', 'Upload from your computer']].map(([k, label]) => { const on = (k === 'upload') === pkUp; return { label, p: on ? 'true' : 'false', cls: on ? 'k' : '', bg: on ? t.sideKey : 'transparent', ink: on ? t.ink : t.mute, pick: () => this.setState({ pk: { mode: 'files', src: k } }) }; }),
@@ -2370,7 +2469,67 @@ class Component extends DCLogic {
       nFiles: att.filter((x) => x.kind === 'file').length, doneLabel: att.filter((x) => x.kind === 'file').length ? 'Attach ' + att.filter((x) => x.kind === 'file').length : 'Done',
       upOver: (e) => { e.preventDefault(); }, upDrop: (e) => { e.preventDefault(); addCmpFiles(e.dataTransfer && e.dataTransfer.files); }, onUpload: (e) => addCmpFiles(e.target.files) };
     const homeMicro = ['a:0', 's:quiz', 'a:1', 's:diagram', 'a:3', 's:clip'].map((k, i) => Object.assign(MK(k), { i: i + 4 }));
-    ch.thread = (st.thread || []).map((m) => ({ you: m.who === 'you', agent: m.who !== 'you', text: m.text, hasAtt: !!(m.att && m.att.length), attTxt: (m.att || []).join(' · '), hasCards: !!(m.cards && m.cards.length), cards: (m.cards || []).map(MK) }));
+    // ---- skill specs and the one runner that shows them everywhere
+    const MODELS = ['GPT-4o', 'GPT-4.1', 'Claude Sonnet', 'Gemini 2.5 Pro'];
+    const F = (id, label, type, hint, ai, opts, req) => ({ id, label, type, hint: hint || '', ai: ai || '', opts: opts || '', req: req !== false });
+    const SPEC = {
+      physics: { instr: 'Summarise the text for a first-year physics student. Use the points to consider as the outline, keep the equations, and answer in the language chosen.', model: 'GPT-4o', layout: 'auto', out: ['Text', 'PDF', 'Word'],
+        fields: [F('t', 'Text to summarise', 'long', 'Paste the text here', 'This is the source. Do not add facts that are not in it.'), F('p', 'Points to consider', 'text', 'For example: 3 main ideas, as bullet points', 'Use these as the structure of the summary.', '', false), F('l', 'Language', 'single', '', 'Write the whole answer in this language.', 'Spanish, English'), F('c', 'Also read', 'cloud', 'Optional: a file from your Tec cloud', 'Use it only to check terms.', '', false)],
+        lines: (v) => ['Summary · ' + (v.l || 'Spanish'), '1. Newton’s first law: an object keeps its motion unless a net force acts on it.', '2. F = m·a links the net force to how quickly the motion changes.', '3. Forces come in pairs: every action has an equal and opposite reaction.'] },
+      lesson: { instr: 'Build a lesson plan a teacher can use tomorrow. Keep each section short. Match the timing to the length chosen.', model: 'GPT-4o', layout: 'steps', out: ['Text', 'Word', 'PDF'],
+        fields: [F('a', 'Topic', 'text', 'For example: cellular respiration'), F('b', 'Course and level', 'single', '', '', 'Prep school, First year, Advanced'), F('c', 'Length of the class', 'single', '', 'Split the plan into blocks that fit this length.', '50 min, 80 min, 2 h'),
+          F('d', 'What students should be able to do', 'long', 'One goal per line'), F('e', 'Activities to include', 'multi', '', 'Include every activity picked.', 'Short lecture, Group work, Lab, Quiz, Discussion'), F('f', 'Materials', 'cloud', 'Slides or readings from your Tec cloud', 'Point to these by name in the plan.', '', false), F('g', 'How you’ll check learning', 'single', '', '', 'Exit ticket, Quiz, Presentation')],
+        lines: (v) => ['Lesson plan · ' + (v.a || 'Cellular respiration') + ' · ' + (v.c || '50 min'), 'Opening, 10 min: a question on the board to bring back last class.', 'Main block: ' + ((v.e || []).join(', ') || 'short lecture and group work') + '.', 'Close: ' + (v.g || 'exit ticket') + ', 5 minutes.'] } };
+    const legacy = (id) => { const k = SK[id] || SK.quiz; return { instr: k.desc, model: 'GPT-4o', layout: 'auto', out: k.tags,
+      fields: (k.fields || []).map((f, i) => F('f' + i, f[0], f[1] === 'choice' ? 'single' : 'text', f[2] ? 'For example: ' + f[2] : '', '', (f[3] || []).join(', '))), lines: () => k.lines || ['A first result would appear here.'] }; };
+    const specOf = (id) => { const u = USK[id]; if (u) return Object.assign({ lines: null }, u); return SPEC[id] || legacy(id); };
+    const CLOUD2 = ['Course guide', 'Week 6 slides', 'Lab manual', 'Reading list'];
+    const KIND = { text: 'Short text', long: 'Long text', single: 'One choice', multi: 'Several choices', upload: 'File upload', cloud: 'File from cloud' };
+    const runsAll = st.runs || {};
+    const setRun = (rid, patch) => { const s0 = this.state || {}; const r0 = (s0.runs || {})[rid] || {}; this.setState({ runs: Object.assign({}, s0.runs || {}, { [rid]: Object.assign({}, r0, patch) }) }); };
+    const setVal = (rid, fid, v) => { const s0 = this.state || {}; const r0 = (s0.runs || {})[rid] || {}; setRun(rid, { vals: Object.assign({}, r0.vals || {}, { [fid]: v }), status: r0.status === 'done' ? 'idle' : r0.status }); };
+    const startRun = (rid) => { if (!motion) { setRun(rid, { status: 'done', p: 1 }); return; } const T0 = Date.now(), dur = 2600 * spd; setRun(rid, { status: 'run', p: 0, step: 0 });
+      const tick = () => { if (this._dead) return; const pp = Math.min(1, (Date.now() - T0) / dur); if (pp < 1) { setRun(rid, { p: pp }); this.later(tick, 110); } else { setRun(rid, { status: 'done', p: 1 }); if (this.follow && (this.state || {}).scr === 'chat') this.follow(true); } }; this.later(tick, 110); };
+    const toast2 = (text) => { this.setState({ toast: { text } }); this.later(() => this.setState({ toast: null }), 2600); };
+    const filled = (f, v) => (Array.isArray(v) ? v.length > 0 : !!String(v == null ? '' : v).trim());
+    const mkRun = (spec, rid, mode, info) => {
+      const r = runsAll[rid] || {}, vals = r.vals || {}, flds = spec.fields || [], status = r.status || 'idle', model = r.model || (mode === 'chat' ? (st.chatModel || 'GPT-4o') : (spec.model || 'GPT-4o'));
+      const wiz = spec.layout === 'steps' || (spec.layout !== 'form' && flds.length > 5), step = Math.min(r.step || 0, Math.max(0, flds.length - 1));
+      const shownF = wiz ? flds.slice(step, step + 1) : flds;
+      const missing = flds.filter((f) => f.req && !filled(f, vals[f.id]));
+      const curMissing = wiz && shownF[0] && shownF[0].req && !filled(shownF[0], vals[shownF[0].id]);
+      const last = !wiz || step >= flds.length - 1;
+      const sel = (on) => ({ p: on ? 'true' : 'false', cls: on ? 'k' : 'flat', bg: on ? t.key : t.compKey, ink: on ? t.ink : t.mute, dot: on ? t.led : 'transparent', glow: on ? '0 0 6px ' + t.led : 'inset 0 0 0 1px ' + t.mute });
+      const shown = shownF.map((f) => { const v = vals[f.id], opts = String(f.opts || '').split(',').map((x) => x.trim()).filter(Boolean), arr = Array.isArray(v) ? v : [];
+        const files = Array.isArray(v) ? v : [];
+        return { label: f.label || 'Untitled field', reqMark: f.req ? ' *' : '', kindLabel: KIND[f.type] || '', hint: f.hint || '', hasHint: !!f.hint && (f.type === 'single' || f.type === 'multi'),
+          isText: f.type === 'text', isLong: f.type === 'long', isChoice: f.type === 'single' || f.type === 'multi', isUpload: f.type === 'upload', isCloud: f.type === 'cloud',
+          value: typeof v === 'string' ? v : '', on: (e) => setVal(rid, f.id, e.target.value),
+          opts: (opts.length ? opts : ['Option 1', 'Option 2']).map((o) => { const on = f.type === 'multi' ? arr.indexOf(o) >= 0 : v === o; return Object.assign({ label: o, r: f.type === 'multi' ? '2px' : '50%', pick: () => setVal(rid, f.id, f.type === 'multi' ? (on ? arr.filter((x) => x !== o) : arr.concat([o])) : o) }, sel(on)); }),
+          cloud: CLOUD2.map((n) => { const on = files.indexOf(n) >= 0; return Object.assign({ label: n, pick: () => setVal(rid, f.id, on ? files.filter((x) => x !== n) : files.concat([n])) }, sel(on)); }),
+          upNote: f.hint || 'Drop a file here, or choose one from your computer.',
+          over: (e) => { e.preventDefault(); }, drop: (e) => { e.preventDefault(); const fl = [].slice.call((e.dataTransfer && e.dataTransfer.files) || []).map((x) => x.name); if (fl.length) setVal(rid, f.id, files.concat(fl)); },
+          onFile: (e) => { const fl = [].slice.call(e.target.files || []).map((x) => x.name); if (fl.length) setVal(rid, f.id, files.concat(fl)); },
+          hasFiles: (f.type === 'upload') && files.length > 0, fileTxt: files.join(' · ') }; });
+      const pct = Math.round((r.p || 0) * 100);
+      const outs = (spec.out && spec.out.length ? spec.out : ['Text']);
+      const lineFn = spec.lines || ((vv) => ['Sample result. In the real product, ' + model + ' writes this by following the skill’s instructions: “' + (spec.instr || 'no instructions yet') + '”'].concat(flds.filter((f) => filled(f, vv[f.id])).map((f) => f.label + ': ' + (Array.isArray(vv[f.id]) ? vv[f.id].join(', ') : vv[f.id]))));
+      return { name: (spec.name || (info && info.name)) || 'Untitled skill', desc: (spec.desc || (info && info.desc)) || 'Say what it does.', d: (info && info.d) || SKD.custom, tc: TC.text,
+        showModel: mode !== 'chat', chatModel: mode === 'chat', model, models: MODELS.map((m) => ({ name: m, sel: m === model })), onModel: (e) => setRun(rid, { model: e.target.value }),
+        isWizard: wiz, stepN: String(step + 1), stepT: String(flds.length), layoutNote: spec.layout === 'steps' ? 'Step by step' : 'More than 5 fields: one at a time',
+        segs: flds.map((f, i) => ({ c: i <= step ? t.led : (theme === 'aluminium' ? 'rgba(29,29,31,.18)' : 'rgba(237,237,234,.18)'), g: i === step ? '0 0 6px ' + t.led : 'none' })),
+        shown, isEmpty: !flds.length,
+        canBack: wiz && step > 0 && status !== 'run', back: () => setRun(rid, { step: step - 1 }), showNext: wiz && !last, next: () => { if (!curMissing) setRun(rid, { step: step + 1 }); },
+        showRun: last, cantRun: status === 'run' || missing.length > 0 || !flds.length, runOp: missing.length || !flds.length ? '.5' : '1', runCls: missing.length ? '' : 'ready',
+        runLabel: status === 'run' ? 'Running' : status === 'done' ? 'Run again' : 'Run skill',
+        submit: (e) => { try { e.preventDefault(); } catch (x) {} if (wiz && !last) { if (!curMissing) setRun(rid, { step: step + 1 }); return; } if (!missing.length && flds.length && status !== 'run') startRun(rid); },
+        idle: status === 'idle', running: status === 'run', done: status === 'done',
+        idleNote: missing.length ? (missing.length === 1 ? 'Fill in ' + missing[0].label.toLowerCase() + ' to run it.' : missing.length + ' fields still to fill in.') : 'Ready. It runs with ' + model + '.',
+        status: pct < 35 ? 'Reading what you gave it' : pct < 75 ? 'Following the skill’s instructions' : 'Writing the result', pct: pct + '%',
+        outLabel: outs.join(' · '), lines: lineFn(vals).map((text) => ({ text })),
+        acts: [['Copy', 'Copied the result'], ['Download PDF', 'Downloading the PDF'], ['Download Word', 'Downloading the Word file'], ['Share', 'Share link copied']].map(([label, msg]) => ({ label, go: () => toast2(msg) })) };
+    };
+    ch.thread = (st.thread || []).map((m) => ({ isRun: m.who === 'skill', run: m.who === 'skill' ? mkRun(specOf(m.sid), m.rid, 'chat', SK[m.sid]) : null, you: m.who === 'you', agent: m.who !== 'you' && m.who !== 'skill', text: m.text, hasAtt: !!(m.att && m.att.length), attTxt: (m.att || []).join(' · '), hasCards: !!(m.cards && m.cards.length), cards: (m.cards || []).map(MK) }));
 
     const aiK = ['core', 'horizon', 'backlit', 'grill', 'off'].indexOf(PP.aiLook) >= 0 ? PP.aiLook : 'core';
     const greet = 'Good morning, Laura', gEnd = 1000 + greet.length * 42;
@@ -2481,6 +2640,41 @@ class Component extends DCLogic {
       outOpts: Object.keys(TYPE).map((k) => Object.assign({ label: TYPE[k] }, sel1(k, snOut, () => this.setState({ snOut: k })))),
       d: pur ? pur[4] : SKD.custom, desc: pur ? pur[2] : 'Say what it should do.', tags: outTags.map(tagO), fields: snFields, noFields: !snFields.length };
 
+    // ---- experimental builder: the skill is built and previewed side by side
+    const SB0 = { name: '', desc: '', instr: '', model: 'GPT-4o', layout: 'auto', out: ['Text'], know: [], n: 2, open: 'f1', fields: [F('f1', 'Text to work on', 'long', 'Paste the text here', '')] };
+    const sb0 = st.sb || SB0, sbAdv = !!st.snAdv;
+    const setSB = (patch) => { const s0 = this.state || {}; this.setState({ sb: Object.assign({}, s0.sb || SB0, patch) }); };
+    const setFld = (fid, patch) => { const s0 = this.state || {}; const b0 = s0.sb || SB0; setSB({ fields: b0.fields.map((f) => (f.id === fid ? Object.assign({}, f, patch) : f)) }); };
+    const addFld = (type) => { const s0 = this.state || {}; const b0 = s0.sb || SB0; const id = 'f' + b0.n; setSB({ n: b0.n + 1, open: id, fields: b0.fields.concat([F(id, KIND[type], type, '', '', type === 'single' || type === 'multi' ? 'Option 1, Option 2' : '', false)]) }); };
+    const moveFld = (fid, dir) => { const s0 = this.state || {}; const b0 = s0.sb || SB0; const a = b0.fields.slice(), i = a.findIndex((f) => f.id === fid), j = i + dir; if (j < 0 || j >= a.length) return; const tmp = a[i]; a[i] = a[j]; a[j] = tmp; setSB({ fields: a }); };
+    const TOG = (on) => ({ p: on ? 'true' : 'false', cls: on ? 'k' : 'flat', bg: on ? t.key : t.compKey, ink: on ? t.ink : t.mute });
+    const sbSpec = { name: sb0.name || 'Untitled skill', desc: sb0.desc || 'Say what it does.', instr: sb0.instr, model: sb0.model, layout: sb0.layout, out: sb0.out, fields: sb0.fields, lines: null };
+    const createSkill2 = () => { const s0 = this.state || {}; const b0 = s0.sb || SB0; const n = Object.keys(s0.skills || {}).length + 1, id = b0.id || ('u' + n);
+      const spec = { name: (b0.name || '').trim() || 'Untitled skill', desc: (b0.desc || '').trim() || 'A new skill.', instr: b0.instr, model: b0.model, layout: b0.layout, out: b0.out, know: b0.know, fields: b0.fields };
+      this.go('skill', { skill: id, sec: 'skills', skills: Object.assign({}, s0.skills || {}, { [id]: spec }), sb: null, cf: b0.id ? null : { kind: 'skill', id } }); if (b0.id) toast2('Changes saved'); };
+    const sb = { isSimple: !sbAdv, isAdv: sbAdv, name: sb0.name, desc: sb0.desc, instr: sb0.instr,
+      onName: (e) => setSB({ name: e.target.value }), onDesc: (e) => setSB({ desc: e.target.value }), onInstr: (e) => setSB({ instr: e.target.value }),
+      models: MODELS.map((m) => ({ name: m, sel: m === sb0.model })), onModel: (e) => setSB({ model: e.target.value }),
+      layouts: [['auto', 'Automatic'], ['form', 'Form'], ['steps', 'Step by step']].map(([k, label]) => Object.assign({ label, pick: () => setSB({ layout: k }) }, TOG(sb0.layout === k))),
+      layoutNote: sb0.layout === 'auto' ? (sb0.fields.length > 5 ? 'It has more than 5 fields, so it opens one field at a time.' : 'Up to 5 fields show as a form. More become one field at a time.') : sb0.layout === 'steps' ? 'One field at a time, with Back and Next.' : 'All fields at once.',
+      outs: ['Text', 'PDF', 'Word', 'Excel', 'Image'].map((o) => { const on = (sb0.out || []).indexOf(o) >= 0; return Object.assign({ label: o, pick: () => setSB({ out: on ? sb0.out.filter((x) => x !== o) : (sb0.out || []).concat([o]) }) }, TOG(on)); }),
+      know: CLOUD2.map((n) => { const on = (sb0.know || []).indexOf(n) >= 0; return Object.assign({ label: n, pick: () => setSB({ know: on ? sb0.know.filter((x) => x !== n) : (sb0.know || []).concat([n]) }) }, TOG(on)); }),
+      nF: String(sb0.fields.length).padStart(2, '0'),
+      fields: sb0.fields.map((f, i) => { const open = sbAdv && sb0.open === f.id;
+        return { n: String(i + 1).padStart(2, '0'), label: f.label, onLabel: (e) => setFld(f.id, { label: e.target.value }), kind: KIND[f.type],
+          types: Object.keys(KIND).map((k) => ({ k, name: KIND[k], sel: k === f.type })), onType: (e) => setFld(f.id, { type: e.target.value, opts: (e.target.value === 'single' || e.target.value === 'multi') && !f.opts ? 'Option 1, Option 2' : f.opts }),
+          hasOpts: f.type === 'single' || f.type === 'multi', opts: f.opts, onOpts: (e) => setFld(f.id, { opts: e.target.value }),
+          hint: f.hint, onHint: (e) => setFld(f.id, { hint: e.target.value }), ai: f.ai, onAi: (e) => setFld(f.id, { ai: e.target.value }),
+          req: Object.assign({ label: f.req ? 'Required' : 'Optional', pick: () => setFld(f.id, { req: !f.req }) }, TOG(f.req)),
+          isOpen: open, showMore: sbAdv, toggle: () => setSB({ open: open ? '' : f.id }), moreLabel: open ? 'Less' : 'Instructions and options',
+          noUp: i === 0, up: () => moveFld(f.id, -1), down: () => moveFld(f.id, 1), rm: () => setSB({ fields: sb0.fields.filter((x) => x.id !== f.id) }), canUp: i > 0, canDown: i < sb0.fields.length - 1 }; }),
+      adds: Object.keys(KIND).map((k) => ({ label: KIND[k], go: () => addFld(k) })),
+      createLabel: sb0.id ? 'Save changes' : 'Create skill', title: sb0.id ? 'Edit skill' : 'New skill', tag: sb0.id ? 'Editing · ' + (sb0.name || 'skill') : 'New skill · draft', create: createSkill2, simple: () => this.setState({ snAdv: false }), advanced: () => this.setState({ snAdv: true }), capL: sbAdv ? '50%' : '4px', sP: sbAdv ? 'false' : 'true', aP: sbAdv ? 'true' : 'false', sInk: sbAdv ? t.mute : t.ink, aInk: sbAdv ? t.ink : t.mute };
+    const snp = mkRun(sbSpec, 'preview', 'preview', { name: sbSpec.name, desc: sbSpec.desc, d: SKD.custom });
+    const rp = mkRun(specOf(skId), 'page:' + skId, 'page', SKc);
+    const spInfo = specOf(skId);
+    Object.assign(sp, { meta: SKc.sub + ' · ' + (spInfo.fields || []).length + ' fields · ' + ((spInfo.layout === 'steps' || (spInfo.layout !== 'form' && (spInfo.fields || []).length > 5)) ? 'step by step' : 'form'),
+      instr: spInfo.instr || '', hasInstr: !!spInfo.instr, edit: () => this.go('skillNew', { sec: 'skills', sb: { id: skId, name: SKc.name, desc: SKc.desc, instr: spInfo.instr || '', model: spInfo.model || 'GPT-4o', layout: spInfo.layout || 'auto', out: spInfo.out || ['Text'], know: spInfo.know || [], n: (spInfo.fields || []).length + 2, open: '', fields: (spInfo.fields || []).map((f) => Object.assign({}, f)) } }), fieldsAI: (spInfo.fields || []).map((f) => ({ label: f.label, kind: KIND[f.type], ai: f.ai || 'No extra instructions.' })), canEdit: !!USK[skId] });
     // results
     const RES = [['Glycolysis practice quiz', 'text', 'Quiz maker · today', SKD.quiz, () => goSkill('quiz')], ['Animal cell, labelled', 'image', 'Cell diagram maker · today', SKD.diagram, () => goSkill('diagram')], ['Osmosis demo, 45 s', 'video', 'Lab demo clip · yesterday', SKD.video, () => goSkill('clip')],
       ['Week 6 summary', 'text', 'Biology 101 tutor · sent to group 2', 'M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h6', goTutor], ['Chapter 6 flashcards', 'mixed', 'Flashcards · last week', SKD.cards, () => goSkill('cards')], ['Lab report rubric', 'text', 'Rubric builder · last week', SKD.rubric, () => goSkill('rubric')]];
@@ -2599,7 +2793,7 @@ class Component extends DCLogic {
       knurl: Array.from({ length: 24 }, (_, i) => i * 15),
       sections: [['home','Home'],['agents','Agents'],['skills','Skills'],['results','Results'],['workflows','Workflows'],['files','Files'],['groups','Groups']].map(([k, label]) => Object.assign(on(k === 'home' ? (scr === 'home') : (sec === k || (!sec && ((scr === 'library' && k === (libTab === 'skills' ? 'skills' : 'agents')) || ((scr === 'skill' || scr === 'skillNew') && k === 'skills') || scr === k)))), { label, d: k === 'home' ? 'M4 11l8-7 8 7v9h-5v-6H9v6H4z' : P[k], pick: () => (k === 'home' ? this.go('home', { view: 'chats', sec: '' }) : k === 'agents' || k === 'skills' ? this.go('library', { sec: k, libTab: k }) : this.go(k, { sec: k })) })),
       ss: { open: !!st.sOpen || scr === 'search', shut: !(st.sOpen || scr === 'search'), q: st.sq || '', sRef: this._sRef || (this._sRef = (el) => { if (el && !el._f) { el._f = 1; setTimeout(() => { try { el.focus(); } catch (e) {} }, 30); } }), openIt: () => this.setState({ sOpen: true }), close: () => (scr === 'search' ? this.go('home', { view: 'chats', sec: '', sOpen: false, sq: '' }) : this.setState({ sOpen: false, sq: '' })), onQ: (e) => { const v = e.target.value; if ((this.state || {}).scr !== 'search') this.go('search', { sec: 'search', sq: v, sOpen: true }); else this.setState({ sq: v }); }, key: (e) => { if (e.key === 'Escape') { this.setState({ sOpen: false, sq: '' }); } } },
-      mainPadB: scr === 'chat' ? '0px' : '112px', pk, attV, cfRef: this._cfRef || (this._cfRef = (el) => { if (!el || el._esc) return; el._esc = 1; el.addEventListener('keydown', (e) => { if (e.key === 'Escape') this.setState({ cf: null }); }); const b = el.querySelector('[data-close]'); if (b) setTimeout(() => b.focus({ preventScroll: true }), 60); }), addFolder, homeRes: RES.slice(0, 3).map((r, i) => ({ i: i + 7, title: r[0], type: TYPE[r[1]], tc: TC[r[1]], tcd: TCD[r[1]], meta: r[2], d: r[3], pick: r[4] })), goResults: () => this.go('results', { sec: 'results' }),
+      mainPadB: scr === 'chat' ? '0px' : '112px', showSide: scr !== 'skillNew', mainPadX: scr === 'skillNew' ? '64px' : '112px', colMax: scr === 'skillNew' ? '1360px' : '880px', skb: sb, snp, rp, pk, attV, cfRef: this._cfRef || (this._cfRef = (el) => { if (!el || el._esc) return; el._esc = 1; el.addEventListener('keydown', (e) => { if (e.key === 'Escape') this.setState({ cf: null }); }); const b = el.querySelector('[data-close]'); if (b) setTimeout(() => b.focus({ preventScroll: true }), 60); }), addFolder, homeRes: RES.slice(0, 3).map((r, i) => ({ i: i + 7, title: r[0], type: TYPE[r[1]], tc: TC[r[1]], tcd: TCD[r[1]], meta: r[2], d: r[3], pick: r[4] })), goResults: () => this.go('results', { sec: 'results' }),
       classes: [ { name:'Biology 101 · group 2', agents:[ag('g2-weekly',3), ag('g2-tutor',4)].concat(st.newAg ? [ag('new-1',0)] : []) },
                  { name:'Biology 101 · group 3', agents:[ag('g3-weekly',3)] },
                  { name:'Genetics', agents:[ag('gen-problem',3)] } ],

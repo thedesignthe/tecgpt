@@ -133,7 +133,7 @@ body{margin:0}
 @keyframes tcar{0%{opacity:0}1%{opacity:.85}18%{opacity:0}35%{opacity:.85}52%{opacity:0}69%{opacity:.85}86%{opacity:0}100%{opacity:0}}
 .cmp.fly{position:relative;z-index:6;transition:transform calc(.6s * var(--spd)) cubic-bezier(.7,0,.2,1);transform:translateY(var(--fly))!important}
 .flying .col > *:not(.flyKeep):not(sc-if),.flying .col > sc-if > *:not(.flyKeep),.flying .fadeable,.flying .backWrap{opacity:0!important;transition:opacity calc(.24s * var(--spd)) ease!important}
-.chatDock{position:sticky;bottom:24px;z-index:4;margin-top:auto;padding-top:80px}
+.chatDock{position:sticky;bottom:0;z-index:4;margin-top:auto;padding:56px 0 24px;background:linear-gradient(to bottom,transparent,var(--dockBg) 52px)}
 .ck{stroke-dasharray:1;stroke-dashoffset:0}
 .mo .ck{animation:draw calc(.6s * var(--spd)) cubic-bezier(.4,0,.2,1) calc(.3s * var(--spd)) both}
 /* round 8: independent scrolling, arista scroll light, profile, sign-in */
@@ -300,7 +300,7 @@ body{margin:0}
 
 <div class="mainWrap" style="position: relative; flex: 999 1 560px; min-width: 0; height: 100%">
 <span aria-hidden="true" class="lgSeam lgL pS"></span><span aria-hidden="true" class="lgSeam lgR pS"></span>
-<main class="main mainSc noSb" ref="{{mainRef}}" style="position: relative; width: 100%; height: 100%; overflow-y: auto; overflow-x: hidden; box-sizing: border-box; padding: 16px 112px 112px; display: flex; flex-direction: column; align-items: center; box-shadow: inset 1px 0 0 {{t.seamLo}}">
+<main class="main mainSc noSb" ref="{{mainRef}}" style="position: relative; width: 100%; height: 100%; overflow-y: auto; overflow-x: hidden; box-sizing: border-box; padding: 16px 112px {{mainPadB}}; display: flex; flex-direction: column; align-items: center; box-shadow: inset 1px 0 0 {{t.seamLo}}">
   <span aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 80px; height: 1px; background-color: {{t.seamLo}}; box-shadow: 0 1px 0 {{t.seamHi}}"></span>
   <div class="col" style="width: 100%; max-width: 880px; display: flex; flex-direction: column">
 
@@ -334,9 +334,10 @@ body{margin:0}
       <form data-fly="1" class="well cmp {{flyCls}}" onSubmit="{{submit}}" style="background-color: {{t.composer}}; border-radius: 16px; padding: 28px 20px 20px 32px; display: grid; gap: 40px">
         <label for="msgH" class="vh">Message</label>
         <input id="msgH" value="{{msg}}" onChange="{{onMsg}}" placeholder="Ask anything, or type @ to use an agent or skill" autocomplete="off" style="font-family: inherit; font-weight: {{t.bodyW}}; border: 0; outline: 0; background: transparent; font-size: 22px; padding: 8px 0; color: inherit">
+        <sc-if value="{{attV.has}}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{attV.items}}" as="at" hint-placeholder-count="1"><span class="flush" style="height: 34px; padding: 0 4px 0 10px; border-radius: 8px; display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="{{t.mute}}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{at.d}}"></path></svg><span style="color: {{t.mute}}; font-family: {{t.mono}}; font-size: 10px; letter-spacing: .08em; text-transform: uppercase">{{at.kind}}</span>{{at.name}}<button type="button" class="flat" onClick="{{at.rm}}" aria-label="Remove {{at.name}}" style="width: 26px; height: 26px; padding: 0; border: 0; border-radius: 6px; background-color: transparent; color: {{t.mute}}; display: grid; place-items: center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></span></sc-for></div></sc-if>
         <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
-          <button type="button" class="flat" style="height: 40px; padding: 0 14px; border: 0; border-radius: {{t.rSmall}}; background-color: {{t.compKey}}; display: flex; align-items: center; gap: 8px; font-size: 14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M21 12l-8.5 8.5a5 5 0 0 1-7-7L14 5a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L15 8"></path></svg>Files</button>
-          <button type="button" class="flat" style="height: 40px; padding: 0 14px; border: 0; border-radius: {{t.rSmall}}; background-color: {{t.compKey}}; display: flex; align-items: center; gap: 8px; font-size: 14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M13 3L5 14h6l-1 7 8-11h-6z"></path></svg>Agents and skills</button>
+          <button type="button" class="flat" onClick="{{pk.files}}" aria-haspopup="dialog" style="height: 40px; padding: 0 14px; border: 0; border-radius: {{t.rSmall}}; background-color: {{t.compKey}}; display: flex; align-items: center; gap: 8px; font-size: 14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M21 12l-8.5 8.5a5 5 0 0 1-7-7L14 5a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L15 8"></path></svg>Files</button>
+          <button type="button" class="flat" onClick="{{pk.choose}}" aria-haspopup="dialog" style="height: 40px; padding: 0 14px; border: 0; border-radius: {{t.rSmall}}; background-color: {{t.compKey}}; display: flex; align-items: center; gap: 8px; font-size: 14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M13 3L5 14h6l-1 7 8-11h-6z"></path></svg>Agents and skills</button>
           <span style="flex: 1"></span>
           <button type="submit" class="k acc {{sendCls}}" aria-label="Send" style="width: 64px; height: 52px; border: 0; border-radius: {{t.rSmall}}; background-color: {{t.accent}}; color: {{t.accentInk}}; display: grid; place-items: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>
         </div>
@@ -660,9 +661,10 @@ body{margin:0}
       <form data-fly="1" class="well cmp {{flyCls}}" onSubmit="{{submit}}" style="background-color: {{t.composer}}; border-radius: {{t.rBig}}; padding: 20px 16px 16px 24px; display: grid; gap: 16px">
         <label for="msgA" class="vh">Message</label>
         <input id="msgA" value="{{msg}}" onChange="{{onMsg}}" placeholder="{{cur.ph}}" autocomplete="off" style="font-family: inherit; font-weight: {{t.bodyW}}; border: 0; outline: 0; background: transparent; font-size: 18px; padding: 6px 0; color: inherit">
+        <sc-if value="{{attV.has}}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{attV.items}}" as="at" hint-placeholder-count="1"><span class="flush" style="height: 34px; padding: 0 4px 0 10px; border-radius: 8px; display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="{{t.mute}}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{at.d}}"></path></svg><span style="color: {{t.mute}}; font-family: {{t.mono}}; font-size: 10px; letter-spacing: .08em; text-transform: uppercase">{{at.kind}}</span>{{at.name}}<button type="button" class="flat" onClick="{{at.rm}}" aria-label="Remove {{at.name}}" style="width: 26px; height: 26px; padding: 0; border: 0; border-radius: 6px; background-color: transparent; color: {{t.mute}}; display: grid; place-items: center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></span></sc-for></div></sc-if>
         <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
-          <button type="button" class="flat" style="height: 40px; padding: 0 14px; border: 0; border-radius: {{t.rSmall}}; background-color: {{t.compKey}}; display: flex; align-items: center; gap: 8px; font-size: 14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M21 12l-8.5 8.5a5 5 0 0 1-7-7L14 5a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L15 8"></path></svg>Files</button>
-          <button type="button" class="flat" style="height: 40px; padding: 0 14px; border: 0; border-radius: {{t.rSmall}}; background-color: {{t.compKey}}; display: flex; align-items: center; gap: 8px; font-size: 14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M13 3L5 14h6l-1 7 8-11h-6z"></path></svg>Skills</button>
+          <button type="button" class="flat" onClick="{{pk.files}}" aria-haspopup="dialog" style="height: 40px; padding: 0 14px; border: 0; border-radius: {{t.rSmall}}; background-color: {{t.compKey}}; display: flex; align-items: center; gap: 8px; font-size: 14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M21 12l-8.5 8.5a5 5 0 0 1-7-7L14 5a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L15 8"></path></svg>Files</button>
+          <button type="button" class="flat" onClick="{{pk.skills}}" aria-haspopup="dialog" style="height: 40px; padding: 0 14px; border: 0; border-radius: {{t.rSmall}}; background-color: {{t.compKey}}; display: flex; align-items: center; gap: 8px; font-size: 14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M13 3L5 14h6l-1 7 8-11h-6z"></path></svg>Skills</button>
           <span style="flex: 1"></span>
           <button type="submit" class="k acc {{sendCls}}" aria-label="Send" style="width: 56px; height: 46px; border: 0; border-radius: {{t.rSmall}}; background-color: {{t.accent}}; color: {{t.accentInk}}; display: grid; place-items: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>
         </div>
@@ -879,8 +881,9 @@ body{margin:0}
 
       <sc-for list="{{ch.thread}}" as="m" hint-placeholder-count="0">
         <sc-if value="{{m.you}}" hint-placeholder-val="{{ true }}">
-          <div class="rv" style="--i: 0; display: flex; justify-content: flex-end">
+          <div class="rv" style="--i: 0; display: flex; flex-direction: column; align-items: flex-end; gap: 8px">
             <p class="well" style="margin: 0; max-width: 72%; padding: 14px 20px 16px; border-radius: {{t.rBig}}; background-color: {{t.composer}}">{{m.text}}</p>
+            <sc-if value="{{m.hasAtt}}" hint-placeholder-val="{{ false }}"><span style="font-family: {{t.mono}}; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: {{t.mute}}">With {{m.attTxt}}</span></sc-if>
           </div>
         </sc-if>
         <sc-if value="{{m.agent}}" hint-placeholder-val="{{ false }}">
@@ -918,13 +921,14 @@ body{margin:0}
       </sc-if>
     </div>
 
-    <div class="chatDock">
+    <div class="chatDock" style="--dockBg: {{t.bg}}">
       <form class="well cmp" onSubmit="{{submit}}" style="background-color: {{t.composer}}; border-radius: {{t.rBig}}; padding: 20px 16px 16px 24px; display: grid; gap: 16px">
         <label for="msgC" class="vh">Message</label>
         <input id="msgC" value="{{msg}}" onChange="{{onMsg}}" placeholder="{{ch.ph}}" autocomplete="off" style="font-family: inherit; font-weight: {{t.bodyW}}; border: 0; outline: 0; background: transparent; font-size: 18px; padding: 6px 0; color: inherit">
+        <sc-if value="{{attV.has}}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{attV.items}}" as="at" hint-placeholder-count="1"><span class="flush" style="height: 34px; padding: 0 4px 0 10px; border-radius: 8px; display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="{{t.mute}}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{at.d}}"></path></svg><span style="color: {{t.mute}}; font-family: {{t.mono}}; font-size: 10px; letter-spacing: .08em; text-transform: uppercase">{{at.kind}}</span>{{at.name}}<button type="button" class="flat" onClick="{{at.rm}}" aria-label="Remove {{at.name}}" style="width: 26px; height: 26px; padding: 0; border: 0; border-radius: 6px; background-color: transparent; color: {{t.mute}}; display: grid; place-items: center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></span></sc-for></div></sc-if>
         <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
-          <button type="button" class="flat" style="height: 40px; padding: 0 14px; border: 0; border-radius: {{t.rSmall}}; background-color: {{t.compKey}}; display: flex; align-items: center; gap: 8px; font-size: 14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M21 12l-8.5 8.5a5 5 0 0 1-7-7L14 5a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L15 8"></path></svg>Files</button>
-          <button type="button" class="flat" style="height: 40px; padding: 0 14px; border: 0; border-radius: {{t.rSmall}}; background-color: {{t.compKey}}; display: flex; align-items: center; gap: 8px; font-size: 14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M13 3L5 14h6l-1 7 8-11h-6z"></path></svg>Skills</button>
+          <button type="button" class="flat" onClick="{{pk.files}}" aria-haspopup="dialog" style="height: 40px; padding: 0 14px; border: 0; border-radius: {{t.rSmall}}; background-color: {{t.compKey}}; display: flex; align-items: center; gap: 8px; font-size: 14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M21 12l-8.5 8.5a5 5 0 0 1-7-7L14 5a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L15 8"></path></svg>Files</button>
+          <button type="button" class="flat" onClick="{{pk.skills}}" aria-haspopup="dialog" style="height: 40px; padding: 0 14px; border: 0; border-radius: {{t.rSmall}}; background-color: {{t.compKey}}; display: flex; align-items: center; gap: 8px; font-size: 14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M13 3L5 14h6l-1 7 8-11h-6z"></path></svg>Skills</button>
           <span style="flex: 1"></span>
           <button type="submit" class="k acc {{sendCls}}" aria-label="Send" style="width: 56px; height: 46px; border: 0; border-radius: {{t.rSmall}}; background-color: {{t.accent}}; color: {{t.accentInk}}; display: grid; place-items: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>
         </div>
@@ -1288,9 +1292,10 @@ body{margin:0}
     <form data-fly="1" class="rv well cmp flyKeep {{flyCls}}" onSubmit="{{submit}}" style="--i: 1; margin-top: 136px; background-color: {{t.composer}}; border-radius: {{t.rBig}}; padding: 20px 16px 16px 24px; display: grid; gap: 16px">
       <label for="msgF" class="vh">Message</label>
       <input id="msgF" value="{{msg}}" onChange="{{onMsg}}" placeholder="Start a chat in {{fo.name}}" autocomplete="off" style="font-family: inherit; font-weight: {{t.bodyW}}; border: 0; outline: 0; background: transparent; font-size: 18px; padding: 6px 0; color: inherit">
+      <sc-if value="{{attV.has}}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{attV.items}}" as="at" hint-placeholder-count="1"><span class="flush" style="height: 34px; padding: 0 4px 0 10px; border-radius: 8px; display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="{{t.mute}}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{at.d}}"></path></svg><span style="color: {{t.mute}}; font-family: {{t.mono}}; font-size: 10px; letter-spacing: .08em; text-transform: uppercase">{{at.kind}}</span>{{at.name}}<button type="button" class="flat" onClick="{{at.rm}}" aria-label="Remove {{at.name}}" style="width: 26px; height: 26px; padding: 0; border: 0; border-radius: 6px; background-color: transparent; color: {{t.mute}}; display: grid; place-items: center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></span></sc-for></div></sc-if>
       <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
-        <button type="button" class="flat" style="height: 40px; padding: 0 14px; border: 0; border-radius: {{t.rSmall}}; background-color: {{t.compKey}}; display: flex; align-items: center; gap: 8px; font-size: 14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M21 12l-8.5 8.5a5 5 0 0 1-7-7L14 5a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L15 8"></path></svg>Files</button>
-        <button type="button" class="flat" style="height: 40px; padding: 0 14px; border: 0; border-radius: {{t.rSmall}}; background-color: {{t.compKey}}; display: flex; align-items: center; gap: 8px; font-size: 14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M13 3L5 14h6l-1 7 8-11h-6z"></path></svg>Skills</button>
+        <button type="button" class="flat" onClick="{{pk.files}}" aria-haspopup="dialog" style="height: 40px; padding: 0 14px; border: 0; border-radius: {{t.rSmall}}; background-color: {{t.compKey}}; display: flex; align-items: center; gap: 8px; font-size: 14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M21 12l-8.5 8.5a5 5 0 0 1-7-7L14 5a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L15 8"></path></svg>Files</button>
+        <button type="button" class="flat" onClick="{{pk.skills}}" aria-haspopup="dialog" style="height: 40px; padding: 0 14px; border: 0; border-radius: {{t.rSmall}}; background-color: {{t.compKey}}; display: flex; align-items: center; gap: 8px; font-size: 14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M13 3L5 14h6l-1 7 8-11h-6z"></path></svg>Skills</button>
         <span style="flex: 1"></span>
         <button type="submit" class="k acc {{sendCls}}" aria-label="Send" style="width: 56px; height: 46px; border: 0; border-radius: {{t.rSmall}}; background-color: {{t.accent}}; color: {{t.accentInk}}; display: grid; place-items: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>
       </div>
@@ -1619,6 +1624,63 @@ body{margin:0}
 <sc-if value="{{toast.on}}" hint-placeholder-val="{{ false }}">
 <div role="status" class="rv flush" style="--i: 0; position: fixed; left: 50%; bottom: 32px; transform: translateX(-50%); z-index: 45; padding: 12px 12px 12px 20px; border-radius: {{t.r}}; background-color: {{t.bg}}; display: flex; align-items: center; gap: 16px; box-shadow: inset 0 0 0 1px var(--lo), inset 0 1px 0 var(--hi), 0 16px 40px rgba(0,0,0,.5)"><span>{{toast.text}}</span><sc-if value="{{toast.hasUndo}}" hint-placeholder-val="{{ true }}"><button type="button" class="flat" onClick="{{toast.undo}}" style="height: 40px; padding: 0 14px; border: 0; border-radius: {{t.rSmall}}; background-color: {{t.compKey}}; font-size: 14px; display: flex; align-items: center; gap: 8px">Undo</button></sc-if></div>
 </sc-if>
+<sc-if value="{{pk.open}}" hint-placeholder-val="{{ false }}">
+<div style="position: fixed; inset: 0; z-index: 48; display: flex; justify-content: center; align-items: flex-start; padding: 96px 24px 40px">
+  <div aria-hidden="true" onClick="{{pk.close}}" style="position: absolute; inset: 0; background-color: rgba(8,8,9,.58)"></div>
+  <section role="dialog" aria-modal="true" aria-labelledby="pkT" class="flush rv" style="--i: 0; position: relative; width: 540px; max-height: calc(100vh - 136px); overflow: auto; border-radius: 16px; background-color: {{t.bg}}; padding: 28px; display: grid; gap: 20px; box-shadow: inset 0 0 0 1px var(--lo), inset 0 1px 0 var(--hi), 0 30px 60px -20px rgba(0,0,0,.6)">
+    <button type="button" data-close class="flat" onClick="{{pk.close}}" aria-label="Close" title="Close" style="position: absolute; top: 16px; right: 16px; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 8px; background-color: transparent; color: {{t.mute}}; display: grid; place-items: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+    <div style="display: grid; gap: 6px; padding-right: 40px"><h2 id="pkT" style="margin: 0; font-family: {{t.head}}; font-size: 24px; font-weight: {{t.headW}}; letter-spacing: -0.01em">{{pk.title}}</h2><p style="margin: 0; color: {{t.mute}}; font-size: 14px">{{pk.note}}</p></div>
+    <sc-if value="{{pk.isChoose}}" hint-placeholder-val="{{ true }}">
+      <div style="display: grid; gap: 12px">
+          <button type="button" class="k" onClick="{{pk.toAgents}}" style="padding: 18px 18px 18px 16px; border: 0; border-radius: 12px; background-color: {{t.key}}; display: flex; gap: 16px; align-items: flex-start; text-align: left">
+            <span aria-hidden="true" class="flush glare glowW" style="width: 44px; height: 44px; flex: none; border-radius: 9px; background-color: {{t.lcdBg}}; display: grid; place-items: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{t.lcdInk}}" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14v11H5zM9 8V5h6v3M9 13h.01M15 13h.01"></path></svg></span>
+            <span style="display: grid; gap: 6px"><span style="font-size: 17px; font-weight: {{t.titleW}}">Agents</span><span style="font-size: 14px; line-height: 1.5; color: {{t.mute}}">Hand the chat to an agent. It holds the conversation, knows its own files, and can use skills.</span></span>
+          </button>
+          <button type="button" class="k" onClick="{{pk.toSkills}}" style="padding: 18px 18px 18px 16px; border: 0; border-radius: 12px; background-color: {{t.key}}; display: flex; gap: 16px; align-items: flex-start; text-align: left">
+            <span aria-hidden="true" class="flush glare glowW" style="width: 44px; height: 44px; flex: none; border-radius: 9px; background-color: {{t.lcdBg}}; display: grid; place-items: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{t.lcdInk}}" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3L5 14h6l-1 7 8-11h-6z"></path></svg></span>
+            <span style="display: grid; gap: 6px"><span style="font-size: 17px; font-weight: {{t.titleW}}">Skills</span><span style="font-size: 14px; line-height: 1.5; color: {{t.mute}}">Run one task, like a quiz or a summary. You fill in a short form and get a result back.</span></span>
+          </button>
+      </div>
+    </sc-if>
+    <sc-if value="{{pk.isList}}" hint-placeholder-val="{{ false }}">
+      <div role="tablist" aria-label="Agents or skills" class="well" style="display: flex; gap: 4px; padding: 4px; border-radius: 10px; background-color: {{t.well}}"><sc-for list="{{pk.listTabs}}" as="tb" hint-placeholder-count="2"><button type="button" role="tab" aria-selected="{{tb.p}}" class="{{tb.cls}}" onClick="{{tb.pick}}" style="flex: 1; height: 38px; padding: 0 12px; border: 0; border-radius: 7px; background-color: {{tb.bg}}; color: {{tb.ink}}; font-size: 14px">{{tb.label}}</button></sc-for></div>
+      <div class="well" style="height: 46px; padding: 0 14px; border-radius: 10px; background-color: {{t.composer}}; display: flex; align-items: center; gap: 10px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{t.mute}}" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4.5 4.5"></path></svg><label for="pkQ" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">{{pk.qLabel}}</label><input id="pkQ" value="{{pk.q}}" onChange="{{pk.onQ}}" placeholder="{{pk.qLabel}}" autocomplete="off" style="flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font-family: inherit; font-size: 15px; color: inherit"></div>
+      <sc-if value="{{pk.noHits}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; color: {{t.mute}}; font-size: 14px">Nothing matches “{{pk.q}}”.</p></sc-if>
+      <div style="display: grid; gap: 10px"><sc-for list="{{pk.rows}}" as="mc" hint-placeholder-count="4"><button type="button" class="k mcard" onClick="{{mc.pick}}" aria-label="{{mc.aria}}" style="width: 100%; height: 64px; padding: 8px 14px 8px 8px; border: 0; border-radius: 10px; background-color: {{t.key}}; display: flex; align-items: center; gap: 12px; text-align: left">
+            <span aria-hidden="true" class="flush glare glowW" style="width: 48px; height: 48px; flex: none; border-radius: 7px; background-color: {{t.lcdBg}}; display: grid; place-items: center; overflow: hidden">
+              <sc-if value="{{mc.isAgent}}" hint-placeholder-val="{{ true }}"><canvas ref="{{wireRef}}" data-k="{{mc.kind}}" data-f="{{mc.wf}}" data-s="48" style="width: 48px; height: 48px; display: block"></canvas></sc-if>
+              <sc-if value="{{mc.isSkill}}" hint-placeholder-val="{{ false }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{mc.ink}}" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="{{mc.d}}"></path></svg></sc-if>
+            </span>
+            <span style="flex: 1; min-width: 0; display: grid; gap: 5px"><span style="font-size: 14.5px; font-weight: {{t.titleW}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{mc.name}}</span>
+              <span style="display: flex; align-items: center; gap: 7px; font-family: {{t.mono}}; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: {{t.mute}}; white-space: nowrap; overflow: hidden">
+                <sc-if value="{{mc.isSkill}}" hint-placeholder-val="{{ false }}"><span style="width: 6px; height: 6px; flex: none; border-radius: 1.5px; background-color: {{mc.tc}}; box-shadow: 0 0 5px {{mc.tc}}"></span></sc-if>
+                <span style="overflow: hidden; text-overflow: ellipsis">{{mc.meta}}</span></span></span>
+          </button></sc-for></div>
+    </sc-if>
+    <sc-if value="{{pk.isFiles}}" hint-placeholder-val="{{ false }}">
+      <div role="tablist" aria-label="Where the files come from" class="well" style="display: flex; gap: 4px; padding: 4px; border-radius: 10px; background-color: {{t.well}}"><sc-for list="{{pk.srcTabs}}" as="tb" hint-placeholder-count="2"><button type="button" role="tab" aria-selected="{{tb.p}}" class="{{tb.cls}}" onClick="{{tb.pick}}" style="flex: 1; height: 38px; padding: 0 12px; border: 0; border-radius: 7px; background-color: {{tb.bg}}; color: {{tb.ink}}; font-size: 14px">{{tb.label}}</button></sc-for></div>
+      <sc-if value="{{pk.cloud}}" hint-placeholder-val="{{ true }}">
+        <div class="well" style="height: 46px; padding: 0 14px; border-radius: 10px; background-color: {{t.composer}}; display: flex; align-items: center; gap: 10px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{t.mute}}" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4.5 4.5"></path></svg><label for="pkQ" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">{{pk.qLabel}}</label><input id="pkQ" value="{{pk.q}}" onChange="{{pk.onQ}}" placeholder="{{pk.qLabel}}" autocomplete="off" style="flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font-family: inherit; font-size: 15px; color: inherit"></div>
+        <div role="group" style="display: grid; gap: 10px"><sc-for list="{{pk.fileRows}}" as="fr" hint-placeholder-count="4">
+          <button type="button" class="flat" onClick="{{fr.add}}" aria-pressed="{{fr.mark}}" style="padding: 12px 14px 12px 12px; border: 0; border-radius: 10px; background-color: {{t.compKey}}; display: flex; gap: 14px; align-items: center; text-align: left; font-size: 14.5px">
+            <span aria-hidden="true" class="flush glare glowW" style="width: 36px; height: 36px; flex: none; border-radius: 8px; background-color: {{t.lcdBg}}; display: grid; place-items: center"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="{{t.lcdInk}}" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6zM14 3v5h5"></path></svg></span>
+            <span style="flex: 1; min-width: 0; display: grid; gap: 2px"><span style="font-weight: {{t.titleW}}">{{fr.name}}</span><span style="font-size: 12.5px; color: {{t.mute}}">{{fr.desc}}</span></span>
+            <span aria-hidden="true" class="well" style="width: 22px; height: 22px; flex: none; border-radius: 6px; background-color: {{t.well}}; display: grid; place-items: center; color: {{t.led}}"><sc-if value="{{fr.mark}}" hint-placeholder-val="{{ false }}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"></path></svg></sc-if></span>
+          </button></sc-for></div>
+      </sc-if>
+      <sc-if value="{{pk.srcUp}}" hint-placeholder-val="{{ false }}">
+        <div class="well" onDragOver="{{pk.upOver}}" onDrop="{{pk.upDrop}}" style="padding: 36px 20px 32px; border-radius: 12px; background-color: {{t.composer}}; outline: 1px dashed {{t.mute}}; outline-offset: -8px; display: grid; justify-items: center; gap: 14px; text-align: center">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="{{t.mute}}" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4"></path></svg>
+          <p style="margin: 0; font-size: 15px">Drop files here, or choose them from your computer.</p>
+          <label class="flat" style="position: relative; height: 40px; padding: 0 18px; border-radius: {{t.rSmall}}; background-color: {{t.compKey}}; font-size: 14px; display: inline-flex; align-items: center; cursor: pointer">Choose files<input type="file" multiple onChange="{{pk.onUpload}}" style="position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer"></label>
+          <span style="font-family: {{t.mono}}; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: {{t.mute}}">nothing leaves this prototype</span>
+        </div>
+      </sc-if>
+      <div style="display: flex; justify-content: flex-end"><button type="button" class="k acc" onClick="{{pk.close}}" style="height: 46px; padding: 0 22px 2px; border: 0; border-radius: {{t.rSmall}}; background-color: {{t.accent}}; color: {{t.accentInk}}; font-weight: 500; font-size: 14px">{{pk.doneLabel}}</button></div>
+    </sc-if>
+  </section>
+</div>
+</sc-if>
 <sc-if value="{{cf.on}}" hint-placeholder-val="{{ false }}">
 <div style="position: fixed; inset: 0; z-index: 50; display: grid; justify-items: center; align-items: start; padding-top: 140px">
   <div aria-hidden="true" onClick="{{cf.close}}" style="position: absolute; inset: 0; background-color: rgba(10,10,11,.62)"></div>
@@ -1721,7 +1783,7 @@ class Component extends DCLogic {
     this.stopAll();
     const st = this.state || {};
     const wasLive = scr === 'agent' && (st.scr || this.props.start) === 'agent' && (st.lcdT || 0) >= 2120;
-    this.setState(Object.assign({ scr, k: (st.k || 0) + 1, lcdT: wasLive ? st.lcdT : null, sk: 'idle', prog: 0, thread: [], typing: null, think: null, added: false, msg: '', fresh: false, rc: -1, sec: '', shareOn: false, spS: 'idle', spP: 0, vplay: true, flyY: null, cf: null, ctitle: '', cmeta: '', agTab: 'web', arrive: false, profOpen: false, sOpen: false, cvModal: null, cvSrc: 'cloud', cvQ: '', cvC: '' }, extra || {}));
+    this.setState(Object.assign({ scr, k: (st.k || 0) + 1, lcdT: wasLive ? st.lcdT : null, sk: 'idle', prog: 0, thread: [], typing: null, think: null, added: false, msg: '', fresh: false, rc: -1, sec: '', shareOn: false, spS: 'idle', spP: 0, vplay: true, flyY: null, cf: null, ctitle: '', cmeta: '', agTab: 'web', arrive: false, profOpen: false, sOpen: false, cvModal: null, cvSrc: 'cloud', cvQ: '', cvC: '', pk: null, pkQ: '', att: [] }, extra || {}));
     if (!wasLive) { try { window.scrollTo(0, 0); document.querySelectorAll('.mainSc').forEach((m) => { m.scrollTop = 0; }); } catch (e) {} }
     if (scr === 'agent') this.later(() => this.armLcd(wasLive), 40);
   }
@@ -1796,14 +1858,14 @@ class Component extends DCLogic {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
   }
   reply(text, status, who, cards) {
-    const add = () => { const s = this.state || {}; this.setState({ typing: null, think: null, thread: (s.thread || []).concat([{ who: 'agent', text, cards }]) }); };
+    const add = () => { const s = this.state || {}; this.setState({ typing: null, think: null, thread: (s.thread || []).concat([{ who: 'agent', text, cards }]) }); this.follow(true); };
     if (!this.motionOn()) { add(); return; }
     const sp = this.spd();
-    this.setState({ think: status });
+    this.setState({ think: status }); this.follow(true);
     this.later(() => {
       const words = text.split(' '); let n = 0;
       this.setState({ think: null, typing: '' });
-      const id = setInterval(() => { if (this._dead) return clearInterval(id); n++; this.setState({ typing: words.slice(0, n).join(' ') }); if (n >= words.length) { clearInterval(id); add(); } }, 42 * sp);
+      const id = setInterval(() => { if (this._dead) return clearInterval(id); n++; this.setState({ typing: words.slice(0, n).join(' ') }); if (n % 6 === 0) this.follow(false); if (n >= words.length) { clearInterval(id); add(); } }, 42 * sp);
       (this._t = this._t || []).push(id);
     }, 1300 * sp);
   }
@@ -1885,24 +1947,37 @@ class Component extends DCLogic {
     if (!m || st.typing != null || st.think || st.flyY != null) return;
     const scr = st.scr || this.props.start || 'agent';
     const start = scr === 'home' || scr === 'agent' || scr === 'folder';
-    if (start && this.motionOn()) {
-      let dy = 0;
-      try { const f = document.querySelector('form[data-fly]'); const r = f.getBoundingClientRect(); const vh = window.innerHeight || document.documentElement.clientHeight || 900; dy = Math.round(vh - 24 - r.bottom); } catch (e) {}
-      if (dy > 12) { this.setState({ flyY: dy, msg: m }); this.later(() => this.startChat(m, scr), 640 * this.spd()); return; }
+    this._at = (st.att || []).map((a) => a.name);
+    if (start) {
+      let r0 = null; if (this.motionOn()) { try { const f = document.querySelector('form[data-fly]'); if (f) r0 = f.getBoundingClientRect(); } catch (e) {} }
+      this.startChat(m, scr); this.flipIn(r0); return;
     }
-    if (start) { this.startChat(m, scr); return; }
-    this.setState({ thread: (st.thread || []).concat([{ who: 'you', text: m }]), msg: '' });
+    this.setState({ thread: (st.thread || []).concat([{ who: 'you', text: m, att: this._at }]), msg: '', att: [] });
+    this.follow(true);
     this.reply(st.fresh ? 'Got it. Another sample reply, streamed the same way.' : 'Good question. Going by the week 6 slides, most of the ATP is made in the last stage, the electron transport chain, which is why cells need oxygen. Want me to go deeper on any stage? (Sample reply.)', st.fresh ? 'Thinking' : 'Reading the week 6 slides');
+  }
+  follow(smooth) {
+    requestAnimationFrame(() => { try { const mm = document.querySelector('main.mainSc'); if (mm) mm.scrollTo({ top: mm.scrollHeight, behavior: smooth ? 'smooth' : 'auto' }); } catch (e) {} });
+  }
+  flipIn(r0) {
+    if (!r0) return;
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      const f = document.querySelector('.chatDock form'); if (!f || !f.animate) return;
+      const r1 = f.getBoundingClientRect(), T = 640 * this.spd(), ez = 'cubic-bezier(.65,0,.25,1)';
+      f.animate([{ transform: 'translate(' + (r0.left - r1.left) + 'px,' + (r0.top - r1.top) + 'px)', width: r0.width + 'px', height: r0.height + 'px' }, { transform: 'none', width: r1.width + 'px', height: r1.height + 'px' }], { duration: T, easing: ez });
+      const dock = f.closest('.chatDock'), col = dock && dock.parentElement;
+      if (col) [].forEach.call(col.children, (c) => { if (c !== dock) c.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 0, offset: .5 }, { opacity: 1, transform: 'none' }], { duration: T * 1.25, easing: 'ease-out' }); });
+    }));
   }
   startChat(m, scr) {
     const short = m.length > 42 ? m.slice(0, 40).trim() + '…' : m;
     if (scr === 'home' || scr === 'folder') {
       const where = scr === 'folder' ? 'In ' + (this._foName || 'a folder') : 'General chat';
-      this.go('chat', { fresh: true, view: 'chats', ctitle: short, cmeta: where + ' · just now', thread: [{ who: 'you', text: m }] });
+      this.go('chat', { fresh: true, view: 'chats', ctitle: short, cmeta: where + ' · just now', thread: [{ who: 'you', text: m, att: this._at || [] }] });
       this.later(() => this.reply('Here’s a start. This is a sample reply: in the prototype every answer is scripted, so it won’t match what you asked. If you want to go further, these could help:', 'Thinking', null, ['a:0', 's:quiz']), 60);
       return;
     }
-    this.go('chat', { thread: [{ who: 'you', text: m }] });
+    this.go('chat', { thread: [{ who: 'you', text: m, att: this._at || [] }] });
     this.later(() => this.reply('Good question. Going by the week 6 slides, most of the ATP is made in the last stage, the electron transport chain, which is why cells need oxygen. Want me to go deeper on any stage? (Sample reply.)', 'Reading the week 6 slides'), 60);
   }
   runSkill() {
@@ -2266,8 +2341,36 @@ class Component extends DCLogic {
     const MKA = (c) => ({ isAgent: true, isSkill: false, kind: c.kind, wf: c.led ? '5' : '1', name: c.name, meta: (c.led ? 'On now · ' : 'Agent · ') + c.sub, led: !!c.led, tc: 'transparent', d: '', ink: t.lcdInk, pick: c.pick || (() => {}), aria: c.name + ', agent, ' + c.sub });
     const MKS = (id) => { const k = SK[id] || SK.quiz, c0 = TC[k.type] || t.lcdInk; return { isAgent: false, isSkill: true, kind: '', wf: '1', name: k.name, meta: 'Skill · ' + k.tags.join(' + '), led: false, tc: c0, d: k.d, ink: TCD[k.type] || t.lcdInk, pick: () => goSkill(id), aria: k.name + ', skill, makes ' + k.tags.join(' and ') }; };
     const MK = (key) => (key[0] === 'a' ? MKA(agentCards[Number(key.slice(2))] || agentCards[0]) : MKS(key.slice(2)));
+    // composer picker: files (Tec cloud or upload), agents and skills
+    const att = st.att || [];
+    const hasAtt = (kind, name) => att.some((x) => x.kind === kind && x.name === name);
+    const togAtt = (kind, name) => { const a0 = (this.state || {}).att || []; const has = a0.some((x) => x.kind === kind && x.name === name); this.setState({ att: has ? a0.filter((x) => !(x.kind === kind && x.name === name)) : a0.concat([{ kind, name }]) }); };
+    const ICO = { file: 'M6 3h9l4 4v14H6zM14 3v5h5', agent: P.agents, skill: 'M13 3L5 14h6l-1 7 8-11h-6z' };
+    const attV = { has: att.length > 0, items: att.map((a, i) => ({ name: a.name, kind: a.kind === 'file' ? 'File' : a.kind === 'agent' ? 'Agent' : 'Skill', d: ICO[a.kind], rm: () => this.setState({ att: ((this.state || {}).att || []).filter((y, j) => j !== i) }) })) };
+    const pkS = st.pk || null, pkMode = pkS ? pkS.mode : '', pq = (st.pkQ || '').trim().toLowerCase(), pkUp = pkMode === 'files' && pkS.src === 'upload';
+    const ext2 = (n) => { const m0 = /\.([a-z0-9]+)$/i.exec(n || ''); return m0 ? m0[1].toUpperCase() : 'FILE'; };
+    const CLOUD = [['Course guide', 'PDF', 'Syllabus, dates and grading.'], ['Week 6 slides', 'SLIDES', 'Cellular respiration, 38 slides.'], ['Lab manual', 'PDF', 'Procedures for labs 1 to 6.'], ['Reading list', 'DOC', 'Chapters and articles for the term.'],
+      ['Rubric, final project', 'DOC', 'Shared with you by Ana Torres.'], ['Grades, group 2', 'XLSX', 'Spreadsheet, 31 students.']].concat((st.cmpUp || []).map((n) => [n, ext2(n), 'Uploaded from your computer.']));
+    const pHit = (txt) => !pq || txt.toLowerCase().indexOf(pq) >= 0;
+    const pkClose = () => this.setState({ pk: null, pkQ: '' });
+    const pkRows = pkMode === 'agents' ? agentCards.filter((c) => pHit(c.name + ' ' + c.sub + ' ' + c.desc)).map((c) => Object.assign(MKA(c), { pick: () => { const a0 = ((this.state || {}).att || []).filter((x) => x.kind !== 'agent'); this.setState({ att: a0.concat([{ kind: 'agent', name: c.name }]), pk: null, pkQ: '' }); }, aria: 'Use ' + c.name }))
+      : pkMode === 'skills' ? skillOrder.filter((id) => pHit(SK[id].name + ' ' + SK[id].desc + ' ' + SK[id].by)).map((id) => Object.assign(MKS(id), { pick: () => { if (!hasAtt('skill', SK[id].name)) togAtt('skill', SK[id].name); this.setState({ pk: null, pkQ: '' }); }, aria: 'Use ' + SK[id].name })) : [];
+    const addCmpFiles = (files) => { const fl0 = [].slice.call(files || []); if (!fl0.length) return; const s0 = this.state || {}; const names = fl0.map((f0) => f0.name);
+      this.setState({ cmpUp: (s0.cmpUp || []).concat(names), att: (s0.att || []).concat(names.map((n) => ({ kind: 'file', name: n }))), pk: { mode: 'files', src: 'cloud' } }); };
+    const pk = { open: !!pkS, isChoose: pkMode === 'choose', isList: pkMode === 'agents' || pkMode === 'skills', isFiles: pkMode === 'files', srcUp: pkUp, cloud: pkMode === 'files' && !pkUp,
+      files: () => this.setState({ pk: { mode: 'files', src: 'cloud' }, pkQ: '' }), choose: () => this.setState({ pk: { mode: 'choose' }, pkQ: '' }), skills: () => this.setState({ pk: { mode: 'skills' }, pkQ: '' }),
+      title: pkMode === 'files' ? 'Add files' : pkMode === 'choose' ? 'Agents and skills' : pkMode === 'agents' ? 'Agents' : 'Skills',
+      note: pkMode === 'files' ? 'The chat can read them. Only you can open them.' : pkMode === 'choose' ? 'Pick what you want to bring into this chat.' : pkMode === 'agents' ? 'Hand this chat to an agent. It answers with what it knows.' : 'Run one task inside this chat. You fill in a short form, it brings back a result.',
+      close: pkClose, toAgents: () => this.setState({ pk: { mode: 'agents' }, pkQ: '' }), toSkills: () => this.setState({ pk: { mode: 'skills' }, pkQ: '' }),
+      listTabs: [['agents', 'Agents'], ['skills', 'Skills']].map(([k, label]) => { const on = pkMode === k; return { label, p: on ? 'true' : 'false', cls: on ? 'k' : '', bg: on ? t.sideKey : 'transparent', ink: on ? t.ink : t.mute, pick: () => this.setState({ pk: { mode: k }, pkQ: '' }) }; }),
+      srcTabs: [['cloud', 'Your Tec cloud'], ['upload', 'Upload from your computer']].map(([k, label]) => { const on = (k === 'upload') === pkUp; return { label, p: on ? 'true' : 'false', cls: on ? 'k' : '', bg: on ? t.sideKey : 'transparent', ink: on ? t.ink : t.mute, pick: () => this.setState({ pk: { mode: 'files', src: k } }) }; }),
+      q: st.pkQ || '', onQ: (e) => this.setState({ pkQ: e.target.value }), qLabel: pkMode === 'agents' ? 'Search agents' : pkMode === 'skills' ? 'Search skills' : 'Search your Tec cloud',
+      rows: pkRows, noHits: (pkMode === 'agents' || pkMode === 'skills') && !pkRows.length,
+      fileRows: CLOUD.filter((f0) => pHit(f0[0] + ' ' + f0[2])).map((f0) => ({ name: f0[0], desc: f0[1] + ' · ' + f0[2], mark: hasAtt('file', f0[0]), add: () => togAtt('file', f0[0]) })),
+      nFiles: att.filter((x) => x.kind === 'file').length, doneLabel: att.filter((x) => x.kind === 'file').length ? 'Attach ' + att.filter((x) => x.kind === 'file').length : 'Done',
+      upOver: (e) => { e.preventDefault(); }, upDrop: (e) => { e.preventDefault(); addCmpFiles(e.dataTransfer && e.dataTransfer.files); }, onUpload: (e) => addCmpFiles(e.target.files) };
     const homeMicro = ['a:0', 's:quiz', 'a:1', 's:diagram', 'a:3', 's:clip'].map((k, i) => Object.assign(MK(k), { i: i + 4 }));
-    ch.thread = (st.thread || []).map((m) => ({ you: m.who === 'you', agent: m.who !== 'you', text: m.text, hasCards: !!(m.cards && m.cards.length), cards: (m.cards || []).map(MK) }));
+    ch.thread = (st.thread || []).map((m) => ({ you: m.who === 'you', agent: m.who !== 'you', text: m.text, hasAtt: !!(m.att && m.att.length), attTxt: (m.att || []).join(' · '), hasCards: !!(m.cards && m.cards.length), cards: (m.cards || []).map(MK) }));
 
     const aiK = ['core', 'horizon', 'backlit', 'grill', 'off'].indexOf(PP.aiLook) >= 0 ? PP.aiLook : 'core';
     const greet = 'Good morning, Laura', gEnd = 1000 + greet.length * 42;
@@ -2286,7 +2389,7 @@ class Component extends DCLogic {
 
     const cfS = st.cf;
     if (!this._escOn && typeof document !== 'undefined') { this._escOn = 1; document.addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; const s0 = this.state || {};
-      if (s0.cvModal) this.setState({ cvModal: null }); else if (s0.shareOn) this.setState({ shareOn: false }); else if (s0.cf) this.setState({ cf: null }); else if (s0.sOpen) this.setState({ sOpen: false, sq: '' }); else if (s0.profOpen) this.setState({ profOpen: false }); }); }
+      if (s0.pk) this.setState({ pk: null, pkQ: '' }); else if (s0.cvModal) this.setState({ cvModal: null }); else if (s0.shareOn) this.setState({ shareOn: false }); else if (s0.cf) this.setState({ cf: null }); else if (s0.sOpen) this.setState({ sOpen: false, sq: '' }); else if (s0.profOpen) this.setState({ profOpen: false }); }); }
     const cfClose = () => this.setState({ cf: null });
     let cf = { on: false, c: t.ink, title: '', tag: '', text: '', hasMc: false, mc: [], a1: '', go1: () => {}, hasA2: false, a2: '', go2: () => {}, close: cfClose };
     if (cfS && cfS.kind === 'skill') { const k = SK[cfS.id] || SK.quiz, c0 = TC[k.type];
@@ -2496,7 +2599,7 @@ class Component extends DCLogic {
       knurl: Array.from({ length: 24 }, (_, i) => i * 15),
       sections: [['home','Home'],['agents','Agents'],['skills','Skills'],['results','Results'],['workflows','Workflows'],['files','Files'],['groups','Groups']].map(([k, label]) => Object.assign(on(k === 'home' ? (scr === 'home') : (sec === k || (!sec && ((scr === 'library' && k === (libTab === 'skills' ? 'skills' : 'agents')) || ((scr === 'skill' || scr === 'skillNew') && k === 'skills') || scr === k)))), { label, d: k === 'home' ? 'M4 11l8-7 8 7v9h-5v-6H9v6H4z' : P[k], pick: () => (k === 'home' ? this.go('home', { view: 'chats', sec: '' }) : k === 'agents' || k === 'skills' ? this.go('library', { sec: k, libTab: k }) : this.go(k, { sec: k })) })),
       ss: { open: !!st.sOpen || scr === 'search', shut: !(st.sOpen || scr === 'search'), q: st.sq || '', sRef: this._sRef || (this._sRef = (el) => { if (el && !el._f) { el._f = 1; setTimeout(() => { try { el.focus(); } catch (e) {} }, 30); } }), openIt: () => this.setState({ sOpen: true }), close: () => (scr === 'search' ? this.go('home', { view: 'chats', sec: '', sOpen: false, sq: '' }) : this.setState({ sOpen: false, sq: '' })), onQ: (e) => { const v = e.target.value; if ((this.state || {}).scr !== 'search') this.go('search', { sec: 'search', sq: v, sOpen: true }); else this.setState({ sq: v }); }, key: (e) => { if (e.key === 'Escape') { this.setState({ sOpen: false, sq: '' }); } } },
-      cfRef: this._cfRef || (this._cfRef = (el) => { if (!el || el._esc) return; el._esc = 1; el.addEventListener('keydown', (e) => { if (e.key === 'Escape') this.setState({ cf: null }); }); const b = el.querySelector('[data-close]'); if (b) setTimeout(() => b.focus({ preventScroll: true }), 60); }), addFolder, homeRes: RES.slice(0, 3).map((r, i) => ({ i: i + 7, title: r[0], type: TYPE[r[1]], tc: TC[r[1]], tcd: TCD[r[1]], meta: r[2], d: r[3], pick: r[4] })), goResults: () => this.go('results', { sec: 'results' }),
+      mainPadB: scr === 'chat' ? '0px' : '112px', pk, attV, cfRef: this._cfRef || (this._cfRef = (el) => { if (!el || el._esc) return; el._esc = 1; el.addEventListener('keydown', (e) => { if (e.key === 'Escape') this.setState({ cf: null }); }); const b = el.querySelector('[data-close]'); if (b) setTimeout(() => b.focus({ preventScroll: true }), 60); }), addFolder, homeRes: RES.slice(0, 3).map((r, i) => ({ i: i + 7, title: r[0], type: TYPE[r[1]], tc: TC[r[1]], tcd: TCD[r[1]], meta: r[2], d: r[3], pick: r[4] })), goResults: () => this.go('results', { sec: 'results' }),
       classes: [ { name:'Biology 101 · group 2', agents:[ag('g2-weekly',3), ag('g2-tutor',4)].concat(st.newAg ? [ag('new-1',0)] : []) },
                  { name:'Biology 101 · group 3', agents:[ag('g3-weekly',3)] },
                  { name:'Genetics', agents:[ag('gen-problem',3)] } ],

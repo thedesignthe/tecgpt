@@ -64,7 +64,7 @@ class Component extends DCLogic {
     this.stopAll();
     const st = this.state || {};
     const wasLive = scr === 'agent' && (st.scr || this.props.start) === 'agent' && (st.lcdT || 0) >= 2120;
-    this.setState(Object.assign({ scr, k: (st.k || 0) + 1, lcdT: wasLive ? st.lcdT : null, sk: 'idle', prog: 0, thread: [], typing: null, think: null, added: false, msg: '', fresh: false, rc: -1, sec: '', shareOn: false, spS: 'idle', spP: 0, vplay: true, flyY: null, cf: null, ctitle: '', cmeta: '', agTab: 'web', arrive: false, profOpen: false, sOpen: false, cvModal: null, cvSrc: 'cloud', cvQ: '', cvC: '' }, extra || {}));
+    this.setState(Object.assign({ scr, k: (st.k || 0) + 1, lcdT: wasLive ? st.lcdT : null, sk: 'idle', prog: 0, thread: [], typing: null, think: null, added: false, msg: '', fresh: false, rc: -1, sec: '', shareOn: false, spS: 'idle', spP: 0, vplay: true, flyY: null, cf: null, ctitle: '', cmeta: '', agTab: 'web', arrive: false, profOpen: false, sOpen: false, cvModal: null, cvSrc: 'cloud', cvQ: '', cvC: '', pk: null, pkQ: '', att: [] }, extra || {}));
     if (!wasLive) { try { window.scrollTo(0, 0); document.querySelectorAll('.mainSc').forEach((m) => { m.scrollTop = 0; }); } catch (e) {} }
     if (scr === 'agent') this.later(() => this.armLcd(wasLive), 40);
   }
@@ -139,14 +139,14 @@ class Component extends DCLogic {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
   }
   reply(text, status, who, cards) {
-    const add = () => { const s = this.state || {}; this.setState({ typing: null, think: null, thread: (s.thread || []).concat([{ who: 'agent', text, cards }]) }); };
+    const add = () => { const s = this.state || {}; this.setState({ typing: null, think: null, thread: (s.thread || []).concat([{ who: 'agent', text, cards }]) }); this.follow(true); };
     if (!this.motionOn()) { add(); return; }
     const sp = this.spd();
-    this.setState({ think: status });
+    this.setState({ think: status }); this.follow(true);
     this.later(() => {
       const words = text.split(' '); let n = 0;
       this.setState({ think: null, typing: '' });
-      const id = setInterval(() => { if (this._dead) return clearInterval(id); n++; this.setState({ typing: words.slice(0, n).join(' ') }); if (n >= words.length) { clearInterval(id); add(); } }, 42 * sp);
+      const id = setInterval(() => { if (this._dead) return clearInterval(id); n++; this.setState({ typing: words.slice(0, n).join(' ') }); if (n % 6 === 0) this.follow(false); if (n >= words.length) { clearInterval(id); add(); } }, 42 * sp);
       (this._t = this._t || []).push(id);
     }, 1300 * sp);
   }
@@ -228,24 +228,37 @@ class Component extends DCLogic {
     if (!m || st.typing != null || st.think || st.flyY != null) return;
     const scr = st.scr || this.props.start || 'agent';
     const start = scr === 'home' || scr === 'agent' || scr === 'folder';
-    if (start && this.motionOn()) {
-      let dy = 0;
-      try { const f = document.querySelector('form[data-fly]'); const r = f.getBoundingClientRect(); const vh = window.innerHeight || document.documentElement.clientHeight || 900; dy = Math.round(vh - 24 - r.bottom); } catch (e) {}
-      if (dy > 12) { this.setState({ flyY: dy, msg: m }); this.later(() => this.startChat(m, scr), 640 * this.spd()); return; }
+    this._at = (st.att || []).map((a) => a.name);
+    if (start) {
+      let r0 = null; if (this.motionOn()) { try { const f = document.querySelector('form[data-fly]'); if (f) r0 = f.getBoundingClientRect(); } catch (e) {} }
+      this.startChat(m, scr); this.flipIn(r0); return;
     }
-    if (start) { this.startChat(m, scr); return; }
-    this.setState({ thread: (st.thread || []).concat([{ who: 'you', text: m }]), msg: '' });
+    this.setState({ thread: (st.thread || []).concat([{ who: 'you', text: m, att: this._at }]), msg: '', att: [] });
+    this.follow(true);
     this.reply(st.fresh ? 'Got it. Another sample reply, streamed the same way.' : 'Good question. Going by the week 6 slides, most of the ATP is made in the last stage, the electron transport chain, which is why cells need oxygen. Want me to go deeper on any stage? (Sample reply.)', st.fresh ? 'Thinking' : 'Reading the week 6 slides');
+  }
+  follow(smooth) {
+    requestAnimationFrame(() => { try { const mm = document.querySelector('main.mainSc'); if (mm) mm.scrollTo({ top: mm.scrollHeight, behavior: smooth ? 'smooth' : 'auto' }); } catch (e) {} });
+  }
+  flipIn(r0) {
+    if (!r0) return;
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      const f = document.querySelector('.chatDock form'); if (!f || !f.animate) return;
+      const r1 = f.getBoundingClientRect(), T = 640 * this.spd(), ez = 'cubic-bezier(.65,0,.25,1)';
+      f.animate([{ transform: 'translate(' + (r0.left - r1.left) + 'px,' + (r0.top - r1.top) + 'px)', width: r0.width + 'px', height: r0.height + 'px' }, { transform: 'none', width: r1.width + 'px', height: r1.height + 'px' }], { duration: T, easing: ez });
+      const dock = f.closest('.chatDock'), col = dock && dock.parentElement;
+      if (col) [].forEach.call(col.children, (c) => { if (c !== dock) c.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 0, offset: .5 }, { opacity: 1, transform: 'none' }], { duration: T * 1.25, easing: 'ease-out' }); });
+    }));
   }
   startChat(m, scr) {
     const short = m.length > 42 ? m.slice(0, 40).trim() + '…' : m;
     if (scr === 'home' || scr === 'folder') {
       const where = scr === 'folder' ? 'In ' + (this._foName || 'a folder') : 'General chat';
-      this.go('chat', { fresh: true, view: 'chats', ctitle: short, cmeta: where + ' · just now', thread: [{ who: 'you', text: m }] });
+      this.go('chat', { fresh: true, view: 'chats', ctitle: short, cmeta: where + ' · just now', thread: [{ who: 'you', text: m, att: this._at || [] }] });
       this.later(() => this.reply('Here’s a start. This is a sample reply: in the prototype every answer is scripted, so it won’t match what you asked. If you want to go further, these could help:', 'Thinking', null, ['a:0', 's:quiz']), 60);
       return;
     }
-    this.go('chat', { thread: [{ who: 'you', text: m }] });
+    this.go('chat', { thread: [{ who: 'you', text: m, att: this._at || [] }] });
     this.later(() => this.reply('Good question. Going by the week 6 slides, most of the ATP is made in the last stage, the electron transport chain, which is why cells need oxygen. Want me to go deeper on any stage? (Sample reply.)', 'Reading the week 6 slides'), 60);
   }
   runSkill() {
@@ -609,8 +622,36 @@ class Component extends DCLogic {
     const MKA = (c) => ({ isAgent: true, isSkill: false, kind: c.kind, wf: c.led ? '5' : '1', name: c.name, meta: (c.led ? 'On now · ' : 'Agent · ') + c.sub, led: !!c.led, tc: 'transparent', d: '', ink: t.lcdInk, pick: c.pick || (() => {}), aria: c.name + ', agent, ' + c.sub });
     const MKS = (id) => { const k = SK[id] || SK.quiz, c0 = TC[k.type] || t.lcdInk; return { isAgent: false, isSkill: true, kind: '', wf: '1', name: k.name, meta: 'Skill · ' + k.tags.join(' + '), led: false, tc: c0, d: k.d, ink: TCD[k.type] || t.lcdInk, pick: () => goSkill(id), aria: k.name + ', skill, makes ' + k.tags.join(' and ') }; };
     const MK = (key) => (key[0] === 'a' ? MKA(agentCards[Number(key.slice(2))] || agentCards[0]) : MKS(key.slice(2)));
+    // composer picker: files (Tec cloud or upload), agents and skills
+    const att = st.att || [];
+    const hasAtt = (kind, name) => att.some((x) => x.kind === kind && x.name === name);
+    const togAtt = (kind, name) => { const a0 = (this.state || {}).att || []; const has = a0.some((x) => x.kind === kind && x.name === name); this.setState({ att: has ? a0.filter((x) => !(x.kind === kind && x.name === name)) : a0.concat([{ kind, name }]) }); };
+    const ICO = { file: 'M6 3h9l4 4v14H6zM14 3v5h5', agent: P.agents, skill: 'M13 3L5 14h6l-1 7 8-11h-6z' };
+    const attV = { has: att.length > 0, items: att.map((a, i) => ({ name: a.name, kind: a.kind === 'file' ? 'File' : a.kind === 'agent' ? 'Agent' : 'Skill', d: ICO[a.kind], rm: () => this.setState({ att: ((this.state || {}).att || []).filter((y, j) => j !== i) }) })) };
+    const pkS = st.pk || null, pkMode = pkS ? pkS.mode : '', pq = (st.pkQ || '').trim().toLowerCase(), pkUp = pkMode === 'files' && pkS.src === 'upload';
+    const ext2 = (n) => { const m0 = /\.([a-z0-9]+)$/i.exec(n || ''); return m0 ? m0[1].toUpperCase() : 'FILE'; };
+    const CLOUD = [['Course guide', 'PDF', 'Syllabus, dates and grading.'], ['Week 6 slides', 'SLIDES', 'Cellular respiration, 38 slides.'], ['Lab manual', 'PDF', 'Procedures for labs 1 to 6.'], ['Reading list', 'DOC', 'Chapters and articles for the term.'],
+      ['Rubric, final project', 'DOC', 'Shared with you by Ana Torres.'], ['Grades, group 2', 'XLSX', 'Spreadsheet, 31 students.']].concat((st.cmpUp || []).map((n) => [n, ext2(n), 'Uploaded from your computer.']));
+    const pHit = (txt) => !pq || txt.toLowerCase().indexOf(pq) >= 0;
+    const pkClose = () => this.setState({ pk: null, pkQ: '' });
+    const pkRows = pkMode === 'agents' ? agentCards.filter((c) => pHit(c.name + ' ' + c.sub + ' ' + c.desc)).map((c) => Object.assign(MKA(c), { pick: () => { const a0 = ((this.state || {}).att || []).filter((x) => x.kind !== 'agent'); this.setState({ att: a0.concat([{ kind: 'agent', name: c.name }]), pk: null, pkQ: '' }); }, aria: 'Use ' + c.name }))
+      : pkMode === 'skills' ? skillOrder.filter((id) => pHit(SK[id].name + ' ' + SK[id].desc + ' ' + SK[id].by)).map((id) => Object.assign(MKS(id), { pick: () => { if (!hasAtt('skill', SK[id].name)) togAtt('skill', SK[id].name); this.setState({ pk: null, pkQ: '' }); }, aria: 'Use ' + SK[id].name })) : [];
+    const addCmpFiles = (files) => { const fl0 = [].slice.call(files || []); if (!fl0.length) return; const s0 = this.state || {}; const names = fl0.map((f0) => f0.name);
+      this.setState({ cmpUp: (s0.cmpUp || []).concat(names), att: (s0.att || []).concat(names.map((n) => ({ kind: 'file', name: n }))), pk: { mode: 'files', src: 'cloud' } }); };
+    const pk = { open: !!pkS, isChoose: pkMode === 'choose', isList: pkMode === 'agents' || pkMode === 'skills', isFiles: pkMode === 'files', srcUp: pkUp, cloud: pkMode === 'files' && !pkUp,
+      files: () => this.setState({ pk: { mode: 'files', src: 'cloud' }, pkQ: '' }), choose: () => this.setState({ pk: { mode: 'choose' }, pkQ: '' }), skills: () => this.setState({ pk: { mode: 'skills' }, pkQ: '' }),
+      title: pkMode === 'files' ? 'Add files' : pkMode === 'choose' ? 'Agents and skills' : pkMode === 'agents' ? 'Agents' : 'Skills',
+      note: pkMode === 'files' ? 'The chat can read them. Only you can open them.' : pkMode === 'choose' ? 'Pick what you want to bring into this chat.' : pkMode === 'agents' ? 'Hand this chat to an agent. It answers with what it knows.' : 'Run one task inside this chat. You fill in a short form, it brings back a result.',
+      close: pkClose, toAgents: () => this.setState({ pk: { mode: 'agents' }, pkQ: '' }), toSkills: () => this.setState({ pk: { mode: 'skills' }, pkQ: '' }),
+      listTabs: [['agents', 'Agents'], ['skills', 'Skills']].map(([k, label]) => { const on = pkMode === k; return { label, p: on ? 'true' : 'false', cls: on ? 'k' : '', bg: on ? t.sideKey : 'transparent', ink: on ? t.ink : t.mute, pick: () => this.setState({ pk: { mode: k }, pkQ: '' }) }; }),
+      srcTabs: [['cloud', 'Your Tec cloud'], ['upload', 'Upload from your computer']].map(([k, label]) => { const on = (k === 'upload') === pkUp; return { label, p: on ? 'true' : 'false', cls: on ? 'k' : '', bg: on ? t.sideKey : 'transparent', ink: on ? t.ink : t.mute, pick: () => this.setState({ pk: { mode: 'files', src: k } }) }; }),
+      q: st.pkQ || '', onQ: (e) => this.setState({ pkQ: e.target.value }), qLabel: pkMode === 'agents' ? 'Search agents' : pkMode === 'skills' ? 'Search skills' : 'Search your Tec cloud',
+      rows: pkRows, noHits: (pkMode === 'agents' || pkMode === 'skills') && !pkRows.length,
+      fileRows: CLOUD.filter((f0) => pHit(f0[0] + ' ' + f0[2])).map((f0) => ({ name: f0[0], desc: f0[1] + ' · ' + f0[2], mark: hasAtt('file', f0[0]), add: () => togAtt('file', f0[0]) })),
+      nFiles: att.filter((x) => x.kind === 'file').length, doneLabel: att.filter((x) => x.kind === 'file').length ? 'Attach ' + att.filter((x) => x.kind === 'file').length : 'Done',
+      upOver: (e) => { e.preventDefault(); }, upDrop: (e) => { e.preventDefault(); addCmpFiles(e.dataTransfer && e.dataTransfer.files); }, onUpload: (e) => addCmpFiles(e.target.files) };
     const homeMicro = ['a:0', 's:quiz', 'a:1', 's:diagram', 'a:3', 's:clip'].map((k, i) => Object.assign(MK(k), { i: i + 4 }));
-    ch.thread = (st.thread || []).map((m) => ({ you: m.who === 'you', agent: m.who !== 'you', text: m.text, hasCards: !!(m.cards && m.cards.length), cards: (m.cards || []).map(MK) }));
+    ch.thread = (st.thread || []).map((m) => ({ you: m.who === 'you', agent: m.who !== 'you', text: m.text, hasAtt: !!(m.att && m.att.length), attTxt: (m.att || []).join(' · '), hasCards: !!(m.cards && m.cards.length), cards: (m.cards || []).map(MK) }));
 
     const aiK = ['core', 'horizon', 'backlit', 'grill', 'off'].indexOf(PP.aiLook) >= 0 ? PP.aiLook : 'core';
     const greet = 'Good morning, Laura', gEnd = 1000 + greet.length * 42;
@@ -629,7 +670,7 @@ class Component extends DCLogic {
 
     const cfS = st.cf;
     if (!this._escOn && typeof document !== 'undefined') { this._escOn = 1; document.addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; const s0 = this.state || {};
-      if (s0.cvModal) this.setState({ cvModal: null }); else if (s0.shareOn) this.setState({ shareOn: false }); else if (s0.cf) this.setState({ cf: null }); else if (s0.sOpen) this.setState({ sOpen: false, sq: '' }); else if (s0.profOpen) this.setState({ profOpen: false }); }); }
+      if (s0.pk) this.setState({ pk: null, pkQ: '' }); else if (s0.cvModal) this.setState({ cvModal: null }); else if (s0.shareOn) this.setState({ shareOn: false }); else if (s0.cf) this.setState({ cf: null }); else if (s0.sOpen) this.setState({ sOpen: false, sq: '' }); else if (s0.profOpen) this.setState({ profOpen: false }); }); }
     const cfClose = () => this.setState({ cf: null });
     let cf = { on: false, c: t.ink, title: '', tag: '', text: '', hasMc: false, mc: [], a1: '', go1: () => {}, hasA2: false, a2: '', go2: () => {}, close: cfClose };
     if (cfS && cfS.kind === 'skill') { const k = SK[cfS.id] || SK.quiz, c0 = TC[k.type];
@@ -839,7 +880,7 @@ class Component extends DCLogic {
       knurl: Array.from({ length: 24 }, (_, i) => i * 15),
       sections: [['home','Home'],['agents','Agents'],['skills','Skills'],['results','Results'],['workflows','Workflows'],['files','Files'],['groups','Groups']].map(([k, label]) => Object.assign(on(k === 'home' ? (scr === 'home') : (sec === k || (!sec && ((scr === 'library' && k === (libTab === 'skills' ? 'skills' : 'agents')) || ((scr === 'skill' || scr === 'skillNew') && k === 'skills') || scr === k)))), { label, d: k === 'home' ? 'M4 11l8-7 8 7v9h-5v-6H9v6H4z' : P[k], pick: () => (k === 'home' ? this.go('home', { view: 'chats', sec: '' }) : k === 'agents' || k === 'skills' ? this.go('library', { sec: k, libTab: k }) : this.go(k, { sec: k })) })),
       ss: { open: !!st.sOpen || scr === 'search', shut: !(st.sOpen || scr === 'search'), q: st.sq || '', sRef: this._sRef || (this._sRef = (el) => { if (el && !el._f) { el._f = 1; setTimeout(() => { try { el.focus(); } catch (e) {} }, 30); } }), openIt: () => this.setState({ sOpen: true }), close: () => (scr === 'search' ? this.go('home', { view: 'chats', sec: '', sOpen: false, sq: '' }) : this.setState({ sOpen: false, sq: '' })), onQ: (e) => { const v = e.target.value; if ((this.state || {}).scr !== 'search') this.go('search', { sec: 'search', sq: v, sOpen: true }); else this.setState({ sq: v }); }, key: (e) => { if (e.key === 'Escape') { this.setState({ sOpen: false, sq: '' }); } } },
-      cfRef: this._cfRef || (this._cfRef = (el) => { if (!el || el._esc) return; el._esc = 1; el.addEventListener('keydown', (e) => { if (e.key === 'Escape') this.setState({ cf: null }); }); const b = el.querySelector('[data-close]'); if (b) setTimeout(() => b.focus({ preventScroll: true }), 60); }), addFolder, homeRes: RES.slice(0, 3).map((r, i) => ({ i: i + 7, title: r[0], type: TYPE[r[1]], tc: TC[r[1]], tcd: TCD[r[1]], meta: r[2], d: r[3], pick: r[4] })), goResults: () => this.go('results', { sec: 'results' }),
+      mainPadB: scr === 'chat' ? '0px' : '112px', pk, attV, cfRef: this._cfRef || (this._cfRef = (el) => { if (!el || el._esc) return; el._esc = 1; el.addEventListener('keydown', (e) => { if (e.key === 'Escape') this.setState({ cf: null }); }); const b = el.querySelector('[data-close]'); if (b) setTimeout(() => b.focus({ preventScroll: true }), 60); }), addFolder, homeRes: RES.slice(0, 3).map((r, i) => ({ i: i + 7, title: r[0], type: TYPE[r[1]], tc: TC[r[1]], tcd: TCD[r[1]], meta: r[2], d: r[3], pick: r[4] })), goResults: () => this.go('results', { sec: 'results' }),
       classes: [ { name:'Biology 101 · group 2', agents:[ag('g2-weekly',3), ag('g2-tutor',4)].concat(st.newAg ? [ag('new-1',0)] : []) },
                  { name:'Biology 101 · group 3', agents:[ag('g3-weekly',3)] },
                  { name:'Genetics', agents:[ag('gen-problem',3)] } ],

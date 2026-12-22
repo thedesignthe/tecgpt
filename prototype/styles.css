@@ -121,7 +121,7 @@ body{margin:0}
 @keyframes tcar{0%{opacity:0}1%{opacity:.85}18%{opacity:0}35%{opacity:.85}52%{opacity:0}69%{opacity:.85}86%{opacity:0}100%{opacity:0}}
 .cmp.fly{position:relative;z-index:6;transition:transform calc(.6s * var(--spd)) cubic-bezier(.7,0,.2,1);transform:translateY(var(--fly))!important}
 .flying .col > *:not(.flyKeep):not(sc-if),.flying .col > sc-if > *:not(.flyKeep),.flying .fadeable,.flying .backWrap{opacity:0!important;transition:opacity calc(.24s * var(--spd)) ease!important}
-.chatDock{position:sticky;bottom:24px;z-index:4;margin-top:auto;padding-top:80px}
+.chatDock{position:sticky;bottom:0;z-index:4;margin-top:auto;padding:56px 0 24px;background:linear-gradient(to bottom,transparent,var(--dockBg) 52px)}
 .ck{stroke-dasharray:1;stroke-dashoffset:0}
 .mo .ck{animation:draw calc(.6s * var(--spd)) cubic-bezier(.4,0,.2,1) calc(.3s * var(--spd)) both}
 /* round 8: independent scrolling, arista scroll light, profile, sign-in */

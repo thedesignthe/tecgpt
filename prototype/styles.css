@@ -142,10 +142,12 @@ body{margin:0}
 .mo.arrive .mainWrap > .main{animation:panelOpen calc(1s * var(--spd)) cubic-bezier(.7,0,.2,1) calc(.14s * var(--spd)) backwards}
 .mo.arrive .pS{animation:seamY calc(.46s * var(--spd)) cubic-bezier(.5,0,.2,1) both,var(--seamX) calc(.56s * var(--spd)) cubic-bezier(.7,0,.2,1) calc(.46s * var(--spd)) both}
 .mo.arrive .mainWrap .pS{animation-delay:calc(.14s * var(--spd)),calc(.6s * var(--spd))}
-.mo.arrive{animation:lightOn calc(.9s * var(--spd)) linear calc(1.2s * var(--spd)) both}
-@keyframes lightOn{0%,6%{--lk:0}7%,10%{--lk:.8}11%,18%{--lk:.05}19%,22%{--lk:.6}23%,33%{--lk:.12}36%,100%{--lk:1}}
+.mo.arrive{animation:lightOn calc(1.2s * var(--spd)) cubic-bezier(.55,0,.25,1) calc(1.15s * var(--spd)) both}
+@keyframes lightOn{from{--lk:0}to{--lk:1}}
 .arrive .topR{animation:tfade calc(.6s * var(--spd)) ease both;animation-delay:calc(1.15s * var(--spd))}
 .profMenu{animation:tfade calc(.22s * var(--spd)) ease both}
+.sOpen{animation:sGrow calc(.32s * var(--spd)) cubic-bezier(.2,.7,.2,1) both;transform-origin:100% 50%}
+@keyframes sGrow{from{clip-path:inset(0 0 0 calc(100% - 84px) round 8px)}to{clip-path:inset(0 0 0 0 round 8px)}}
 /* sign-in: the object opens from a point, to a vertical edge line, to full width; signing in plays it backwards */
 .lgFrame{position:relative}
 .lgSeam{position:absolute;top:0;bottom:0;left:50%;width:1px;margin-left:-.5px;pointer-events:none;z-index:5;opacity:0;background-color:var(--edgeC);box-shadow:1px 0 0 var(--edgeH),0 0 10px var(--edgeG),0 0 2px var(--edgeG)}

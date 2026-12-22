@@ -64,7 +64,7 @@ class Component extends DCLogic {
     this.stopAll();
     const st = this.state || {};
     const wasLive = scr === 'agent' && (st.scr || this.props.start) === 'agent' && (st.lcdT || 0) >= 2120;
-    this.setState(Object.assign({ scr, k: (st.k || 0) + 1, lcdT: wasLive ? st.lcdT : null, sk: 'idle', prog: 0, thread: [], typing: null, think: null, added: false, msg: '', fresh: false, rc: -1, sec: '', shareOn: false, spS: 'idle', spP: 0, vplay: true, flyY: null, cf: null, ctitle: '', cmeta: '', agTab: 'web', arrive: false, profOpen: false }, extra || {}));
+    this.setState(Object.assign({ scr, k: (st.k || 0) + 1, lcdT: wasLive ? st.lcdT : null, sk: 'idle', prog: 0, thread: [], typing: null, think: null, added: false, msg: '', fresh: false, rc: -1, sec: '', shareOn: false, spS: 'idle', spP: 0, vplay: true, flyY: null, cf: null, ctitle: '', cmeta: '', agTab: 'web', arrive: false, profOpen: false, sOpen: false }, extra || {}));
     if (!wasLive) { try { window.scrollTo(0, 0); document.querySelectorAll('.mainSc').forEach((m) => { m.scrollTop = 0; }); } catch (e) {} }
     if (scr === 'agent') this.later(() => this.armLcd(wasLive), 40);
   }
@@ -719,7 +719,9 @@ class Component extends DCLogic {
       turn: () => this.setState({ termI: (termI + 1) % 3 }),
       ticks: ANG.map((a, i) => ({ a, color: i === termI ? t.led : t.sideMute })),
       knurl: Array.from({ length: 24 }, (_, i) => i * 15),
-      sections: [['agents','Agents'],['skills','Skills'],['results','Results'],['workflows','Workflows'],['files','Files'],['groups','Groups'],['search','Search chats']].map(([k, label]) => Object.assign(on(sec === k || (!sec && ((scr === 'library' && k === (libTab === 'skills' ? 'skills' : 'agents')) || ((scr === 'skill' || scr === 'skillNew') && k === 'skills') || scr === k))), { label, d: P[k], pick: () => (k === 'agents' || k === 'skills' ? this.go('library', { sec: k, libTab: k }) : this.go(k, { sec: k })) })),
+      sections: [['home','Home'],['agents','Agents'],['skills','Skills'],['results','Results'],['workflows','Workflows'],['files','Files'],['groups','Groups']].map(([k, label]) => Object.assign(on(k === 'home' ? (scr === 'home') : (sec === k || (!sec && ((scr === 'library' && k === (libTab === 'skills' ? 'skills' : 'agents')) || ((scr === 'skill' || scr === 'skillNew') && k === 'skills') || scr === k)))), { label, d: k === 'home' ? 'M4 11l8-7 8 7v9h-5v-6H9v6H4z' : P[k], pick: () => (k === 'home' ? this.go('home', { view: 'chats', sec: '' }) : k === 'agents' || k === 'skills' ? this.go('library', { sec: k, libTab: k }) : this.go(k, { sec: k })) })),
+      ss: { open: !!st.sOpen || scr === 'search', shut: !(st.sOpen || scr === 'search'), q: st.sq || '', sRef: this._sRef || (this._sRef = (el) => { if (el && !el._f) { el._f = 1; setTimeout(() => { try { el.focus(); } catch (e) {} }, 30); } }), openIt: () => this.setState({ sOpen: true }), close: () => (scr === 'search' ? this.go('home', { view: 'chats', sec: '', sOpen: false, sq: '' }) : this.setState({ sOpen: false, sq: '' })), onQ: (e) => { const v = e.target.value; if ((this.state || {}).scr !== 'search') this.go('search', { sec: 'search', sq: v, sOpen: true }); else this.setState({ sq: v }); }, key: (e) => { if (e.key === 'Escape') { this.setState({ sOpen: false, sq: '' }); } } },
+      homeRes: RES.slice(0, 3).map((r, i) => ({ i: i + 7, title: r[0], type: TYPE[r[1]], tc: TC[r[1]], tcd: TCD[r[1]], meta: r[2], d: r[3], pick: r[4] })), goResults: () => this.go('results', { sec: 'results' }),
       classes: [ { name:'Biology 101 · group 2', agents:[ag('g2-weekly',3), ag('g2-tutor',4)] },
                  { name:'Biology 101 · group 3', agents:[ag('g3-weekly',3)] },
                  { name:'Genetics', agents:[ag('gen-problem',3)] } ],

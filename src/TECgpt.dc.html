@@ -154,10 +154,12 @@ body{margin:0}
 .mo.arrive .mainWrap > .main{animation:panelOpen calc(1s * var(--spd)) cubic-bezier(.7,0,.2,1) calc(.14s * var(--spd)) backwards}
 .mo.arrive .pS{animation:seamY calc(.46s * var(--spd)) cubic-bezier(.5,0,.2,1) both,var(--seamX) calc(.56s * var(--spd)) cubic-bezier(.7,0,.2,1) calc(.46s * var(--spd)) both}
 .mo.arrive .mainWrap .pS{animation-delay:calc(.14s * var(--spd)),calc(.6s * var(--spd))}
-.mo.arrive{animation:lightOn calc(.9s * var(--spd)) linear calc(1.2s * var(--spd)) both}
-@keyframes lightOn{0%,6%{--lk:0}7%,10%{--lk:.8}11%,18%{--lk:.05}19%,22%{--lk:.6}23%,33%{--lk:.12}36%,100%{--lk:1}}
+.mo.arrive{animation:lightOn calc(1.2s * var(--spd)) cubic-bezier(.55,0,.25,1) calc(1.15s * var(--spd)) both}
+@keyframes lightOn{from{--lk:0}to{--lk:1}}
 .arrive .topR{animation:tfade calc(.6s * var(--spd)) ease both;animation-delay:calc(1.15s * var(--spd))}
 .profMenu{animation:tfade calc(.22s * var(--spd)) ease both}
+.sOpen{animation:sGrow calc(.32s * var(--spd)) cubic-bezier(.2,.7,.2,1) both;transform-origin:100% 50%}
+@keyframes sGrow{from{clip-path:inset(0 0 0 calc(100% - 84px) round 8px)}to{clip-path:inset(0 0 0 0 round 8px)}}
 /* sign-in: the object opens from a point, to a vertical edge line, to full width; signing in plays it backwards */
 .lgFrame{position:relative}
 .lgSeam{position:absolute;top:0;bottom:0;left:50%;width:1px;margin-left:-.5px;pointer-events:none;z-index:5;opacity:0;background-color:var(--edgeC);box-shadow:1px 0 0 var(--edgeH),0 0 10px var(--edgeG),0 0 2px var(--edgeG)}
@@ -205,8 +207,21 @@ body{margin:0}
       <span aria-hidden="true" style="position: absolute; top: 15px; left: 52px; display: grid; color: {{classesIcon}}; pointer-events: none"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5"></path></svg></span>
     </button>
   </div>
+  <div style="margin-top: 12px; height: 40px">
+    <sc-if value="{{ss.open}}" hint-placeholder-val="{{ false }}">
+      <div class="well sOpen" role="search" style="width: 100%; box-sizing: border-box; height: 40px; border-radius: {{t.rSmall}}; background-color: {{t.sideWell}}; display: flex; align-items: center; gap: 8px; padding: 0 6px 0 12px">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true" style="flex: none; color: {{t.sideMute}}"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4.5 4.5"></path></svg>
+        <label for="sideQ" class="vh">Search chats</label>
+        <input id="sideQ" ref="{{ss.sRef}}" value="{{ss.q}}" onChange="{{ss.onQ}}" onKeyDown="{{ss.key}}" placeholder="Search chats" autocomplete="off" style="flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font-family: inherit; font-size: 14px; color: inherit">
+        <button type="button" class="flat" onClick="{{ss.close}}" aria-label="Close search" style="width: 28px; height: 28px; flex: none; padding: 0; border: 0; border-radius: 6px; background-color: transparent; color: {{t.sideMute}}; display: grid; place-items: center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+      </div>
+    </sc-if>
+    <sc-if value="{{ss.shut}}" hint-placeholder-val="{{ true }}">
+      <button type="button" class="flat" onClick="{{ss.openIt}}" aria-label="Search chats" title="Search chats" style="margin-left: auto; width: 84px; height: 40px; padding: 0; border: 0; border-radius: {{t.rSmall}}; background-color: transparent; color: {{t.sideMute}}; display: grid; place-items: center"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4.5 4.5"></path></svg></button>
+    </sc-if>
+  </div>
 
-  <div style="display: grid; margin-top: 56px">
+  <div style="display: grid; margin-top: 20px">
     <sc-for list="{{sections}}" as="s" hint-placeholder-count="5">
       <button type="button" class="row sb {{s.cls}}" onClick="{{s.pick}}" aria-current="{{s.current}}" style="display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 10px; border-radius: {{t.r}}; background-color: {{s.bg}}; font-size: {{t.sideSize}}">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{s.d}}"></path></svg>{{s.label}}</button>
@@ -348,6 +363,25 @@ body{margin:0}
                 <sc-if value="{{mc.isSkill}}" hint-placeholder-val="{{ false }}"><span style="width: 6px; height: 6px; flex: none; border-radius: 1.5px; background-color: {{mc.tc}}; box-shadow: 0 0 5px {{mc.tc}}"></span></sc-if>
                 <span style="overflow: hidden; text-overflow: ellipsis">{{mc.meta}}</span>
               </span>
+            </span>
+          </button>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+    <section aria-labelledby="recentRH" style="position: relative; z-index: 1; margin-top: 56px; display: grid; gap: 16px">
+      <div class="rv" style="--i: 6; display: flex; align-items: center; justify-content: space-between; gap: 16px">
+        <h2 id="recentRH" style="margin: 0; font-family: {{t.mono}}; font-size: 11px; font-weight: 400; letter-spacing: .1em; text-transform: uppercase; color: {{t.mute}}">Recent results</h2>
+        <button type="button" class="flat" onClick="{{goResults}}" style="height: 32px; padding: 0 12px; border: 0; border-radius: {{t.rSmall}}; background-color: {{t.compKey}}; font-size: 13px">All results</button>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+        <sc-for list="{{homeRes}}" as="hr" hint-placeholder-count="3">
+          <div class="rv" style="--i: {{hr.i}}; display: grid">
+          <button type="button" class="k" onClick="{{hr.pick}}" style="width: 100%; padding: 8px 8px 14px; border: 0; border-radius: 12px; background-color: {{t.key}}; display: grid; gap: 12px; text-align: left; font-size: 14.5px; font-weight: {{t.bodyW}}">
+            <span aria-hidden="true" class="flush glare" style="height: 88px; border-radius: 7px; background-color: {{t.lcdBg}}; display: grid; place-items: center"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="{{hr.tcd}}" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" style="filter: drop-shadow(0 0 5px {{hr.tcd}})"><path d="{{hr.d}}"></path></svg></span>
+            <span style="display: grid; gap: 4px; padding: 0 6px">
+              <span style="font-weight: {{t.titleW}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{hr.title}}</span>
+              <span style="display: flex; align-items: center; gap: 7px; font-family: {{t.mono}}; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: {{t.mute}}; white-space: nowrap; overflow: hidden"><span aria-hidden="true" style="width: 6px; height: 6px; flex: none; border-radius: 1.5px; background-color: {{hr.tc}}; box-shadow: 0 0 5px {{hr.tc}}"></span><span style="overflow: hidden; text-overflow: ellipsis">{{hr.type}} · {{hr.meta}}</span></span>
             </span>
           </button>
           </div>
@@ -1622,7 +1656,7 @@ class Component extends DCLogic {
     this.stopAll();
     const st = this.state || {};
     const wasLive = scr === 'agent' && (st.scr || this.props.start) === 'agent' && (st.lcdT || 0) >= 2120;
-    this.setState(Object.assign({ scr, k: (st.k || 0) + 1, lcdT: wasLive ? st.lcdT : null, sk: 'idle', prog: 0, thread: [], typing: null, think: null, added: false, msg: '', fresh: false, rc: -1, sec: '', shareOn: false, spS: 'idle', spP: 0, vplay: true, flyY: null, cf: null, ctitle: '', cmeta: '', agTab: 'web', arrive: false, profOpen: false }, extra || {}));
+    this.setState(Object.assign({ scr, k: (st.k || 0) + 1, lcdT: wasLive ? st.lcdT : null, sk: 'idle', prog: 0, thread: [], typing: null, think: null, added: false, msg: '', fresh: false, rc: -1, sec: '', shareOn: false, spS: 'idle', spP: 0, vplay: true, flyY: null, cf: null, ctitle: '', cmeta: '', agTab: 'web', arrive: false, profOpen: false, sOpen: false }, extra || {}));
     if (!wasLive) { try { window.scrollTo(0, 0); document.querySelectorAll('.mainSc').forEach((m) => { m.scrollTop = 0; }); } catch (e) {} }
     if (scr === 'agent') this.later(() => this.armLcd(wasLive), 40);
   }
@@ -2277,7 +2311,9 @@ class Component extends DCLogic {
       turn: () => this.setState({ termI: (termI + 1) % 3 }),
       ticks: ANG.map((a, i) => ({ a, color: i === termI ? t.led : t.sideMute })),
       knurl: Array.from({ length: 24 }, (_, i) => i * 15),
-      sections: [['agents','Agents'],['skills','Skills'],['results','Results'],['workflows','Workflows'],['files','Files'],['groups','Groups'],['search','Search chats']].map(([k, label]) => Object.assign(on(sec === k || (!sec && ((scr === 'library' && k === (libTab === 'skills' ? 'skills' : 'agents')) || ((scr === 'skill' || scr === 'skillNew') && k === 'skills') || scr === k))), { label, d: P[k], pick: () => (k === 'agents' || k === 'skills' ? this.go('library', { sec: k, libTab: k }) : this.go(k, { sec: k })) })),
+      sections: [['home','Home'],['agents','Agents'],['skills','Skills'],['results','Results'],['workflows','Workflows'],['files','Files'],['groups','Groups']].map(([k, label]) => Object.assign(on(k === 'home' ? (scr === 'home') : (sec === k || (!sec && ((scr === 'library' && k === (libTab === 'skills' ? 'skills' : 'agents')) || ((scr === 'skill' || scr === 'skillNew') && k === 'skills') || scr === k)))), { label, d: k === 'home' ? 'M4 11l8-7 8 7v9h-5v-6H9v6H4z' : P[k], pick: () => (k === 'home' ? this.go('home', { view: 'chats', sec: '' }) : k === 'agents' || k === 'skills' ? this.go('library', { sec: k, libTab: k }) : this.go(k, { sec: k })) })),
+      ss: { open: !!st.sOpen || scr === 'search', shut: !(st.sOpen || scr === 'search'), q: st.sq || '', sRef: this._sRef || (this._sRef = (el) => { if (el && !el._f) { el._f = 1; setTimeout(() => { try { el.focus(); } catch (e) {} }, 30); } }), openIt: () => this.setState({ sOpen: true }), close: () => (scr === 'search' ? this.go('home', { view: 'chats', sec: '', sOpen: false, sq: '' }) : this.setState({ sOpen: false, sq: '' })), onQ: (e) => { const v = e.target.value; if ((this.state || {}).scr !== 'search') this.go('search', { sec: 'search', sq: v, sOpen: true }); else this.setState({ sq: v }); }, key: (e) => { if (e.key === 'Escape') { this.setState({ sOpen: false, sq: '' }); } } },
+      homeRes: RES.slice(0, 3).map((r, i) => ({ i: i + 7, title: r[0], type: TYPE[r[1]], tc: TC[r[1]], tcd: TCD[r[1]], meta: r[2], d: r[3], pick: r[4] })), goResults: () => this.go('results', { sec: 'results' }),
       classes: [ { name:'Biology 101 · group 2', agents:[ag('g2-weekly',3), ag('g2-tutor',4)] },
                  { name:'Biology 101 · group 3', agents:[ag('g3-weekly',3)] },
                  { name:'Genetics', agents:[ag('gen-problem',3)] } ],

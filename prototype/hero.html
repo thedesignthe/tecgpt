@@ -3,102 +3,116 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TECgpt prototype, playing</title>
+<title>TECgpt, the story in a few seconds</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@300..500&display=swap" rel="stylesheet">
 <style>
-  html, body { margin: 0; height: 100%; background: #1B1B1D; overflow: hidden; }
-  #stage { position: absolute; left: 50%; top: 50%; width: 1440px; height: 900px; transform-origin: 50% 50%; }
-  iframe { position: absolute; inset: 0; width: 1440px; height: 900px; border: 0; pointer-events: none; transition: opacity .6s ease; }
-  iframe.off { opacity: 0; }
-  #cur { position: absolute; left: 0; top: 0; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; pointer-events: none;
-         background: rgba(244,244,240,.92); box-shadow: 0 0 0 1px rgba(0,0,0,.35), 0 0 14px 2px rgba(244,244,240,.35);
-         transition: transform .12s ease, opacity .4s ease; opacity: 0; z-index: 2; }
-  #cur.on { opacity: 1; }
-  #cur.press { transform: scale(.72); }
-  #shield { position: absolute; inset: 0; z-index: 3; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #232325; }
+  #stage { position: absolute; inset: 0; overflow: hidden; }
+  #cam { position: absolute; left: 0; top: 0; width: 2000px; height: 1250px; transform-origin: 0 0; opacity: 0; transition: opacity .5s ease; }
+  #cam.on { opacity: 1; }
+  iframe { width: 2000px; height: 1250px; border: 0; display: block; pointer-events: none; }
+  .beat { position: absolute; left: 50%; top: 50%; width: min(86vw, 900px); transform: translate(-50%, -50%); font-family: 'Onest', sans-serif; color: #F2F2EE; text-align: center; pointer-events: none; }
+  .beat p { margin: 0; font-size: clamp(28px, min(4.6vw, 7.4vh), 70px); line-height: 1.1; font-weight: 340; letter-spacing: -0.02em; text-wrap: balance;
+            opacity: 0; transform: translateY(18px); transition: opacity .6s cubic-bezier(.2,.7,.1,1), transform .75s cubic-bezier(.2,.7,.1,1); }
+  .beat p + p { margin-top: .3em; color: #8F8F8B; }
+  .beat p.on { opacity: 1; transform: none; }
+  .beat.out p { opacity: 0; transform: translateY(-10px); transition-duration: .4s; }
+  .beat .big { font-size: clamp(56px, min(9vw, 14vh), 132px); letter-spacing: -0.035em; font-weight: 400; color: #F2F2EE; }
+  .beat .sub { font-size: clamp(22px, min(2.8vw, 4.4vh), 40px); }
+  #shield { position: absolute; inset: 0; }
 </style>
 </head>
 <body>
 <div id="stage">
-  <iframe id="f" title="TECgpt prototype playing by itself" tabindex="-1" aria-hidden="true"></iframe>
-  <div id="cur" aria-hidden="true"></div>
+  <div id="cam"><iframe id="f" title="TECgpt prototype, playing by itself" tabindex="-1" aria-hidden="true"></iframe></div>
+  <div class="beat" id="b1"><p>A teacher builds a quiz skill.</p><p>Then she builds it again, for her tutor.</p></div>
+  <div class="beat" id="b2"><p>Make it once.</p><p>Find agents, skills and results in one place.</p></div>
+  <div class="beat" id="b3"><p class="big">TECgpt</p><p class="sub">Tec de Monterrey’s AI, redesigned.</p></div>
 </div>
 <div id="shield" aria-hidden="true"></div>
 <script>
 (() => {
-  const SRC = 'index.html?lab=false';
-  const f = document.getElementById('f'), stage = document.getElementById('stage'), cur = document.getElementById('cur');
-  const fit = () => { const s = Math.max(innerWidth / 1440, innerHeight / 900); stage.style.transform = 'translate(-50%,-50%) scale(' + s + ')'; };
-  addEventListener('resize', fit); fit();
-
-  let run = 0, cx = 720, cy = 450;
+  const f = document.getElementById('f'), cam = document.getElementById('cam');
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-  const doc = () => f.contentDocument;
-  const vis = (el) => { if (!el) return false; const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
-  const $ = (sel) => [...doc().querySelectorAll(sel)].find(vis);
-  const byText = (sel, txt) => [...doc().querySelectorAll(sel)].find((b) => vis(b) && b.textContent.replace(/\s+/g, ' ').trim().indexOf(txt) === 0);
-  async function waitFor(fn, ms = 6000) { const t = Date.now(); for (;;) { const el = fn(); if (el) return el; if (Date.now() - t > ms) throw new Error('missing'); await sleep(80); } }
-  function glide(x, y, ms) {
-    return new Promise((res) => {
-      const x0 = cx, y0 = cy, t0 = performance.now();
-      const step = (n) => { const k = Math.min(1, (n - t0) / ms), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
-        cx = x0 + (x - x0) * e; cy = y0 + (y - y0) * e; cur.style.left = cx + 'px'; cur.style.top = cy + 'px';
+  const W = () => innerWidth, H = () => innerHeight;
+  const narrow = () => W() / H() < 0.9;
+  // local preview only: the live site's prototype loads its own Google Fonts
+  const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  const FONT_CSS = "@font-face{font-family:'Onest';src:url(_stage/fonts/onest-latin-wght-normal.woff2) format('woff2');font-weight:100 900}" +
+    "@font-face{font-family:'Red Hat Display';src:url(_stage/fonts/red-hat-display-latin-wght-normal.woff2) format('woff2');font-weight:100 900}" +
+    "@font-face{font-family:'Geist Mono';src:url(_stage/fonts/geist-mono-latin-wght-normal.woff2) format('woff2');font-weight:100 900}";
+  if (LOCAL) { const st = document.createElement('style'); st.textContent = FONT_CSS.replace(/_stage\//g, '_stage/'); document.head.appendChild(st); }
+
+  let cur = { s: 1, x: 0, y: 0 };
+  const apply = (c) => { cam.style.transform = 'translate(' + c.x + 'px,' + c.y + 'px) scale(' + c.s + ')'; };
+  const ease = (k) => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+  function target(rect, boxW, boxH) {
+    const s = Math.min(boxW / rect.width, boxH / rect.height);
+    return { s, x: W() / 2 - (rect.left + rect.width / 2) * s, y: H() / 2 - (rect.top + rect.height / 2) * s };
+  }
+  function move(to, ms) {
+    return new Promise((res) => { const from = { ...cur }, t0 = performance.now();
+      const step = (n) => { const k = Math.min(1, (n - t0) / ms), e = ease(k);
+        cur = { s: from.s + (to.s - from.s) * e, x: from.x + (to.x - from.x) * e, y: from.y + (to.y - from.y) * e }; apply(cur);
         if (k < 1) requestAnimationFrame(step); else res(); };
-      requestAnimationFrame(step);
-    });
-  }
-  async function point(el, ms = 650) { const r = el.getBoundingClientRect(); cur.classList.add('on'); await glide(r.left + r.width / 2, r.top + r.height / 2, ms); }
-  async function tap(el) { await point(el); cur.classList.add('press'); await sleep(110); el.click(); cur.classList.remove('press'); }
-  async function type(el, text, gap = 42) {
-    await tap(el); el.focus();
-    const set = Object.getOwnPropertyDescriptor(f.contentWindow.HTMLInputElement.prototype, 'value').set;
-    for (let i = 1; i <= text.length; i++) { set.call(el, text.slice(0, i)); el.dispatchEvent(new f.contentWindow.Event('input', { bubbles: true })); await sleep(gap); }
-  }
-  function smoothScroll(m, to, ms) {
-    return new Promise((res) => { const s0 = m.scrollTop, d = to - s0, t0 = performance.now();
-      const step = (n) => { const k = Math.min(1, (n - t0) / ms), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; m.scrollTop = s0 + d * e; if (k < 1) requestAnimationFrame(step); else res(); };
       requestAnimationFrame(step); });
   }
-  const loaded = () => new Promise((r) => { f.onload = () => r(); });
+  const D = () => f.contentDocument, q = (sel) => D().querySelector(sel);
+  const byText = (sel, txt) => [...D().querySelectorAll(sel)].find((b) => b.getBoundingClientRect().width > 0 && b.textContent.replace(/\s+/g, ' ').trim().indexOf(txt) === 0);
+  function load(src) { return new Promise((r) => { f.onload = () => { if (LOCAL) { const st = D().createElement('style'); st.textContent = FONT_CSS; D().head.appendChild(st); } r(); }; f.src = src; }); }
+  async function beat(id, gapMs, holdMs) {
+    const b = document.getElementById(id), ps = [...b.querySelectorAll('p')]; b.classList.remove('out');
+    for (const p of ps) { p.classList.add('on'); await sleep(gapMs); }
+    await sleep(holdMs); b.classList.add('out'); await sleep(430); ps.forEach((p) => p.classList.remove('on'));
+  }
+  const box = (wf, max, hf) => [Math.min(W() * wf, max), H() * hf];
 
-  async function play(id) {
-    const live = () => id === run;
-    // 1. sign in, the room opens and the light comes on
-    await sleep(2600); if (!live()) return;
-    await tap(await waitFor(() => byText('button', 'Continue with your Tec account')));
-    cur.classList.remove('on'); await sleep(6000); if (!live()) return;
-    // 2. ask something from Home
-    await type(await waitFor(() => $('#msgH')), 'Make a quiz for week 7 on glycolysis', 38);
-    await sleep(250); await tap(await waitFor(() => $('[aria-label="Send"]'))); cur.classList.remove('on');
-    await sleep(4600); if (!live()) return;
-    // 3. build an agent
-    await tap(await waitFor(() => byText('nav button, nav a', 'Agents'))); await sleep(1100);
-    await tap(await waitFor(() => byText('button', 'New agent'))); cur.classList.remove('on'); await sleep(1500); if (!live()) return;
-    await type(await waitFor(() => $('#agName0')), 'Lab safety coach');
-    await type(await waitFor(() => $('#agPurp0')), 'Walks students through lab rules', 30);
-    await sleep(300); await tap(await waitFor(() => $('.cvStart .k.acc'))); await sleep(1300); if (!live()) return;
-    for (const [btn, n] of [['Add files', 2], ['Add skills', 2]]) {
-      await tap(await waitFor(() => byText('aside button', '+ ' + btn) || byText('aside button', btn))); await sleep(600);
-      const rows = [...doc().querySelectorAll('[role=dialog] [role=group] button')].filter(vis).slice(0, n);
-      for (const r of rows) { await tap(r); await sleep(280); }
-      await tap(await waitFor(() => byText('[role=dialog] button', 'Done'))); await sleep(900);
-      await tap(await waitFor(() => byText('aside button', 'Next'))); await sleep(700); if (!live()) return;
-    }
-    await tap(await waitFor(() => byText('button', 'Create agent'))); cur.classList.remove('on'); await sleep(2600); if (!live()) return;
-    // 4. what an agent knows, and its display
-    await tap(await waitFor(() => byText('nav button, nav a', 'Biology 101 tutor'))); cur.classList.remove('on'); await sleep(1400); if (!live()) return;
-    const m = await waitFor(() => $('main.mainSc'));
-    const h = [...m.querySelectorAll('h2')].find((e) => /What it knows/.test(e.textContent));
-    await smoothScroll(m, h ? h.getBoundingClientRect().top + m.scrollTop - 140 : 900, 1600); await sleep(1500);
-    await smoothScroll(m, m.scrollHeight - m.clientHeight, 1600); await sleep(3200);
+  async function once() {
+    // 1. the hook
+    const b1 = beat('b1', 900, 1300);
+    await sleep(1900);
+    await load('index.html?lab=false&r=' + Date.now());
+    const lg = q('.lgFrame');
+    cur = target(lg.getBoundingClientRect(), ...box(narrow() ? .86 : .5, 700, .8)); apply(cur);
+    await b1; cam.classList.add('on');
+    // 2. sign in, Home arrives
+    await sleep(2100);
+    byText('button', 'Continue with your Tec account').click();
+    for (let i = 0; i < 80 && !q('#msgH'); i++) await sleep(50);
+    await sleep(250);
+    const main = q('main'), comp = q('#msgH').closest('form');
+    const disp = [...main.querySelectorAll('.lcd')].find((e) => e.getBoundingClientRect().top < comp.getBoundingClientRect().top) || comp;
+    const dr = disp.getBoundingClientRect(), cr = comp.getBoundingClientRect();
+    const homeRect = narrow()
+      ? { left: dr.left - 12, top: dr.top - 24, width: 520, height: cr.bottom - dr.top + 48 }
+      : { left: dr.left - 40, top: dr.top - 40, width: dr.width + 80, height: cr.bottom - dr.top + 80 };
+    await move(target(homeRect, ...box(narrow() ? .86 : .7, 1100, .78)), 1400);
+    await sleep(3000);
+    cam.classList.remove('on'); await sleep(400);
+    // 3. the claim
+    const b2 = beat('b2', 900, 1300);
+    await load('index.html?lab=false&start=agent&r=' + Date.now()); await sleep(900);
+    const m = q('main.mainSc'), h = [...m.querySelectorAll('h2')].find((e) => /What it knows/.test(e.textContent));
+    m.scrollTop = h.getBoundingClientRect().top + m.scrollTop - 520;
+    const stats = [...m.querySelectorAll('.lcd')].find((e) => /CHATS/i.test(e.textContent));
+    await b2; cam.classList.add('on');
+    // 4. one agent: what it knows, then its week
+    const hr = h.getBoundingClientRect(), sec = h.parentElement.getBoundingClientRect();
+    cur = target(narrow() ? { left: hr.left - 10, top: hr.top - 20, width: 470, height: 300 } : { left: sec.left - 30, top: hr.top - 40, width: sec.width + 60, height: 360 }, ...box(narrow() ? .86 : .72, 1100, .7)); apply(cur);
+    await sleep(800);
+    const r3 = stats.getBoundingClientRect();
+    await move(target(narrow() ? { left: r3.left - 14, top: r3.top - 14, width: 420, height: r3.height + 28 } : { left: r3.left - 30, top: r3.top - 30, width: r3.width + 60, height: r3.height + 60 }, ...box(narrow() ? .86 : .7, 1050, .6)), 1300);
+    await sleep(2200);
+    cam.classList.remove('on'); await sleep(400);
+    // 5. the name
+    await beat('b3', 600, 1900);
   }
 
   async function loop() {
-    for (;;) {
-      const id = ++run; cur.classList.remove('on');
-      f.classList.add('off'); await sleep(600);
-      const l = loaded(); f.src = SRC + '&r=' + id; await l; f.classList.remove('off');
-      try { await play(id); } catch (e) { await sleep(800); }
-    }
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { document.querySelectorAll('#b3 p').forEach((p) => p.classList.add('on')); return; }
+    for (;;) { try { await once(); } catch (e) { cam.classList.remove('on'); await sleep(800); } }
   }
   loop();
 })();

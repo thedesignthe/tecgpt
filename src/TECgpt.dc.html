@@ -150,13 +150,33 @@ body{margin:0}
 .mainSc::-webkit-scrollbar-thumb:hover{background-color:var(--sbTh)}
 .arrive .sideWrap{animation:sideIn calc(.75s * var(--spd)) cubic-bezier(.2,.7,.1,1) both;animation-delay:calc(.15s * var(--spd))}
 @keyframes sideIn{from{transform:translateX(-48px);opacity:0}}
-.arrive .topR{animation:tfade calc(.6s * var(--spd)) ease both;animation-delay:calc(.7s * var(--spd))}
+.arrive .topR{animation:tfade calc(.6s * var(--spd)) ease both;animation-delay:calc(.6s * var(--spd))}
+.mo.arrive .main{animation:tfade calc(.5s * var(--spd)) ease both}
 .profMenu{animation:tfade calc(.22s * var(--spd)) ease both}
-.lgBody,.lgStrip,.lgNote,.lgTxt{transition:opacity calc(.4s * var(--spd)) ease,transform calc(.45s * var(--spd)) cubic-bezier(.4,0,.2,1),background-color calc(.45s * var(--spd)) ease,box-shadow calc(.45s * var(--spd)) ease}
-.lgOut .lgStrip{opacity:0;transform:translateY(14px)}
-.lgOut .lgNote,.lgOut .lgTxt,.lgOut .lgTop{opacity:0}
-.lgOut .lgBody{background-color:transparent!important;box-shadow:none!important}
-.lgOut .lgDisp{box-shadow:0 0 0 1px rgba(255,255,255,.04),0 0 60px rgba(255,255,255,.08)}
+/* sign-in: the object opens from a point, to a vertical edge line, to full width; signing in plays it backwards */
+.lgFrame{position:relative}
+.lgSeam{position:absolute;top:0;bottom:0;left:50%;width:1px;margin-left:-.5px;pointer-events:none;z-index:5;opacity:0;background-color:var(--edgeC);box-shadow:1px 0 0 var(--edgeH),0 0 10px var(--edgeG),0 0 2px var(--edgeG)}
+.lgNote,.lgTop{transition:opacity calc(.35s * var(--spd)) ease}
+.mo .lgFrame:not(.closing) .lgBody{animation:lgOpen calc(1s * var(--spd)) cubic-bezier(.7,0,.2,1) backwards}
+@keyframes lgOpen{0%,46%{clip-path:inset(0 50% 0 50% round 26px)}100%{clip-path:inset(0 0 0 0 round 26px)}}
+.mo .lgFrame:not(.closing) .lgSeam{animation:seamY calc(.46s * var(--spd)) cubic-bezier(.5,0,.2,1) both,var(--seamX) calc(.56s * var(--spd)) cubic-bezier(.7,0,.2,1) calc(.46s * var(--spd)) both}
+.lgL{--seamX:seamL}.lgR{--seamX:seamR}
+@keyframes seamY{0%{opacity:0;transform:scaleY(0)}10%{opacity:1;transform:scaleY(.008)}30%{transform:scaleY(.008)}100%{opacity:1;transform:scaleY(1)}}
+@keyframes seamL{0%{left:50%;opacity:1}85%{opacity:1}100%{left:.5px;opacity:0}}
+@keyframes seamR{0%{left:50%;opacity:1}85%{opacity:1}100%{left:calc(100% - .5px);opacity:0}}
+.mo .lgFrame:not(.closing) .tvPic{animation-delay:calc(.98s * var(--spd))}
+.mo .lgFrame:not(.closing) .tch{animation-delay:calc((1000ms + var(--d) * 42ms) * var(--spd) + .86s * var(--spd))}
+.mo .lgFrame:not(.closing) .tfade,.mo .lgFrame:not(.closing) .tcaret{animation-delay:calc(var(--d2) * var(--spd) + .86s * var(--spd))}
+.mo .lgTop,.mo .lgNote{animation:tfade calc(.6s * var(--spd)) ease calc(1.1s * var(--spd)) both}
+.lgOut .lgTop,.lgOut .lgNote{opacity:0}
+.mo .lgFrame.closing .tvPic{animation:tvOff calc(.34s * var(--spd)) cubic-bezier(.5,0,.8,.3) both}
+.mo .lgFrame.closing .lgBody{animation:lgShut calc(1s * var(--spd)) cubic-bezier(.7,0,.2,1) both}
+@keyframes lgShut{0%,30%{clip-path:inset(0 0 0 0 round 26px)}66%,100%{clip-path:inset(0 50% 0 50% round 26px)}}
+.mo .lgFrame.closing .lgL{animation:shutL calc(1s * var(--spd)) linear both}
+.mo .lgFrame.closing .lgR{animation:shutR calc(1s * var(--spd)) linear both}
+@keyframes shutL{0%,26%{left:.5px;opacity:0;transform:scaleY(1);animation-timing-function:cubic-bezier(.7,0,.2,1)}32%{opacity:1}66%{left:50%;transform:scaleY(1);animation-timing-function:cubic-bezier(.6,0,.4,1)}88%{left:50%;opacity:1;transform:scaleY(.008)}100%{left:50%;opacity:0;transform:scaleY(0)}}
+@keyframes shutR{0%,26%{left:calc(100% - .5px);opacity:0;transform:scaleY(1);animation-timing-function:cubic-bezier(.7,0,.2,1)}32%{opacity:1}66%{left:50%;transform:scaleY(1);animation-timing-function:cubic-bezier(.6,0,.4,1)}88%{left:50%;opacity:1;transform:scaleY(.008)}100%{left:50%;opacity:0;transform:scaleY(0)}}
+@keyframes tvOff{0%{transform:none;filter:none;opacity:1}35%{transform:scale(1,.012);filter:brightness(3)}75%{transform:scale(.2,.008);filter:brightness(4);opacity:1}100%{transform:scale(0,.006);opacity:0}}
 .travel{position:absolute;z-index:40;pointer-events:none;overflow:hidden}
 .mscr{position:absolute;top:8px;bottom:8px;right:3px;width:10px;z-index:25;opacity:0;pointer-events:none;transition:opacity .5s ease .2s}
 .mscr.can{opacity:.6;pointer-events:auto}.mscr.can:hover,.mscr.on,.mscr.drag{opacity:1;transition:opacity .12s ease}
@@ -1270,6 +1290,8 @@ body{margin:0}
   </div>
   <main style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 8px 48px 72px">
     <div style="width: 600px; max-width: 100%">
+      <div class="lgFrame {{lg.frameCls}}" style="--edgeC: {{lg.edgeC}}; --edgeH: {{lg.edgeH}}; --edgeG: {{lg.edgeG}}">
+      <span aria-hidden="true" class="lgSeam lgL"></span><span aria-hidden="true" class="lgSeam lgR"></span>
       <div class="lgBody" style="border-radius: 26px; background-color: {{t.slab}}; padding: 14px 14px 0; box-shadow: inset 0 0 0 1px {{t.lo}}, inset 0 1px 0 {{t.hi}}, 0 1px 0 {{t.hi}}, 0 40px 70px -40px rgba(0,0,0,.5)">
         <section data-login-disp="1" aria-label="Welcome" class="lcd glare lgDisp" style="position: relative; height: 460px; border-radius: 14px; background-color: {{t.lcdBg}}; color: {{t.lcdInk}}; overflow: hidden">
           <div class="tvPic" style="position: absolute; inset: 0; border-radius: inherit">
@@ -1284,13 +1306,14 @@ body{margin:0}
             </div>
           </div>
         </section>
-        <div class="lgStrip rv" style="--i: 1; padding: 22px 8px 22px 18px; display: flex; align-items: center; justify-content: space-between; gap: 20px">
+        <div class="lgStrip" style="padding: 22px 8px 22px 18px; display: flex; align-items: center; justify-content: space-between; gap: 20px">
           <div style="display: grid; gap: 2px">
             <h2 id="signH" style="margin: 0; font-family: {{t.head}}; font-weight: {{t.headW}}; font-size: 22px; letter-spacing: -0.01em">Sign in</h2>
             <p style="margin: 0; color: {{t.mute}}; font-size: 14px">Use your Tec account.</p>
           </div>
           <button type="button" class="k acc ready" onClick="{{lg.signIn}}" aria-busy="{{lg.busy}}" aria-describedby="signH" style="height: 52px; padding: 0 22px 1px; border: 0; border-radius: {{t.rSmall}}; background-color: {{t.accent}}; color: {{t.accentInk}}; font-weight: 500; font-size: 15px; display: flex; align-items: center; justify-content: center; gap: 10px">{{lg.label}}</button>
         </div>
+      </div>
       </div>
       <p class="lgNote" style="margin: 20px 0 0; text-align: center; font-family: {{t.mono}}; font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: {{t.mute}}">Prototype · nothing is checked and nothing you type is kept</p>
     </div>
@@ -2252,7 +2275,7 @@ class Component extends DCLogic {
       recentG: ((items) => ['Today', 'Yesterday', 'Previous 7 days', 'Earlier'].map((label, gi) => ({ label, pt: gi ? '20px' : '24px', items: items.filter((x) => x.when === label) })).filter((g) => g.items.length))(recentD.map((title, n) => Object.assign(on(rc === n && scr !== 'agent'), { title, when: (CHATS[title] || ['Earlier'])[0], op: st.drag === n ? '.45' : '1', pick: chatOpen(title, n),
         dragStart: (e) => { try { e.dataTransfer.setData('text/plain', title); e.dataTransfer.effectAllowed = 'move'; } catch (x) {} this.setState({ drag: n }); }, dragEnd: () => this.setState({ drag: null, dropOn: null }) }))),
       sideRef: this._sideRef || (this._sideRef = (el) => this.bindSide(el)), mainRef: this._mainRef || (this._mainRef = (el) => this.bindMain(el)), arriveRef: this._arrRef || (this._arrRef = (el) => this.arrive(el)),
-      arriveCls: st.arrive ? 'arrive' : '', lateS: st.arrive ? (0.75 * this.spd()) + 's' : '0s', lateRv: st.arrive ? (0.35 * this.spd()) + 's' : '0s',
+      arriveCls: st.arrive ? 'arrive' : '', lateS: st.arrive ? (0.45 * this.spd()) + 's' : '0s', lateRv: st.arrive ? (0.25 * this.spd()) + 's' : '0s',
       rootMin: (scr !== 'canvas' && scr !== 'login') ? '0' : H[scr] + 'px', rootH: (scr !== 'canvas' && scr !== 'login') ? '100vh' : 'auto', rootOv: (scr !== 'canvas' && scr !== 'login') ? 'hidden' : 'visible', rootWrap: (scr !== 'canvas' && scr !== 'login') ? 'nowrap' : 'wrap',
       sb: theme === 'aluminium' ? { c: 'rgba(28,28,31,.55)', g: 'rgba(255,255,255,.9)', t: 'rgba(0,0,0,.16)', th: 'rgba(0,0,0,.28)' } : { c: 'rgba(255,255,255,.7)', g: 'rgba(255,255,255,.35)', t: 'rgba(255,255,255,.12)', th: 'rgba(255,255,255,.22)' },
       pf: { open: !!st.profOpen, toggle: () => this.setState({ profOpen: !(this.state || {}).profOpen }), close: () => this.setState({ profOpen: false }) },
@@ -2262,9 +2285,10 @@ class Component extends DCLogic {
       lg: (() => { const greet = 'Welcome to TECgpt', end = 1000 + greet.length * 42, busy = !!st.signing, out = !!st.lgOut;
         return { greet, chars: greet.split('').map((c, i) => ({ c: c === ' ' ? '\u00a0' : c, d: String(i) })), caretD: (end + 80) + 'ms', subD: (end + 260) + 'ms', busy, cls: out ? 'lgOut' : '', clock: 'Mon 21 Dec · 09:41',
           label: busy ? 'Signing in…' : 'Continue with your Tec account', status: out ? 'Opening your chats' : busy ? 'Checking your Tec account' : 'Single sign-on · ready', ledCls: busy ? 'breathe' : '',
-          signIn: () => { if ((this.state || {}).signing) return; const sp = this.spd(); this.setState({ signing: true });
+          frameCls: out ? 'closing' : '', edgeC: theme === 'aluminium' ? 'rgba(24,24,27,.9)' : 'rgba(255,255,255,.95)', edgeH: theme === 'aluminium' ? 'rgba(255,255,255,.95)' : 'rgba(0,0,0,.55)', edgeG: theme === 'aluminium' ? 'rgba(255,255,255,.7)' : 'rgba(255,255,255,.45)',
+          signIn: () => { if ((this.state || {}).signing) return; const sp = this.motionOn() ? this.spd() : 0.2; this.setState({ signing: true });
             this.later(() => this.setState({ lgOut: true }), 900 * sp);
-            this.later(() => { try { const d = document.querySelector('[data-login-disp]'); window.__tgFrom = d ? d.getBoundingClientRect() : null; } catch (e) {} this.go('home', { view: 'chats', signing: false, lgOut: false, arrive: true }); this.later(() => this.setState({ arrive: false }), 2800 * sp); }, 1400 * sp); } }; })(),
+            this.later(() => { this.go('home', { view: 'chats', signing: false, lgOut: false, arrive: true }); this.later(() => this.setState({ arrive: false }), 2400 * sp); }, 2000 * sp); } }; })(),
       cur, lcd, lcdRef: this._lcdRef, msg, onMsg, submit, sendCls: msg.trim() ? 'ready' : '', aiRef: this._aiRef, hm, homeMicro, know, cf, flyY: (st.flyY || 0) + 'px', flyCls: st.flyY != null ? 'fly' : '', cvSave: () => this.go('agent', { sel: 'g2-tutor', view: 'classes', cf: { kind: 'saved' } }),
       starters: ['Explain this week\u2019s topic','Quiz me on chapter 6','Check my lab report'].map((text) => ({ text, pick: () => this.send(text) })),
       history: [['Lab 4 doubts','What should the method section of the lab report include?','TODAY'],['Week 6 questions','Can you explain the stages of cellular respiration more simply?','TUE'],['Exam prep','Make me five practice questions on glycolysis.','LAST WK'],['Reading for Monday','Summarise chapter 6 in plain language.','NOV 28']].map(([title, snippet, when]) => ({ title, snippet, when, pick: title === 'Week 6 questions' ? goChat : () => {} })),

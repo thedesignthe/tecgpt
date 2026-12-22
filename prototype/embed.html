@@ -17,7 +17,6 @@ html,body{margin:0;height:100%;overflow:hidden;background:#232325}
 <script>
 (function () {
   var q = location.search || '?';
-  if (!/[?&]lab=/.test(q)) q += (q === '?' ? '' : '&') + 'lab=false';
   var f = document.getElementById('f');
   f.src = 'index.html' + q;
   document.getElementById('full').href = 'index.html' + q;

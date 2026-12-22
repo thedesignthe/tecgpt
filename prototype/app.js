@@ -1044,8 +1044,7 @@ class Component extends DCLogic {
   "tileGlow": 0.12,
   "todayFx": "shimmer",
   "motion": true,
-  "motionScale": 1,
-  "lab": false
+  "motionScale": 1
 };
   var props = Object.assign({}, defaults);
   // URL overrides, e.g. ?theme=aluminium&start=home&motion=false

@@ -25,7 +25,7 @@
 <div id="shield" aria-hidden="true"></div>
 <script>
 (() => {
-  const SRC = 'index.html?lab=false';
+  const SRC = 'index.html';
   const f = document.getElementById('f'), stage = document.getElementById('stage'), cur = document.getElementById('cur');
   const fit = () => { const s = Math.max(innerWidth / 1440, innerHeight / 900); stage.style.transform = 'translate(-50%,-50%) scale(' + s + ')'; };
   addEventListener('resize', fit); fit();

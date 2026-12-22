@@ -73,7 +73,7 @@
     // 1. the hook
     const b1 = beat('b1', 900, 1300);
     await sleep(1900);
-    await load('index.html?lab=false&r=' + Date.now());
+    await load('index.html?r=' + Date.now());
     const lg = q('.lgFrame');
     cur = target(lg.getBoundingClientRect(), ...box(narrow() ? .86 : .5, 700, .8)); apply(cur);
     await b1; cam.classList.add('on');
@@ -93,7 +93,7 @@
     cam.classList.remove('on'); await sleep(400);
     // 3. the claim
     const b2 = beat('b2', 900, 1300);
-    await load('index.html?lab=false&start=agent&r=' + Date.now()); await sleep(900);
+    await load('index.html?start=agent&r=' + Date.now()); await sleep(900);
     const m = q('main.mainSc'), h = [...m.querySelectorAll('h2')].find((e) => /What it knows/.test(e.textContent));
     m.scrollTop = h.getBoundingClientRect().top + m.scrollTop - 520;
     const stats = [...m.querySelectorAll('.lcd')].find((e) => /CHATS/i.test(e.textContent));

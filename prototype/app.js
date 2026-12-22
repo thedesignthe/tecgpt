@@ -64,7 +64,7 @@ class Component extends DCLogic {
     this.stopAll();
     const st = this.state || {};
     const wasLive = scr === 'agent' && (st.scr || this.props.start) === 'agent' && (st.lcdT || 0) >= 2120;
-    this.setState(Object.assign({ scr, k: (st.k || 0) + 1, lcdT: wasLive ? st.lcdT : null, sk: 'idle', prog: 0, thread: [], typing: null, think: null, added: false, msg: '', fresh: false, rc: -1, sec: '', shareOn: false, spS: 'idle', spP: 0, vplay: true, flyY: null, cf: null, ctitle: '', cmeta: '', agTab: 'web', arrive: false, profOpen: false, sOpen: false, cvModal: null, cvSrc: 'cloud' }, extra || {}));
+    this.setState(Object.assign({ scr, k: (st.k || 0) + 1, lcdT: wasLive ? st.lcdT : null, sk: 'idle', prog: 0, thread: [], typing: null, think: null, added: false, msg: '', fresh: false, rc: -1, sec: '', shareOn: false, spS: 'idle', spP: 0, vplay: true, flyY: null, cf: null, ctitle: '', cmeta: '', agTab: 'web', arrive: false, profOpen: false, sOpen: false, cvModal: null, cvSrc: 'cloud', cvQ: '', cvC: '' }, extra || {}));
     if (!wasLive) { try { window.scrollTo(0, 0); document.querySelectorAll('.mainSc').forEach((m) => { m.scrollTop = 0; }); } catch (e) {} }
     if (scr === 'agent') this.later(() => this.armLcd(wasLive), 40);
   }
@@ -399,10 +399,14 @@ class Component extends DCLogic {
       knows: [['guide', 'Course guide', 'PDF', 'Syllabus, dates and grading.'], ['slides', 'Week 6 slides', 'PDF', 'Cellular respiration, 38 slides.'], ['manual', 'Lab manual', 'PDF', 'Procedures for labs 1 to 6.'], ['reading', 'Reading list', 'DOC', 'Chapters and articles for the term.']],
       can: [['sum', 'Summarise readings', '', 'Turns a reading into a short summary.'], ['explain', 'Explain step by step', '', 'Breaks a hard idea into small steps.'], ['quiz', 'Quiz maker', 'If needed', 'Makes practice quizzes. Made by you.'], ['cards', 'Flashcards', 'If needed', 'Turns a reading into flashcards. Published by Tec.']],
       leads: [['lab', 'Lab report checker', '', 'Checks lab reports against the rubric.'], ['coach', 'Reading coach', '', 'Helps students plan their reading.']],
-      makes: [['sums', 'Summaries', '', 'Short summaries of readings and slides.'], ['quizzes', 'Practice quizzes', '', 'Five to ten questions, with answers.'], ['cardsets', 'Flashcard sets', '', 'Cards students can study from.']],
+      makes: [['sums', 'Summaries', '', 'Short summaries of readings and slides.'], ['quizzes', 'Practice quizzes', '', 'Five to ten questions, with answers.'], ['cardsets', 'Flashcard sets', '', 'Cards students can study from.'],
+        ['pdf', 'PDF documents', 'PDF', 'Handouts and reports, ready to print.'], ['xlsx', 'Excel spreadsheets', 'XLSX', 'Grade sheets, data tables, trackers.'], ['docx', 'Word documents', 'DOCX', 'Editable documents for you to finish.'],
+        ['pptx', 'Slide decks', 'PPTX', 'Slides for class, in PowerPoint.'], ['csv', 'CSV data', 'CSV', 'Plain data to use anywhere.'], ['img', 'Images and diagrams', 'PNG', 'Diagrams, figures and illustrations.']],
       sends: [['group', 'Group 2 class', '', 'Posts to the class space in TECgpt.'], ['me', 'Only me', '', 'Keeps results in your Results.'], ['email', 'Weekly email to me', '', 'A Monday digest of what it made.']] };
     const UPL = st.cvUp || [];
     CAT.knows = CAT.knows.concat(UPL.map((u) => [u.id, u.name, u.type, 'Uploaded from your computer.']));
+    const CUS = st.cvCus || {};
+    ['makes', 'sends'].forEach((f) => { CAT[f] = CAT[f].concat((CUS[f] || []).map((c) => [c.id, c.name, '', f === 'makes' ? 'Your own type of result.' : 'Your own place.'])); });
     const PURP = [['tutor', 'Tutor for a class', 'Answers questions about the course'], ['grade', 'Grading helper', 'Checks student work against a rubric'], ['weekly', 'Weekly summaries', 'Builds a weekly review of the class']];
     const WHO = [['me', 'Only me', 'Nobody else sees it.'], ['class', 'My class', 'Biology 101 · group 2 can use it.'], ['people', 'People I choose', 'Share it with people or groups.'], ['tec', 'Everyone at Tec', 'After a review by the TECgpt team.']];
     const EDIT_D = { mode: 'edit', docked: true, step: 2, name: 'Biology 101 tutor', purpose: 'Answers questions about the course', knows: ['guide', 'slides', 'manual'], can: ['sum', 'explain'], leads: ['lab', 'coach'], makes: ['sums'], sends: ['group'], who: 'class' };
@@ -416,7 +420,7 @@ class Component extends DCLogic {
     const C1 = 'minmax(0, 1fr)';
     const REG = [['knows', 'Knows', '24px', '120px', '232px', C1, 'Add files', 1], ['can', 'Can do', '480px', '32px', '232px', C1, 'Add skills', 2], ['makes', 'Makes', '480px', '328px', '232px', C1, 'Add results', 4], ['sends', 'Sends to', '760px', '200px', '248px', C1, 'Add a place', 5], ['leads', 'Leads', '140px', '552px', '440px', C1 + ' ' + C1, 'Add agents', 3]];
     const FIELD = [null, 'knows', 'can', 'leads', 'makes', 'sends', 'who'];
-    const regions = REG.map(([f, label, x, y, w, cols, add, sI]) => { const items = pick(f).map((q0) => it(f, q0, st.cvLast)); return { label, x, y, w, cols, add, items, count: String(items.length).padStart(2, '0'), addGo: () => { setD({ step: sI }); this.setState({ cvModal: f, cvSrc: 'cloud' }); }, hot: stp === sI ? '0 0 0 1px ' + t.led + ', 0 0 18px rgba(242,194,48,.18)' : 'none' }; });
+    const regions = REG.map(([f, label, x, y, w, cols, add, sI]) => { const items = pick(f).map((q0) => it(f, q0, st.cvLast)); return { label, x, y, w, cols, add, items, count: String(items.length).padStart(2, '0'), addGo: () => { setD({ step: sI }); this.setState({ cvModal: f, cvSrc: 'cloud', cvQ: '', cvC: '' }); }, hot: stp === sI ? '0 0 0 1px ' + t.led + ', 0 0 18px rgba(242,194,48,.18)' : 'none' }; });
     const L0 = [];
     const lineK = (k, d, dash, two) => L0.push([d, dash, two, k]);
     pick('knows').forEach((x, i) => { const yi = 190 + 52 * i, ay = Math.min(244 + 12 * i, 270); lineK('knows:' + x[0], `M256 ${yi} C 284 ${yi}, 284 ${ay}, 312 ${ay}`, 'none', false); });
@@ -466,11 +470,17 @@ class Component extends DCLogic {
     const addUploads = (files) => { const fl0 = [].slice.call(files || []); if (!fl0.length) return; const s0 = this.state || {}; const up0 = s0.cvUp || []; const n0 = up0.length;
       const neu = fl0.map((f0, i) => ({ id: 'up' + (n0 + i + 1), name: f0.name, type: extOf(f0.name) }));
       const cur0 = s0.cvd || EDIT_D; this.setState({ cvUp: up0.concat(neu), cvSrc: 'cloud', cvd: Object.assign({}, cur0, { knows: (cur0.knows || []).concat(neu.map((u) => u.id)) }) }); flash('knows:' + neu[0].id); };
+    const qq0 = (st.cvQ || '').trim().toLowerCase(), hasSearch = mF === 'can' || mF === 'leads' || (mIsKnows && !srcUp);
+    const cvHit = (x) => !hasSearch || !qq0 || (x[1] + ' ' + x[3]).toLowerCase().indexOf(qq0) >= 0;
+    const hasCustom = mF === 'makes' || mF === 'sends', cVal = st.cvC || '';
+    const addCustom = (e) => { if (e && e.preventDefault) e.preventDefault(); const v = (cVal || '').trim(); if (!v) return; const s0 = this.state || {}; const cus = Object.assign({}, s0.cvCus || {}); const arr = (cus[mF] || []).slice();
+      const id = 'c-' + mF + '-' + (arr.length + 1); arr.push({ id, name: v }); cus[mF] = arr; const cur0 = s0.cvd || EDIT_D;
+      this.setState({ cvCus: cus, cvC: '', cvd: Object.assign({}, cur0, { [mF]: (cur0[mF] || []).concat(id) }) }); flash(mF + ':' + id); };
     const mOpts = mIsPurp ? PURP.map((x) => ({ name: x[1], desc: x[2], d: D.tag, mark: purp === x[2], add: () => { setD({ purpose: x[2] }); this.setState({ cvModal: null }); } }))
       : mIsWho ? WHO.map((x) => ({ name: x[1], desc: x[2], d: D.who, mark: dr.who === x[0], add: () => { setD({ who: x[0] }); this.setState({ cvModal: null }); } }))
-      : mF ? CAT[mF].map((x) => ({ name: x[1], desc: x[3] + (x[2] && x[2] !== 'If needed' ? ' · ' + x[2] : ''), d: icon(mF), mark: (dr[mF] || []).includes(x[0]), add: toggle(mF, x[0]) })) : [];
+      : mF ? CAT[mF].filter(cvHit).map((x) => ({ name: x[1], desc: x[3] + (x[2] && x[2] !== 'If needed' ? ' · ' + x[2] : ''), d: icon(mF), mark: (dr[mF] || []).includes(x[0]), add: toggle(mF, x[0]) })) : [];
     const mTitle = mIsPurp ? 'Common uses' : mIsWho ? 'Who can use it' : mF ? STEP[FIELD.indexOf(mF)][3] : '';
-    const mNote = mIsPurp ? 'Pick one to start from. You can change the words after.' : mIsWho ? 'You can change this later.' : mF === 'knows' ? 'From your Tec cloud, or upload from your computer. Only you can open them, even when others use the agent.' : mF === 'can' ? 'Skills you made, shared with you, or published by Tec.' : mF === 'leads' ? 'Agents you can use.' : 'Pick any that apply.';
+    const mNote = mF === 'makes' ? 'Kinds of results and file types it can produce. Add your own if it isn’t listed.' : mF === 'sends' ? 'Where its results go. Add your own if it isn’t listed.' : mIsPurp ? 'Pick one to start from. You can change the words after.' : mIsWho ? 'You can change this later.' : mF === 'knows' ? 'From your Tec cloud, or upload from your computer. Only you can open them, even when others use the agent.' : mF === 'can' ? 'Skills you made, shared with you, or published by Tec.' : mF === 'leads' ? 'Agents you can use.' : 'Pick any that apply.';
     const createAgent = () => { const d0 = (this.state || {}).cvd || EDIT_D; if (d0.mode !== 'new') return this.go('agent', { sel: 'g2-tutor', view: 'classes', cf: { kind: 'saved' } }); const nm0 = (d0.name || '').trim() || 'New agent'; this.go('agent', { sel: 'new-1', view: 'classes', newAg: { name: nm0, desc: ((d0.purpose || '').trim() || 'Helps your class').replace(/\.?$/, '.') }, cf: { kind: 'created', name: nm0 } }); };
     const cv = { drawNew: newLines.length > 0 && motion, img: !wireP && !isNewA, wire: wireP && !(isNewA && !named), blank: isNewA && !named, tileCls: wireP ? 'glowW' : 'glow', cls: flowOn ? '' : 'paused', regions, lines, newLines, ring: freshL.length && motion ? 'ring' : 'none',
       docked, centered: !docked,
@@ -480,7 +490,7 @@ class Component extends DCLogic {
       saveLabel: isNewA ? 'Create agent' : 'Save', save: createAgent,
       steps: stepL.map(([label, state], i) => { const c = i === stp; return { label, state, cls: c ? 'pressed' : '', bg: c ? t.sideSel : 'transparent', current: c ? 'step' : 'false', led: c ? t.led : i < stp ? (theme === 'aluminium' ? 'rgba(29,29,31,.55)' : 'rgba(237,237,234,.55)') : (theme === 'aluminium' ? 'rgba(29,29,31,.18)' : 'rgba(237,237,234,.15)'), glow: c ? '0 0 6px ' + t.led : 'none', ink: c ? t.ink : t.mute, go: () => setD({ step: i }) }; }),
       stepTag: 'Step ' + (stp + 1) + ' of 7 · ' + stq[0], qH: stq[1], qP: stq[2], isName: stp === 0, notName: stp !== 0, isLast: stp === 6,
-      added, hasAdded: added.length > 0, noneAdded: !added.length && stp !== 0, emptyText: stq[4], addLabel: stq[3], openAdd: () => (fld === 'who' ? this.setState({ shareOn: true, shareName: whoName, shareKind: 'agent', shTab: 'People', shQ: '' }) : this.setState({ cvModal: fld, cvSrc: 'cloud' })),
+      added, hasAdded: added.length > 0, noneAdded: !added.length && stp !== 0, emptyText: stq[4], addLabel: stq[3], openAdd: () => (fld === 'who' ? this.setState({ shareOn: true, shareName: whoName, shareKind: 'agent', shTab: 'People', shQ: '' }) : this.setState({ cvModal: fld, cvSrc: 'cloud', cvQ: '', cvC: '' })),
       name: dr.name || '', onName: (e) => setD({ name: e.target.value }), purpose: dr.purpose || '', onPurpose: (e) => setD({ purpose: e.target.value }), openUses: () => this.setState({ cvModal: 'purpose' }),
       dock: () => {
         const card = motion ? document.querySelector('.cvStart') : null; let ghost = null, r0 = null;
@@ -490,19 +500,35 @@ class Component extends DCLogic {
           ghost.setAttribute('aria-hidden', 'true'); document.body.appendChild(ghost); }
         setD({ docked: true, step: 1 });
         if (!ghost) return;
-        const T = 820 * spd;
+        const T = 900 * spd, PAD = 14;
+        const gBody = ghost.querySelector('.lgBody') || ghost; [].forEach.call(ghost.querySelectorAll('.lgSeam'), (e) => e.remove());
+        [].forEach.call(gBody.children, (c) => c.animate([{ opacity: 1 }, { opacity: 0, offset: .3 }, { opacity: 0 }], { duration: T, fill: 'forwards' }));
         requestAnimationFrame(() => requestAnimationFrame(() => {
           const h2 = document.querySelector('aside[aria-label="Guide"] h2'), tgt = h2 ? h2.parentElement : null;
           if (!tgt) { ghost.remove(); return; }
-          const r1 = tgt.getBoundingClientRect(), sc = r1.width / r0.width;
-          ghost.animate([{ transform: 'none', opacity: 1 }, { opacity: 1, offset: .7 }, { transform: 'translate(' + (r1.left - r0.left) + 'px,' + (r1.top - r0.top) + 'px) scale(' + sc + ')', opacity: 0 }], { duration: T, easing: 'cubic-bezier(.65,0,.25,1)', fill: 'forwards' }).onfinish = () => ghost.remove();
-          tgt.animate([{ opacity: 0 }, { opacity: 0, offset: .55 }, { opacity: 1 }], { duration: T, easing: 'ease-out' });
+          const r1 = tgt.getBoundingClientRect(), L = r1.left - PAD, Tp = r1.top - PAD, W1 = r1.width + PAD * 2, H1 = r1.height + PAD * 2;
+          const body = gBody;
+          ghost.animate([{ left: r0.left + 'px', top: r0.top + 'px', width: r0.width + 'px', height: r0.height + 'px', borderRadius: '24px' },
+            { left: L + 'px', top: Tp + 'px', width: W1 + 'px', height: H1 + 'px', borderRadius: '12px' }], { duration: T * .78, easing: 'cubic-bezier(.65,0,.25,1)', fill: 'forwards' });
+          body.animate([{ height: body.offsetHeight + 'px' }, { height: H1 + 'px' }], { duration: T * .78, easing: 'cubic-bezier(.65,0,.25,1)', fill: 'forwards' });
+          ghost.animate([{ opacity: 1 }, { opacity: 1, offset: .74 }, { opacity: 0 }], { duration: T, fill: 'forwards' }).onfinish = () => {
+            ghost.remove();
+            const hl = document.createElement('div'); hl.setAttribute('aria-hidden', 'true');
+            Object.assign(hl.style, { position: 'fixed', left: L + 'px', top: Tp + 'px', width: W1 + 'px', height: H1 + 'px', borderRadius: '12px', pointerEvents: 'none', zIndex: '60' });
+            document.body.appendChild(hl);
+            const on = { boxShadow: '0 0 0 1px rgba(242,194,48,.95), 0 0 22px rgba(242,194,48,.28)' }, off = { boxShadow: '0 0 0 1px rgba(242,194,48,0), 0 0 22px rgba(242,194,48,0)' };
+            hl.animate([off, on, off, on, off], { duration: 1100 * spd, easing: 'ease-in-out' }).onfinish = () => hl.remove();
+          };
+          tgt.animate([{ opacity: 0 }, { opacity: 0, offset: .62 }, { opacity: 1 }], { duration: T, easing: 'ease-out' });
           const board = [].find.call(document.querySelectorAll('div'), (e) => e.style.width === '1032px' && e.style.height === '720px');
           if (board) board.animate([{ opacity: 0, transform: 'scale(.985)' }, { opacity: 0, offset: .25 }, { opacity: 1, transform: 'none' }], { duration: T * 1.1, easing: 'ease-out' });
         }));
       }, canStart: named && !!purp, cantStart: !(named && purp), startOp: named && purp ? '1' : '.5',
       modal: !!mF, mTitle, mNote, mOpts, mMulti: !!mF && !mIsWho && !mIsPurp, closeModal: () => this.setState({ cvModal: null }),
-      mIsKnows, srcUp, showOpts: !srcUp,
+      mIsKnows, srcUp, showOpts: !srcUp, hasSearch, q: st.cvQ || '', onQ: (e) => this.setState({ cvQ: e.target.value }), noHits: hasSearch && !!qq0 && !CAT[mF].some(cvHit),
+      qLabel: mF === 'can' ? 'Search skills' : mF === 'leads' ? 'Search agents' : 'Search your Tec cloud',
+      hasCustom, cVal, onC: (e) => this.setState({ cvC: e.target.value }), addCustom, cOp: cVal.trim() ? '1' : '.5',
+      cLabel: mF === 'makes' ? 'Something else it makes' : 'Somewhere else', cPh: mF === 'makes' ? 'For example, lab report templates' : 'For example, a Teams channel or an email address',
       srcTabs: [['cloud', 'Your Tec cloud'], ['upload', 'Upload from your computer']].map(([k, label]) => { const on = (k === 'upload') === srcUp; return { label, p: on ? 'true' : 'false', cls: on ? 'k' : '', bg: on ? t.sideKey : 'transparent', ink: on ? t.ink : t.mute, pick: () => this.setState({ cvSrc: k }) }; }),
       upOver: (e) => { e.preventDefault(); }, upDrop: (e) => { e.preventDefault(); addUploads(e.dataTransfer && e.dataTransfer.files); }, onUpload: (e) => addUploads(e.target.files),
       sum, noBack: stp === 0, backStep: () => setD({ step: Math.max(0, stp - 1) }), next: () => (stp === 6 ? createAgent() : setD({ step: stp + 1 })), nextLabel: stp === 6 ? (isNewA ? 'Create agent' : 'Save changes') : 'Next', nextCls: stp === 6 ? 'acc' : '', nextBg: stp === 6 ? t.accent : t.key, nextInk: stp === 6 ? t.accentInk : t.ink, backOp: stp > 0 ? '1' : '.4' };
@@ -602,6 +628,8 @@ class Component extends DCLogic {
       rows: kn.map(([name, type, size, added, used]) => ({ name, type, size, added, used: used + ' answers' })), edit: () => this.go('canvas', { cvd: null, cvLast: null }) };
 
     const cfS = st.cf;
+    if (!this._escOn && typeof document !== 'undefined') { this._escOn = 1; document.addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; const s0 = this.state || {};
+      if (s0.cvModal) this.setState({ cvModal: null }); else if (s0.shareOn) this.setState({ shareOn: false }); else if (s0.cf) this.setState({ cf: null }); else if (s0.sOpen) this.setState({ sOpen: false, sq: '' }); else if (s0.profOpen) this.setState({ profOpen: false }); }); }
     const cfClose = () => this.setState({ cf: null });
     let cf = { on: false, c: t.ink, title: '', tag: '', text: '', hasMc: false, mc: [], a1: '', go1: () => {}, hasA2: false, a2: '', go2: () => {}, close: cfClose };
     if (cfS && cfS.kind === 'skill') { const k = SK[cfS.id] || SK.quiz, c0 = TC[k.type];
@@ -870,7 +898,7 @@ class Component extends DCLogic {
   "todayFx": "shimmer",
   "motion": true,
   "motionScale": 1,
-  "lab": true
+  "lab": false
 };
   var props = Object.assign({}, defaults);
   // URL overrides, e.g. ?theme=aluminium&start=home&motion=false
